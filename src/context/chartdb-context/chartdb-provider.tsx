@@ -32,9 +32,11 @@ import type { Note } from '@/lib/domain/note';
 import {
     assignmentTargetsRemovedEntity,
     canonicalizeTagAssignments,
+    tagAssignmentTargetExists,
     type DiagramTag,
     type DiagramTagAssignment,
 } from '@/lib/domain/diagram-tag';
+import { prepareNewTags, validateTagName } from '@/lib/domain/tag-name';
 import { storageInitialValue } from '../storage-context/storage-context';
 import { useDiff } from '../diff-context/use-diff';
 import { buildRemoveTablesOperationData } from '@/lib/realtime/remove-tables-operation';
@@ -99,6 +101,8 @@ export const ChartDBProvider: React.FC<
     tagAssignmentsRef.current = tagAssignments;
     const tablesRef = useRef(tables);
     tablesRef.current = tables;
+    const relationshipsRef = useRef(relationships);
+    relationshipsRef.current = relationships;
     const diagramIdRef = useRef(diagramId);
     diagramIdRef.current = diagramId;
 
@@ -292,8 +296,20 @@ export const ChartDBProvider: React.FC<
                         databaseType,
                     },
                 });
+                events.emit({
+                    action: 'apply_operation_batch',
+                    data: {
+                        coalesceKey: null,
+                        actions: [
+                            {
+                                action: 'update_database',
+                                data: { databaseType },
+                            },
+                        ],
+                    },
+                });
             },
-            [db, diagramId, setDatabaseType]
+            [db, diagramId, setDatabaseType, events]
         );
 
     const updateDatabaseEdition: ChartDBContext['updateDatabaseEdition'] =
@@ -306,8 +322,23 @@ export const ChartDBProvider: React.FC<
                         databaseEdition,
                     },
                 });
+                events.emit({
+                    action: 'apply_operation_batch',
+                    data: {
+                        coalesceKey: null,
+                        actions: [
+                            {
+                                action: 'update_database',
+                                data: {
+                                    databaseType,
+                                    databaseEdition,
+                                },
+                            },
+                        ],
+                    },
+                });
             },
-            [db, diagramId, setDatabaseEdition]
+            [db, diagramId, databaseType, setDatabaseEdition, events]
         );
 
     const updateDiagramId: ChartDBContext['updateDiagramId'] = useCallback(
@@ -823,9 +854,18 @@ export const ChartDBProvider: React.FC<
                     redoData: {
                         tableId,
                         fieldId,
-                        field: { ...prevField, ...field },
+                        field,
                     },
-                    undoData: { tableId, fieldId, field: prevField },
+                    undoData: {
+                        tableId,
+                        fieldId,
+                        field: Object.fromEntries(
+                            Object.keys(field).map((key) => [
+                                key,
+                                prevField[key as keyof typeof prevField],
+                            ])
+                        ) as Partial<DBField>,
+                    },
                 });
                 resetRedoStack();
             }
@@ -881,10 +921,33 @@ export const ChartDBProvider: React.FC<
                 },
             });
 
+            const removedRelationships = relationships.filter(
+                (relationship) =>
+                    relationship.sourceFieldId === fieldId ||
+                    relationship.targetFieldId === fieldId
+            );
+
+            if (removedRelationships.length > 0) {
+                const removedRelationshipIds = new Set(
+                    removedRelationships.map((relationship) => relationship.id)
+                );
+                setRelationships((current) =>
+                    current.filter(
+                        (relationship) =>
+                            !removedRelationshipIds.has(relationship.id)
+                    )
+                );
+            }
+
             const removedTagAssignments = tagAssignmentsRef.current.filter(
                 (assignment) =>
                     assignmentTargetsRemovedEntity(assignment, {
                         fieldIds: new Set([fieldId]),
+                        relationshipIds: new Set(
+                            removedRelationships.map(
+                                (relationship) => relationship.id
+                            )
+                        ),
                     })
             );
 
@@ -905,6 +968,12 @@ export const ChartDBProvider: React.FC<
 
             await Promise.all([
                 db.updateDiagram({ id: diagramId, attributes: { updatedAt } }),
+                ...removedRelationships.map((relationship) =>
+                    db.deleteRelationship({
+                        diagramId,
+                        id: relationship.id,
+                    })
+                ),
                 ...removedTagAssignments.map((assignment) =>
                     db.deleteTagAssignment({
                         diagramId,
@@ -930,6 +999,7 @@ export const ChartDBProvider: React.FC<
                     undoData: {
                         tableId,
                         field: prevField,
+                        relationships: removedRelationships,
                         tagAssignments: removedTagAssignments,
                     },
                 });
@@ -945,6 +1015,8 @@ export const ChartDBProvider: React.FC<
             getField,
             getTable,
             events,
+            relationships,
+            setRelationships,
             setTagAssignments,
         ]
     );
@@ -1075,6 +1147,19 @@ export const ChartDBProvider: React.FC<
                 }),
             ]);
 
+            events.emit({
+                action: 'apply_operation_batch',
+                data: {
+                    coalesceKey: null,
+                    actions: [
+                        {
+                            action: 'add_index',
+                            data: { tableId, index },
+                        },
+                    ],
+                },
+            });
+
             if (options.updateHistory) {
                 addUndoAction({
                     action: 'addIndex',
@@ -1084,7 +1169,7 @@ export const ChartDBProvider: React.FC<
                 resetRedoStack();
             }
         },
-        [db, diagramId, setTables, addUndoAction, resetRedoStack]
+        [db, diagramId, setTables, addUndoAction, resetRedoStack, events]
     );
 
     const removeIndex: ChartDBContext['removeIndex'] = useCallback(
@@ -1131,6 +1216,19 @@ export const ChartDBProvider: React.FC<
                 }),
             ]);
 
+            events.emit({
+                action: 'apply_operation_batch',
+                data: {
+                    coalesceKey: null,
+                    actions: [
+                        {
+                            action: 'remove_index',
+                            data: { tableId, indexId },
+                        },
+                    ],
+                },
+            });
+
             if (!!prevIndex && options.updateHistory) {
                 addUndoAction({
                     action: 'removeIndex',
@@ -1140,7 +1238,15 @@ export const ChartDBProvider: React.FC<
                 resetRedoStack();
             }
         },
-        [db, diagramId, setTables, addUndoAction, resetRedoStack, getIndex]
+        [
+            db,
+            diagramId,
+            setTables,
+            addUndoAction,
+            resetRedoStack,
+            getIndex,
+            events,
+        ]
     );
 
     const createIndex: ChartDBContext['createIndex'] = useCallback(
@@ -1203,16 +1309,51 @@ export const ChartDBProvider: React.FC<
                 }),
             ]);
 
+            events.emit({
+                action: 'apply_operation_batch',
+                data: {
+                    coalesceKey: `index:${tableId}:${indexId}`,
+                    delayMs: 150,
+                    actions: [
+                        {
+                            action: 'update_index',
+                            data: {
+                                tableId,
+                                id: indexId,
+                                attributes: index,
+                            },
+                        },
+                    ],
+                },
+            });
+
             if (!!prevIndex && options.updateHistory) {
                 addUndoAction({
                     action: 'updateIndex',
                     redoData: { tableId, indexId, index },
-                    undoData: { tableId, indexId, index: prevIndex },
+                    undoData: {
+                        tableId,
+                        indexId,
+                        index: Object.fromEntries(
+                            Object.keys(index).map((key) => [
+                                key,
+                                prevIndex[key as keyof typeof prevIndex],
+                            ])
+                        ) as Partial<DBIndex>,
+                    },
                 });
                 resetRedoStack();
             }
         },
-        [db, diagramId, setTables, addUndoAction, resetRedoStack, getIndex]
+        [
+            db,
+            diagramId,
+            setTables,
+            addUndoAction,
+            resetRedoStack,
+            getIndex,
+            events,
+        ]
     );
 
     const addCheckConstraint: ChartDBContext['addCheckConstraint'] =
@@ -1260,6 +1401,19 @@ export const ChartDBProvider: React.FC<
                     }),
                 ]);
 
+                events.emit({
+                    action: 'apply_operation_batch',
+                    data: {
+                        coalesceKey: null,
+                        actions: [
+                            {
+                                action: 'add_check_constraint',
+                                data: { tableId, constraint },
+                            },
+                        ],
+                    },
+                });
+
                 if (options.updateHistory) {
                     addUndoAction({
                         action: 'addCheckConstraint',
@@ -1269,7 +1423,7 @@ export const ChartDBProvider: React.FC<
                     resetRedoStack();
                 }
             },
-            [db, diagramId, setTables, addUndoAction, resetRedoStack]
+            [db, diagramId, setTables, addUndoAction, resetRedoStack, events]
         );
 
     const createCheckConstraint: ChartDBContext['createCheckConstraint'] =
@@ -1336,6 +1490,19 @@ export const ChartDBProvider: React.FC<
                     }),
                 ]);
 
+                events.emit({
+                    action: 'apply_operation_batch',
+                    data: {
+                        coalesceKey: null,
+                        actions: [
+                            {
+                                action: 'remove_check_constraint',
+                                data: { tableId, constraintId },
+                            },
+                        ],
+                    },
+                });
+
                 if (!!prevConstraint && options.updateHistory) {
                     addUndoAction({
                         action: 'removeCheckConstraint',
@@ -1345,7 +1512,15 @@ export const ChartDBProvider: React.FC<
                     resetRedoStack();
                 }
             },
-            [db, diagramId, setTables, addUndoAction, resetRedoStack, getTable]
+            [
+                db,
+                diagramId,
+                setTables,
+                addUndoAction,
+                resetRedoStack,
+                getTable,
+                events,
+            ]
         );
 
     const updateCheckConstraint: ChartDBContext['updateCheckConstraint'] =
@@ -1405,6 +1580,24 @@ export const ChartDBProvider: React.FC<
                     }),
                 ]);
 
+                events.emit({
+                    action: 'apply_operation_batch',
+                    data: {
+                        coalesceKey: `check:${tableId}:${constraintId}`,
+                        delayMs: 150,
+                        actions: [
+                            {
+                                action: 'update_check_constraint',
+                                data: {
+                                    tableId,
+                                    id: constraintId,
+                                    attributes: constraint,
+                                },
+                            },
+                        ],
+                    },
+                });
+
                 if (!!prevConstraint && options.updateHistory) {
                     addUndoAction({
                         action: 'updateCheckConstraint',
@@ -1418,7 +1611,15 @@ export const ChartDBProvider: React.FC<
                     resetRedoStack();
                 }
             },
-            [db, diagramId, setTables, addUndoAction, resetRedoStack, getTable]
+            [
+                db,
+                diagramId,
+                setTables,
+                addUndoAction,
+                resetRedoStack,
+                getTable,
+                events,
+            ]
         );
 
     const addRelationships: ChartDBContext['addRelationships'] = useCallback(
@@ -2273,7 +2474,64 @@ export const ChartDBProvider: React.FC<
                 isOnlineDiagramLocation(location) &&
                 diagram.id === location.diagramId
             ) {
+                const {
+                    readOnlineOperationActor,
+                    getBoundOnlineOperationTable,
+                    enqueueOnlineOperation,
+                    listOnlineOperations,
+                    requestOnlineOperationDrain,
+                    flushAuthoritativeOperations,
+                } = await import('@/lib/diagram/online-operation-queue');
+                const { readOnlineConfirmedDocument } =
+                    await import('@/lib/diagram/online-confirmed-document');
+                const { notifyDiagramSaveFailure } =
+                    await import('@/lib/diagram-autosave/diagram-autosave-controller');
+                const { getClientId } =
+                    await import('@/lib/realtime/client-id');
+                const actor = readOnlineOperationActor();
+                const table = getBoundOnlineOperationTable();
+
+                if (!actor || !table || actor.diagramId !== diagram.id) {
+                    notifyDiagramSaveFailure();
+                    return;
+                }
+
+                await flushAuthoritativeOperations(diagram.id);
+                const session = readOnlineConfirmedDocument();
+                const pending = await listOnlineOperations(table, diagram.id);
+
+                if (
+                    !session ||
+                    session.diagramId !== diagram.id ||
+                    pending.some(
+                        (row) =>
+                            row.status === 'queued' || row.status === 'inflight'
+                    )
+                ) {
+                    notifyDiagramSaveFailure();
+                    return;
+                }
+
+                await enqueueOnlineOperation(table, {
+                    diagramId: diagram.id,
+                    userId: actor.userId,
+                    ownerId: getClientId(),
+                    coalesceKey: null,
+                    actions: [
+                        {
+                            action: 'replace_document',
+                            data: {
+                                baseRevision: session.revision,
+                                content: JSON.parse(
+                                    JSON.stringify(diagram)
+                                ) as Record<string, unknown>,
+                            },
+                        },
+                    ],
+                    now: Date.now(),
+                });
                 loadDiagramFromData(diagram);
+                await requestOnlineOperationDrain(diagram.id);
                 return;
             }
 
@@ -2327,6 +2585,19 @@ export const ChartDBProvider: React.FC<
                 ),
             ]);
 
+            events.emit({
+                action: 'apply_operation_batch',
+                data: {
+                    coalesceKey: null,
+                    actions: [
+                        {
+                            action: 'add_custom_types',
+                            data: { customTypes },
+                        },
+                    ],
+                },
+            });
+
             if (options.updateHistory) {
                 addUndoAction({
                     action: 'addCustomTypes',
@@ -2336,7 +2607,7 @@ export const ChartDBProvider: React.FC<
                 resetRedoStack();
             }
         },
-        [db, diagramId, setCustomTypes, addUndoAction, resetRedoStack]
+        [db, diagramId, setCustomTypes, addUndoAction, resetRedoStack, events]
     );
 
     const addCustomType: ChartDBContext['addCustomType'] = useCallback(
@@ -2381,6 +2652,19 @@ export const ChartDBProvider: React.FC<
                 ...ids.map((id) => db.deleteCustomType({ diagramId, id })),
             ]);
 
+            events.emit({
+                action: 'apply_operation_batch',
+                data: {
+                    coalesceKey: null,
+                    actions: [
+                        {
+                            action: 'remove_custom_types',
+                            data: { customTypeIds: ids },
+                        },
+                    ],
+                },
+            });
+
             if (typesToRemove.length > 0 && options.updateHistory) {
                 addUndoAction({
                     action: 'removeCustomTypes',
@@ -2401,6 +2685,7 @@ export const ChartDBProvider: React.FC<
             addUndoAction,
             resetRedoStack,
             getCustomType,
+            events,
         ]
     );
 
@@ -2430,6 +2715,20 @@ export const ChartDBProvider: React.FC<
                 db.updateCustomType({ id, attributes: customType }),
             ]);
 
+            events.emit({
+                action: 'apply_operation_batch',
+                data: {
+                    coalesceKey: `custom-type:${id}`,
+                    delayMs: 150,
+                    actions: [
+                        {
+                            action: 'update_custom_type',
+                            data: { id, attributes: customType },
+                        },
+                    ],
+                },
+            });
+
             if (!!prevCustomType && options.updateHistory) {
                 addUndoAction({
                     action: 'updateCustomType',
@@ -2446,59 +2745,101 @@ export const ChartDBProvider: React.FC<
             resetRedoStack,
             getCustomType,
             diagramId,
+            events,
         ]
     );
 
     const addTags: ChartDBContext['addTags'] = useCallback(
         async (tagsToAdd, options = { updateHistory: true }) => {
-            if (tagsToAdd.length === 0) {
-                return;
+            const accepted = prepareNewTags(tagsToAdd, tagsRef.current);
+
+            if (accepted === null) {
+                return false;
             }
 
-            setTags((current) => [...current, ...tagsToAdd]);
-            events.emit({
-                action: 'add_tags',
-                data: { tags: tagsToAdd },
-            });
+            if (accepted.length === 0) {
+                return true;
+            }
 
             const updatedAt = new Date();
+
+            try {
+                await Promise.all([
+                    db.updateDiagram({
+                        id: diagramId,
+                        attributes: { updatedAt },
+                    }),
+                    ...accepted.map((tag) => db.addTag({ diagramId, tag })),
+                ]);
+            } catch {
+                return false;
+            }
+
+            setTags((current) => [...current, ...accepted]);
             setDiagramUpdatedAt(updatedAt);
-            await Promise.all([
-                db.updateDiagram({ id: diagramId, attributes: { updatedAt } }),
-                ...tagsToAdd.map((tag) => db.addTag({ diagramId, tag })),
-            ]);
+            events.emit({
+                action: 'add_tags',
+                data: { tags: accepted },
+            });
 
             if (options.updateHistory) {
                 addUndoAction({
                     action: 'addTags',
-                    redoData: { tags: tagsToAdd },
-                    undoData: { tagIds: tagsToAdd.map((tag) => tag.id) },
+                    redoData: { tags: accepted },
+                    undoData: { tagIds: accepted.map((tag) => tag.id) },
                 });
                 resetRedoStack();
             }
+
+            return true;
         },
         [db, diagramId, setTags, events, addUndoAction, resetRedoStack]
     );
 
     const updateTag: ChartDBContext['updateTag'] = useCallback(
         async (id, attributes, options = { updateHistory: true }) => {
-            const supported: Partial<Pick<DiagramTag, 'name'>> = {};
-
-            if (
-                typeof attributes.name === 'string' &&
-                attributes.name.trim().length > 0
-            ) {
-                supported.name = attributes.name;
+            if (typeof attributes.name !== 'string') {
+                return false;
             }
 
-            if (Object.keys(supported).length === 0) {
-                return;
+            const validation = validateTagName(
+                attributes.name,
+                tagsRef.current,
+                {
+                    excludeTagId: id,
+                }
+            );
+
+            if (validation.status !== 'valid') {
+                return false;
             }
 
             const previous = tagsRef.current.find((tag) => tag.id === id);
 
             if (!previous) {
-                return;
+                return false;
+            }
+
+            if (previous.name === validation.name) {
+                return true;
+            }
+
+            const supported: Partial<Pick<DiagramTag, 'name'>> = {
+                name: validation.name,
+            };
+
+            const updatedAt = new Date();
+
+            try {
+                await Promise.all([
+                    db.updateDiagram({
+                        id: diagramId,
+                        attributes: { updatedAt },
+                    }),
+                    db.updateTag({ id, attributes: supported }),
+                ]);
+            } catch {
+                return false;
             }
 
             setTags((current) =>
@@ -2506,17 +2847,11 @@ export const ChartDBProvider: React.FC<
                     tag.id === id ? { ...tag, ...supported } : tag
                 )
             );
+            setDiagramUpdatedAt(updatedAt);
             events.emit({
                 action: 'update_tag',
                 data: { id, tag: supported },
             });
-
-            const updatedAt = new Date();
-            setDiagramUpdatedAt(updatedAt);
-            await Promise.all([
-                db.updateDiagram({ id: diagramId, attributes: { updatedAt } }),
-                db.updateTag({ id, attributes: supported }),
-            ]);
 
             if (options.updateHistory) {
                 addUndoAction({
@@ -2531,6 +2866,8 @@ export const ChartDBProvider: React.FC<
                 });
                 resetRedoStack();
             }
+
+            return true;
         },
         [db, diagramId, setTags, events, addUndoAction, resetRedoStack]
     );
@@ -2604,6 +2941,93 @@ export const ChartDBProvider: React.FC<
             resetRedoStack,
         ]
     );
+
+    const createTagAndAssign: ChartDBContext['createTagAndAssign'] =
+        useCallback(
+            async (input, options = { updateHistory: true }) => {
+                const accepted = prepareNewTags([input.tag], tagsRef.current);
+
+                if (accepted === null || accepted.length === 0) {
+                    return false;
+                }
+
+                const tag = accepted[0];
+                const assignment: DiagramTagAssignment = {
+                    ...input.assignment,
+                    tagId: tag.id,
+                };
+
+                if (
+                    assignment.tagId !== tag.id ||
+                    assignment.id.trim().length === 0 ||
+                    assignment.targetId.trim().length === 0
+                ) {
+                    return false;
+                }
+
+                if (
+                    !tagAssignmentTargetExists(assignment, {
+                        tables: tablesRef.current,
+                        relationships: relationshipsRef.current,
+                    })
+                ) {
+                    return false;
+                }
+
+                const updatedAt = new Date();
+
+                try {
+                    await db.createTagAndAssign({
+                        diagramId,
+                        tag,
+                        assignment,
+                        updatedAt,
+                    });
+                } catch {
+                    return false;
+                }
+
+                setTags((current) => [...current, tag]);
+                setTagAssignments((current) => [...current, assignment]);
+                setDiagramUpdatedAt(updatedAt);
+                events.emit({
+                    action: 'apply_operation_batch',
+                    data: {
+                        coalesceKey: null,
+                        actions: [
+                            {
+                                action: 'add_tags',
+                                data: { tags: [tag] },
+                            },
+                            {
+                                action: 'add_tag_assignments',
+                                data: { assignments: [assignment] },
+                            },
+                        ],
+                    },
+                });
+
+                if (options.updateHistory) {
+                    addUndoAction({
+                        action: 'createTagAndAssign',
+                        redoData: { tag, assignment },
+                        undoData: { tagId: tag.id },
+                    });
+                    resetRedoStack();
+                }
+
+                return true;
+            },
+            [
+                db,
+                diagramId,
+                setTags,
+                setTagAssignments,
+                events,
+                addUndoAction,
+                resetRedoStack,
+            ]
+        );
 
     const addTagAssignments: ChartDBContext['addTagAssignments'] = useCallback(
         async (assignments, options = { updateHistory: true }) => {
@@ -2793,6 +3217,7 @@ export const ChartDBProvider: React.FC<
                 removeTags,
                 addTagAssignments,
                 removeTagAssignments,
+                createTagAndAssign,
             }}
         >
             {children}

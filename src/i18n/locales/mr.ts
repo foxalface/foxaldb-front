@@ -53,6 +53,7 @@ export const mr: LanguageTranslation = {
             visuals: 'Visuals',
             activities: 'क्रियाकलाप',
             share: 'शेअर करा',
+            tags: 'टॅग',
             filters: 'फिल्टर',
         },
         menu: {
@@ -120,6 +121,7 @@ export const mr: LanguageTranslation = {
 
         diagram_save: {
             failed: 'आपले बदल जतन करता आले नाहीत.',
+            duplicate_tag_name: 'या नावाचा टॅग आधीच आहे.',
         },
 
         diagram_access: {
@@ -186,15 +188,69 @@ export const mr: LanguageTranslation = {
         tags: {
             title: 'टॅग',
             assign: 'टॅग नियुक्त करा',
-            create: 'टॅग तयार करा',
-            name_placeholder: 'टॅगचे नाव',
-            empty: 'अजून टॅग नाहीत',
             search: 'टॅग शोधा',
             no_results: 'जुळणारे टॅग नाहीत',
-            rename: 'टॅगचे नाव बदला',
+            create_tag: 'टॅग तयार करा',
+            open_tags_panel: 'टॅग पॅनेल उघडा',
+            empty_state: {
+                title: 'कोणतेही टॅग नाहीत',
+                description:
+                    'टॅग टेबल, व्ह्यू, फील्ड आणि संबंधांना लेबल करून आरेखा फिल्टर करण्यास मदत करतात.',
+                search_description: 'दुसरा शोध शब्द वापरून पहा.',
+            },
+            create_dialog: {
+                title: 'टॅग तयार करा',
+                description: 'टॅग नावे आरेखात अद्वितीय असणे आवश्यक आहे.',
+                cancel: 'रद्द करा',
+                confirm_create: 'तयार करा',
+                confirm_create_and_assign: 'तयार करा आणि नियुक्त करा',
+                create_options: 'अधिक तयार पर्याय',
+            },
         },
         side_panel: {
             view_all_options: 'सर्व पर्याय पहा...',
+            tags_section: {
+                title: 'टॅग',
+                add_tag: 'टॅग जोडा',
+                search: 'टॅग शोधा',
+                collapse: 'सर्व संकुचित करा',
+                clear: 'फिल्टर साफ करा',
+                no_results: 'तुमच्या शोधाशी जुळणारा टॅग नाही.',
+                empty_state: {
+                    title: 'कोणतेही टॅग नाहीत',
+                    description:
+                        'टॅग तक्ते, दृश्ये, फील्ड आणि संबंध चिन्हांकित करतात, जेणेकरून आकृती फिल्टर करता येते.',
+                },
+                name_placeholder: 'टॅगचे नाव',
+                save_name: 'टॅगचे नाव जतन करा',
+                empty_name: 'टॅगचे नाव लिहा.',
+                name_too_long: 'टॅगची नावे कमाल २५५ अक्षरे असू शकतात.',
+                duplicate_name: 'या नावाचा टॅग आधीच आहे.',
+                actions: 'टॅग क्रिया',
+                rename: 'टॅगचे नाव बदला',
+                delete: 'टॅग हटवा',
+                assignments: 'नियुक्त्या',
+                assignment_count_one: '1 नियुक्ती',
+                assignment_count_other: '{{count}} नियुक्त्या',
+                unused: 'न वापरलेले',
+                no_assignments: 'कोणतीही नियुक्ती नाही',
+                remove_assignment: '{{name}} ची नियुक्ती काढा',
+                locate: '{{name}} शोधा',
+                hidden: '{{name}} सध्याच्या फिल्टरमुळे लपलेला आहे.',
+                groups: {
+                    tables: 'तक्ते',
+                    views: 'दृश्ये',
+                    fields: 'फील्ड',
+                    relationships: 'संबंध',
+                },
+                delete_dialog: {
+                    title: 'टॅग हटवा',
+                    description:
+                        '"{{name}}" टॅग {{count}} नियुक्त्यांसह हटवला जाईल. हा टॅग वापरणारे फिल्टर बदलू शकतात. तक्ते, दृश्ये, फील्ड आणि संबंध हटवले जात नाहीत.',
+                    confirm: 'टॅग हटवा',
+                    cancel: 'रद्द करा',
+                },
+            },
             filters_section: {
                 title: 'फिल्टर',
                 match_label: 'जुळणी',

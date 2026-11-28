@@ -165,7 +165,7 @@ describe('A1 assembled editor invariants', () => {
         vi.useRealTimers();
     });
 
-    it('authenticated online: PUT eligible, channel joined, no indicator', async () => {
+    it('authenticated online: channel joined, no incremental PUT, no indicator', async () => {
         vi.useFakeTimers();
         initializeDiagramAutosaveFromServer('42', 'hash-1');
         chartDbState.currentDiagram = {
@@ -205,7 +205,7 @@ describe('A1 assembled editor invariants', () => {
         rerender();
 
         await vi.advanceTimersByTimeAsync(1_000);
-        expect(updateDiagramApi).toHaveBeenCalledTimes(1);
+        expect(updateDiagramApi).not.toHaveBeenCalled();
         vi.useRealTimers();
     });
 

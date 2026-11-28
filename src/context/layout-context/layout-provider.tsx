@@ -97,6 +97,11 @@ export const LayoutProvider: React.FC<React.PropsWithChildren> = ({
         setIsSidePanelShowed((prevIsSidePanelShowed) => !prevIsSidePanelShowed);
     }, []);
 
+    const openTagsPanel = useCallback(() => {
+        setSelectedSidebarSection('tags');
+        setIsSidePanelShowed(true);
+    }, []);
+
     const toggleSidebarSection = useCallback(
         (section: SidebarSection) => {
             if (selectedSidebarSection === section && isSidePanelShowed) {
@@ -191,6 +196,7 @@ export const LayoutProvider: React.FC<React.PropsWithChildren> = ({
             showSidePanel,
             toggleSidePanel,
             toggleSidebarSection,
+            openTagsPanel,
             openDependencyFromSidebar,
             closeAllDependenciesInSidebar,
             openedRefInSidebar,
@@ -224,6 +230,7 @@ export const LayoutProvider: React.FC<React.PropsWithChildren> = ({
             showSidePanel,
             toggleSidePanel,
             toggleSidebarSection,
+            openTagsPanel,
             openDependencyFromSidebar,
             closeAllDependenciesInSidebar,
             openedRefInSidebar,

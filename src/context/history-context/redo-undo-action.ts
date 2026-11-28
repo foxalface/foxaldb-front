@@ -73,6 +73,7 @@ type RedoUndoActionRemoveField = RedoUndoActionBase<
     {
         tableId: string;
         field: DBField;
+        relationships: DBRelationship[];
         tagAssignments: DiagramTagAssignment[];
     }
 >;
@@ -244,6 +245,12 @@ type RedoUndoActionAddTagAssignments = RedoUndoActionBase<
     { assignmentIds: string[] }
 >;
 
+type RedoUndoActionCreateTagAndAssign = RedoUndoActionBase<
+    'createTagAndAssign',
+    { tag: DiagramTag; assignment: DiagramTagAssignment },
+    { tagId: string }
+>;
+
 type RedoUndoActionRemoveTagAssignments = RedoUndoActionBase<
     'removeTagAssignments',
     { assignmentIds: string[] },
@@ -290,6 +297,7 @@ export type RedoUndoAction =
     | RedoUndoActionUpdateTag
     | RedoUndoActionRemoveTags
     | RedoUndoActionAddTagAssignments
+    | RedoUndoActionCreateTagAndAssign
     | RedoUndoActionRemoveTagAssignments
     | RedoUndoActionReplaceDiagram;
 

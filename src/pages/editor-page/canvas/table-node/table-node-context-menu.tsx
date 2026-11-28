@@ -26,7 +26,7 @@ import {
     Workflow,
 } from 'lucide-react';
 import { TagSelector } from '@/components/tag-selector/tag-selector';
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCanvas } from '@/hooks/use-canvas';
 import { useReactFlow, useStore } from '@xyflow/react';
@@ -61,6 +61,7 @@ export const TableNodeContextMenu: React.FC<
     const { isMd: isDesktop } = useBreakpoint('md');
     const { setEditTableModeTable, startFloatingEdgeCreation } = useCanvas();
     const { getNodes } = useReactFlow();
+    const [contextMenuKey, setContextMenuKey] = useState(0);
 
     // Reactively detect multi-selection
     const selectedTableIds = useStore((state) =>
@@ -245,7 +246,7 @@ export const TableNodeContextMenu: React.FC<
         return <>{children}</>;
     }
     return (
-        <ContextMenu>
+        <ContextMenu key={contextMenuKey}>
             <ContextMenuTrigger>{children}</ContextMenuTrigger>
             <ContextMenuContent>
                 <ContextMenuItem
@@ -277,7 +278,13 @@ export const TableNodeContextMenu: React.FC<
                         {t('tags.title')}
                     </ContextMenuSubTrigger>
                     <ContextMenuSubContent className="w-auto p-2">
-                        <TagSelector targetType="table" targetId={table.id} />
+                        <TagSelector
+                            targetType="table"
+                            targetId={table.id}
+                            onDismiss={() =>
+                                setContextMenuKey((key) => key + 1)
+                            }
+                        />
                     </ContextMenuSubContent>
                 </ContextMenuSub>
                 <ContextMenuSeparator />

@@ -53,6 +53,7 @@ export const te: LanguageTranslation = {
             visuals: 'Visuals',
             activities: 'కార్యకలాపం',
             share: 'షేర్ చేయండి',
+            tags: 'ట్యాగ్‌లు',
             filters: 'ఫిల్టర్లు',
         },
         menu: {
@@ -120,6 +121,7 @@ export const te: LanguageTranslation = {
 
         diagram_save: {
             failed: 'మీ మార్పులను సేవ్ చేయలేకపోయాం.',
+            duplicate_tag_name: 'ఈ పేరుతో ట్యాగ్ ఇప్పటికే ఉంది.',
         },
 
         diagram_access: {
@@ -183,16 +185,70 @@ export const te: LanguageTranslation = {
 
         tags: {
             title: 'ట్యాగ్‌లు',
-            assign: 'ట్యాగ్‌లను కేటాయించండి',
-            create: 'ట్యాగ్ సృష్టించండి',
-            name_placeholder: 'ట్యాగ్ పేరు',
-            empty: 'ఇంకా ట్యాగ్‌లు లేవు',
-            search: 'ట్యాగ్‌లను వెతకండి',
+            assign: 'ట్యాగ్‌లు కేటాయించండి',
+            search: 'ట్యాగ్ వెతకండి',
             no_results: 'సరిపోలే ట్యాగ్‌లు లేవు',
-            rename: 'ట్యాగ్ పేరు మార్చండి',
+            create_tag: 'ట్యాగ్ సృష్టించండి',
+            open_tags_panel: 'ట్యాగ్ ప్యానెల్ తెరవండి',
+            empty_state: {
+                title: 'ట్యాగ్‌లు లేవు',
+                description:
+                    'ట్యాగ్‌లు పట్టికలు, వ్యూలు, ఫీల్డ్‌లు మరియు సంబంధాలను లేబుల్ చేసి డయాగ్రామ్‌ను ఫిల్టర్ చేయడానికి సహాయపడతాయి.',
+                search_description: 'మరొక శోధన పదాన్ని ప్రయత్నించండి.',
+            },
+            create_dialog: {
+                title: 'ట్యాగ్ సృష్టించండి',
+                description: 'ట్యాగ్ పేర్లు డయాగ్రామ్‌లో అనన్యంగా ఉండాలి.',
+                cancel: 'రద్దు',
+                confirm_create: 'సృష్టించు',
+                confirm_create_and_assign: 'సృష్టించి కేటాయించు',
+                create_options: 'మరిన్ని సృష్టి ఎంపికలు',
+            },
         },
         side_panel: {
             view_all_options: 'అన్ని ఎంపికలను చూడండి...',
+            tags_section: {
+                title: 'ట్యాగ్‌లు',
+                add_tag: 'ట్యాగ్ జోడించండి',
+                search: 'ట్యాగ్ వెతకండి',
+                collapse: 'అన్నీ మూసివేయి',
+                clear: 'ఫిల్టర్ తీసివేయి',
+                no_results: 'మీ శోధనకు సరిపోలే ట్యాగ్ లేదు.',
+                empty_state: {
+                    title: 'ట్యాగ్‌లు లేవు',
+                    description:
+                        'ట్యాగ్‌లు పట్టికలు, వ్యూలు, ఫీల్డ్‌లు మరియు సంబంధాలను గుర్తించి రేఖాచిత్రాన్ని ఫిల్టర్ చేస్తాయి.',
+                },
+                name_placeholder: 'ట్యాగ్ పేరు',
+                save_name: 'ట్యాగ్ పేరు సేవ్ చేయండి',
+                empty_name: 'ట్యాగ్ పేరు నమోదు చేయండి.',
+                name_too_long: 'ట్యాగ్ పేర్లు గరిష్ఠంగా 255 అక్షరాలు మాత్రమే.',
+                duplicate_name: 'ఈ పేరుతో ట్యాగ్ ఇప్పటికే ఉంది.',
+                actions: 'ట్యాగ్ చర్యలు',
+                rename: 'ట్యాగ్ పేరు మార్చండి',
+                delete: 'ట్యాగ్ తొలగించండి',
+                assignments: 'కేటాయింపులు',
+                assignment_count_one: '1 కేటాయింపు',
+                assignment_count_other: '{{count}} కేటాయింపులు',
+                unused: 'ఉపయోగించని',
+                no_assignments: 'కేటాయింపులు లేవు',
+                remove_assignment: '{{name}} కేటాయింపు తీసివేయండి',
+                locate: '{{name}}ను కనుగొనండి',
+                hidden: '{{name}} ప్రస్తుత ఫిల్టర్‌ల వల్ల దాచబడింది.',
+                groups: {
+                    tables: 'పట్టికలు',
+                    views: 'వ్యూలు',
+                    fields: 'ఫీల్డ్‌లు',
+                    relationships: 'సంబంధాలు',
+                },
+                delete_dialog: {
+                    title: 'ట్యాగ్ తొలగించండి',
+                    description:
+                        '"{{name}}" ట్యాగ్ {{count}} కేటాయింపులతో తొలగించబడుతుంది. ఈ ట్యాగ్‌ను ఉపయోగించే ఫిల్టర్‌లు మారవచ్చు. పట్టికలు, వ్యూలు, ఫీల్డ్‌లు మరియు సంబంధాలు తొలగించబడవు.',
+                    confirm: 'ట్యాగ్ తొలగించండి',
+                    cancel: 'రద్దు',
+                },
+            },
             filters_section: {
                 title: 'ఫిల్టర్లు',
                 match_label: 'సరిపోలిక',

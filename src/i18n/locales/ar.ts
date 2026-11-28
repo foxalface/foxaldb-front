@@ -53,6 +53,7 @@ export const ar: LanguageTranslation = {
             visuals: 'مرئيات',
             activities: 'النشاط',
             share: 'مشاركة',
+            tags: 'الوسوم',
             filters: 'عوامل التصفية',
         },
         menu: {
@@ -120,6 +121,7 @@ export const ar: LanguageTranslation = {
 
         diagram_save: {
             failed: 'تعذر حفظ التغييرات.',
+            duplicate_tag_name: 'يوجد وسم بهذا الاسم بالفعل.',
         },
 
         diagram_access: {
@@ -184,15 +186,69 @@ export const ar: LanguageTranslation = {
         tags: {
             title: 'الوسوم',
             assign: 'تعيين الوسوم',
-            create: 'إنشاء وسم',
-            name_placeholder: 'اسم الوسم',
-            empty: 'لا توجد وسوم بعد',
-            search: 'البحث في الوسوم',
+            search: 'ابحث عن وسم',
             no_results: 'لا توجد وسوم مطابقة',
-            rename: 'إعادة تسمية الوسم',
+            create_tag: 'إنشاء وسم',
+            open_tags_panel: 'فتح لوحة الوسوم',
+            empty_state: {
+                title: 'لا توجد وسوم',
+                description:
+                    'الوسوم تُسمّي الجداول والعروض والحقول والعلاقات لتصفية المخطط.',
+                search_description: 'جرّب مصطلح بحث آخر.',
+            },
+            create_dialog: {
+                title: 'إنشاء وسم',
+                description: 'يجب أن تكون أسماء الوسوم فريدة في المخطط.',
+                cancel: 'إلغاء',
+                confirm_create: 'إنشاء',
+                confirm_create_and_assign: 'إنشاء وتعيين',
+                create_options: 'المزيد من خيارات الإنشاء',
+            },
         },
         side_panel: {
             view_all_options: '...عرض جميع الخيارات',
+            tags_section: {
+                title: 'الوسوم',
+                add_tag: 'إضافة وسم',
+                search: 'ابحث عن وسم',
+                collapse: 'طي الكل',
+                clear: 'مسح عامل التصفية',
+                no_results: 'لا توجد وسوم تطابق البحث.',
+                empty_state: {
+                    title: 'لا توجد وسوم',
+                    description:
+                        'تسمّي الوسوم الجداول والعروض والحقول والعلاقات حتى يمكن تصفية المخطط.',
+                },
+                name_placeholder: 'اسم الوسم',
+                save_name: 'حفظ اسم الوسم',
+                empty_name: 'أدخل اسم الوسم.',
+                name_too_long: 'يجب ألا يتجاوز اسم الوسم 255 حرفًا.',
+                duplicate_name: 'يوجد وسم بهذا الاسم بالفعل.',
+                actions: 'إجراءات الوسم',
+                rename: 'إعادة تسمية الوسم',
+                delete: 'حذف الوسم',
+                assignments: 'التعيينات',
+                assignment_count_one: 'تعيين واحد',
+                assignment_count_other: '{{count}} تعيينات',
+                unused: 'غير مستخدم',
+                no_assignments: 'لا توجد تعيينات',
+                remove_assignment: 'إزالة تعيين {{name}}',
+                locate: 'تحديد موقع {{name}}',
+                hidden: '{{name}} مخفي بعوامل التصفية الحالية.',
+                groups: {
+                    tables: 'الجداول',
+                    views: 'العروض',
+                    fields: 'الحقول',
+                    relationships: 'العلاقات',
+                },
+                delete_dialog: {
+                    title: 'حذف الوسم',
+                    description:
+                        'سيُحذف الوسم "{{name}}" مع {{count}} تعيينات. قد تتغير عوامل التصفية التي تستخدم هذا الوسم. لن تُحذف الجداول والعروض والحقول والعلاقات نفسها.',
+                    confirm: 'حذف الوسم',
+                    cancel: 'إلغاء',
+                },
+            },
             filters_section: {
                 title: 'عوامل التصفية',
                 match_label: 'المطابقة',

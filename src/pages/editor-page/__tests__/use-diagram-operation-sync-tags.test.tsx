@@ -1,5 +1,6 @@
+import 'fake-indexeddb/auto';
 import { EventEmitter } from 'ahooks/lib/useEventEmitter';
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChartDBEvent } from '@/context/chartdb-context/chartdb-context';
 import { remoteSyncDepthRef } from '@/lib/realtime/diagram-sync-state';
@@ -7,7 +8,8 @@ import type { DiagramTag } from '@/lib/domain/diagram-tag';
 
 const harness = vi.hoisted(() => ({
     onlineId: '42' as string | null,
-    postDiagramOperation: vi.fn(),
+    postDiagramOperations: vi.fn(),
+    notifyDuplicateTagNameConflict: vi.fn(),
 }));
 
 const events = new EventEmitter<ChartDBEvent>();
@@ -16,6 +18,7 @@ vi.mock('@/hooks/use-auth', () => ({
     useAuth: () => ({
         isAuthenticated: true,
         isLoading: false,
+        user: { id: 7 },
     }),
 }));
 
@@ -34,14 +37,27 @@ vi.mock('@/hooks/use-diagram-location', () => ({
 }));
 
 vi.mock('@/hooks/use-chartdb', () => ({
-    useChartDB: () => ({ events }),
+    useChartDB: () => ({
+        events,
+        currentDiagram: { id: '42', name: 'Tagged', tags: [] },
+    }),
 }));
 
 vi.mock('@/lib/api/diagrams', () => ({
-    postDiagramOperation: (...args: unknown[]) =>
-        harness.postDiagramOperation(...args),
+    postDiagramOperations: (...args: unknown[]) =>
+        harness.postDiagramOperations(...args),
 }));
 
+vi.mock('@/lib/diagram-autosave/diagram-autosave-controller', () => ({
+    notifyDuplicateTagNameConflict: () =>
+        harness.notifyDuplicateTagNameConflict(),
+}));
+
+import { ApiError } from '@/lib/api/client';
+import {
+    bindOnlineOperationQueue,
+    openOnlineOperationDatabase,
+} from '@/lib/diagram/online-operation-queue';
 import { clearPendingDiagramOperationSyncTimers } from '@/lib/realtime/diagram-sync-state';
 import { useDiagramOperationSync } from '@/pages/editor-page/use-diagram-operation-sync';
 
@@ -53,10 +69,21 @@ const tag = (id: string): DiagramTag => ({
 describe('useDiagramOperationSync tags', () => {
     beforeEach(() => {
         harness.onlineId = '42';
-        harness.postDiagramOperation.mockReset();
-        harness.postDiagramOperation.mockResolvedValue({ message: 'ok' });
+        harness.postDiagramOperations.mockReset();
+        harness.postDiagramOperations.mockResolvedValue({
+            result: 'accepted',
+            acceptedRevision: 1,
+            currentRevision: 1,
+            replayed: false,
+            recovery: 'patch',
+            actions: [],
+        });
+        harness.notifyDuplicateTagNameConflict.mockReset();
         remoteSyncDepthRef.current = 0;
         clearPendingDiagramOperationSyncTimers();
+        bindOnlineOperationQueue(
+            openOnlineOperationDatabase(`foxaldb-sync-${crypto.randomUUID()}`)
+        );
     });
 
     it('does not post operations for a device diagram', () => {
@@ -70,7 +97,7 @@ describe('useDiagramOperationSync tags', () => {
             });
         });
 
-        expect(harness.postDiagramOperation).not.toHaveBeenCalled();
+        expect(harness.postDiagramOperations).not.toHaveBeenCalled();
     });
 
     it('does not post while a remote operation is being applied', () => {
@@ -84,11 +111,10 @@ describe('useDiagramOperationSync tags', () => {
             });
         });
 
-        expect(harness.postDiagramOperation).not.toHaveBeenCalled();
+        expect(harness.postDiagramOperations).not.toHaveBeenCalled();
     });
 
     it('posts update_tag with the name only', async () => {
-        vi.useFakeTimers();
         renderHook(() => useDiagramOperationSync());
 
         act(() => {
@@ -101,31 +127,43 @@ describe('useDiagramOperationSync tags', () => {
             });
         });
 
-        expect(harness.postDiagramOperation).not.toHaveBeenCalled();
+        expect(harness.postDiagramOperations).not.toHaveBeenCalled();
 
-        await act(async () => {
-            await vi.advanceTimersByTimeAsync(150);
+        await waitFor(() => {
+            expect(harness.postDiagramOperations).toHaveBeenCalledWith(
+                '42',
+                expect.objectContaining({
+                    clientOperationId: expect.any(String),
+                    clientId: expect.any(String),
+                    actions: [
+                        {
+                            action: 'update_tag',
+                            data: {
+                                id: 'tag-backend',
+                                attributes: { name: 'API' },
+                            },
+                        },
+                    ],
+                })
+            );
         });
-
-        expect(harness.postDiagramOperation).toHaveBeenCalledWith('42', {
-            action: 'update_tag',
-            data: {
-                id: 'tag-backend',
-                attributes: { name: 'API' },
-            },
-            clientId: expect.any(String),
-        });
-        const body = harness.postDiagramOperation.mock.calls[0]?.[1] as {
-            data: Record<string, unknown>;
+        const body = harness.postDiagramOperations.mock.calls[0]?.[1] as {
+            actions: { data: Record<string, unknown> }[];
         };
-        expect(body.data).not.toHaveProperty('selectedTagIds');
-        expect(body.data).not.toHaveProperty('matchMode');
-        expect(body.data.attributes).not.toHaveProperty('color');
-        vi.useRealTimers();
+        expect(body.actions[0]?.data).not.toHaveProperty('selectedTagIds');
+        expect(body.actions[0]?.data).not.toHaveProperty('matchMode');
+        expect(body.actions[0]?.data.attributes).not.toHaveProperty('color');
     });
 
     it('does not post an empty tag update', async () => {
-        vi.useFakeTimers();
+        vi.useFakeTimers({
+            toFake: [
+                'setTimeout',
+                'clearTimeout',
+                'setInterval',
+                'clearInterval',
+            ],
+        });
         renderHook(() => useDiagramOperationSync());
 
         act(() => {
@@ -139,27 +177,34 @@ describe('useDiagramOperationSync tags', () => {
             await vi.advanceTimersByTimeAsync(150);
         });
 
-        expect(harness.postDiagramOperation).not.toHaveBeenCalled();
+        expect(harness.postDiagramOperations).not.toHaveBeenCalled();
         vi.useRealTimers();
     });
 
     it('posts a tag assignment only after the earlier operation settles', async () => {
         let releaseTable: (() => void) | undefined;
-        harness.postDiagramOperation.mockImplementation(
-            (_diagramId: string, body: { action: string }) => {
-                if (body.action === 'add_tags') {
+        harness.postDiagramOperations.mockImplementation(
+            (_diagramId: string, body: { actions: { action: string }[] }) => {
+                if (body.actions[0]?.action === 'add_tags') {
                     return new Promise((resolve) => {
-                        releaseTable = () => resolve({ message: 'ok' });
+                        releaseTable = () =>
+                            resolve({
+                                result: 'accepted',
+                                acceptedRevision: 1,
+                            });
                     });
                 }
 
-                return Promise.resolve({ message: 'ok' });
+                return Promise.resolve({
+                    result: 'accepted',
+                    acceptedRevision: 2,
+                });
             }
         );
 
         renderHook(() => useDiagramOperationSync());
 
-        act(() => {
+        await act(async () => {
             events.emit({
                 action: 'add_tags',
                 data: { tags: [tag('tag-backend')] },
@@ -177,22 +222,47 @@ describe('useDiagramOperationSync tags', () => {
                     ],
                 },
             });
+            await Promise.resolve();
         });
 
-        expect(harness.postDiagramOperation).toHaveBeenCalledTimes(1);
-        expect(harness.postDiagramOperation.mock.calls[0]?.[1]).toMatchObject({
-            action: 'add_tags',
+        await waitFor(() => {
+            expect(harness.postDiagramOperations).toHaveBeenCalledTimes(1);
+        });
+        expect(harness.postDiagramOperations.mock.calls[0]?.[1]).toMatchObject({
+            actions: [{ action: 'add_tags' }],
         });
 
         await act(async () => {
             releaseTable?.();
-            await Promise.resolve();
+        });
+
+        await waitFor(() => {
+            expect(harness.postDiagramOperations).toHaveBeenCalledTimes(2);
+        });
+        expect(harness.postDiagramOperations.mock.calls[1]?.[1]).toMatchObject({
+            actions: [{ action: 'add_tag_assignments' }],
+        });
+    });
+
+    it('notifies and reconciles when a duplicate tag operation is rejected', async () => {
+        harness.postDiagramOperations.mockRejectedValue(
+            new ApiError('duplicate', 422, { code: 'duplicate_tag_name' })
+        );
+
+        renderHook(() => useDiagramOperationSync());
+
+        await act(async () => {
+            events.emit({
+                action: 'add_tags',
+                data: { tags: [tag('tag-backend')] },
+            });
             await Promise.resolve();
         });
 
-        expect(harness.postDiagramOperation).toHaveBeenCalledTimes(2);
-        expect(harness.postDiagramOperation.mock.calls[1]?.[1]).toMatchObject({
-            action: 'add_tag_assignments',
+        await waitFor(() => {
+            expect(
+                harness.notifyDuplicateTagNameConflict
+            ).toHaveBeenCalledTimes(1);
         });
     });
 });

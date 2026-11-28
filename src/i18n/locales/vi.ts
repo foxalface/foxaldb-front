@@ -52,6 +52,7 @@ export const vi: LanguageTranslation = {
             visuals: 'Hình ảnh',
             activities: 'Hoạt động',
             share: 'Chia sẻ',
+            tags: 'Thẻ',
             filters: 'Bộ lọc',
         },
         menu: {
@@ -119,6 +120,7 @@ export const vi: LanguageTranslation = {
 
         diagram_save: {
             failed: 'Không thể lưu thay đổi của bạn.',
+            duplicate_tag_name: 'Đã có một thẻ với tên này.',
         },
 
         diagram_access: {
@@ -183,15 +185,69 @@ export const vi: LanguageTranslation = {
         tags: {
             title: 'Thẻ',
             assign: 'Gán thẻ',
-            create: 'Tạo thẻ',
-            name_placeholder: 'Tên thẻ',
-            empty: 'Chưa có thẻ',
             search: 'Tìm thẻ',
             no_results: 'Không có thẻ phù hợp',
-            rename: 'Đổi tên thẻ',
+            create_tag: 'Tạo thẻ',
+            open_tags_panel: 'Mở bảng thẻ',
+            empty_state: {
+                title: 'Không có thẻ',
+                description:
+                    'Thẻ gắn nhãn bảng, view, trường và quan hệ để bạn lọc sơ đồ.',
+                search_description: 'Hãy thử một từ khóa khác.',
+            },
+            create_dialog: {
+                title: 'Tạo thẻ',
+                description: 'Tên thẻ phải là duy nhất trong sơ đồ.',
+                cancel: 'Hủy',
+                confirm_create: 'Tạo',
+                confirm_create_and_assign: 'Tạo và gán',
+                create_options: 'Tùy chọn tạo khác',
+            },
         },
         side_panel: {
             view_all_options: 'Xem tất cả tùy chọn...',
+            tags_section: {
+                title: 'Thẻ',
+                add_tag: 'Thêm thẻ',
+                search: 'Tìm thẻ',
+                collapse: 'Thu gọn tất cả',
+                clear: 'Xóa bộ lọc',
+                no_results: 'Không có thẻ nào khớp với tìm kiếm.',
+                empty_state: {
+                    title: 'Không có thẻ',
+                    description:
+                        'Thẻ đánh dấu bảng, khung nhìn, trường và quan hệ để lọc sơ đồ.',
+                },
+                name_placeholder: 'Tên thẻ',
+                save_name: 'Lưu tên thẻ',
+                empty_name: 'Nhập tên thẻ.',
+                name_too_long: 'Tên thẻ tối đa 255 ký tự.',
+                duplicate_name: 'Đã có một thẻ với tên này.',
+                actions: 'Thao tác thẻ',
+                rename: 'Đổi tên thẻ',
+                delete: 'Xóa thẻ',
+                assignments: 'Gán',
+                assignment_count_one: '1 lượt gán',
+                assignment_count_other: '{{count}} lượt gán',
+                unused: 'Chưa dùng',
+                no_assignments: 'Không có lượt gán',
+                remove_assignment: 'Gỡ gán khỏi {{name}}',
+                locate: 'Định vị {{name}}',
+                hidden: '{{name}} đang bị bộ lọc hiện tại ẩn.',
+                groups: {
+                    tables: 'Bảng',
+                    views: 'Khung nhìn',
+                    fields: 'Trường',
+                    relationships: 'Quan hệ',
+                },
+                delete_dialog: {
+                    title: 'Xóa thẻ',
+                    description:
+                        'Thẻ "{{name}}" sẽ bị xóa cùng {{count}} lượt gán. Bộ lọc dùng thẻ này có thể thay đổi. Bảng, khung nhìn, trường và quan hệ không bị xóa.',
+                    confirm: 'Xóa thẻ',
+                    cancel: 'Hủy',
+                },
+            },
             filters_section: {
                 title: 'Bộ lọc',
                 match_label: 'Khớp',

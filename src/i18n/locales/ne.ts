@@ -52,6 +52,7 @@ export const ne: LanguageTranslation = {
             visuals: 'Visuals',
             activities: 'गतिविधि',
             share: 'साझा गर्नुहोस्',
+            tags: 'ट्याग',
             filters: 'फिल्टरहरू',
         },
         menu: {
@@ -119,6 +120,7 @@ export const ne: LanguageTranslation = {
 
         diagram_save: {
             failed: 'तपाईंका परिवर्तनहरू सुरक्षित गर्न सकिएन।',
+            duplicate_tag_name: 'यो नामको ट्याग पहिले नै छ।',
         },
 
         diagram_access: {
@@ -181,17 +183,71 @@ export const ne: LanguageTranslation = {
         copied: 'प्रतिलिपि गरियो!',
 
         tags: {
-            title: 'ट्यागहरू',
+            title: 'ट्याग',
             assign: 'ट्याग तोक्नुहोस्',
-            create: 'ट्याग बनाउनुहोस्',
-            name_placeholder: 'ट्यागको नाम',
-            empty: 'अहिलेसम्म ट्याग छैन',
             search: 'ट्याग खोज्नुहोस्',
             no_results: 'मिल्ने ट्याग छैन',
-            rename: 'ट्यागको नाम बदल्नुहोस्',
+            create_tag: 'ट्याग सिर्जना गर्नुहोस्',
+            open_tags_panel: 'ट्याग प्यानल खोल्नुहोस्',
+            empty_state: {
+                title: 'कुनै ट्याग छैन',
+                description:
+                    'ट्यागले तालिका, भ्यू, फिल्ड र सम्बन्धलाई लेबल गर्छन् जसले तपाईंले डायग्राम फिल्टर गर्न सक्नुहुन्छ।',
+                search_description: 'अर्को खोज शब्द प्रयास गर्नुहोस्।',
+            },
+            create_dialog: {
+                title: 'ट्याग सिर्जना गर्नुहोस्',
+                description: 'ट्याग नाम डायग्राममा अद्वितीय हुनुपर्छ।',
+                cancel: 'रद्द गर्नुहोस्',
+                confirm_create: 'सिर्जना गर्नुहोस्',
+                confirm_create_and_assign: 'सिर्जना गर्नुहोस् र तोक्नुहोस्',
+                create_options: 'थप सिर्जना विकल्पहरू',
+            },
         },
         side_panel: {
             view_all_options: 'सबै विकल्पहरू हेर्नुहोस्',
+            tags_section: {
+                title: 'ट्याग',
+                add_tag: 'ट्याग थप्नुहोस्',
+                search: 'ट्याग खोज्नुहोस्',
+                collapse: 'सबै खुम्च्याउनुहोस्',
+                clear: 'फिल्टर हटाउनुहोस्',
+                no_results: 'तपाईंको खोजसँग कुनै ट्याग मिलेन।',
+                empty_state: {
+                    title: 'कुनै ट्याग छैन',
+                    description:
+                        'ट्यागले तालिका, दृश्य, फिल्ड र सम्बन्ध चिन्ह लगाउँछन्, ताकि रेखाचित्र छान्न सकियोस्।',
+                },
+                name_placeholder: 'ट्यागको नाम',
+                save_name: 'ट्यागको नाम सुरक्षित गर्नुहोस्',
+                empty_name: 'ट्यागको नाम लेख्नुहोस्।',
+                name_too_long: 'ट्याग नाम अधिकतम २५५ वर्णसम्मा मात्र हुन सक्छ।',
+                duplicate_name: 'यो नामको ट्याग पहिले नै छ।',
+                actions: 'ट्याग कार्यहरू',
+                rename: 'ट्याग पुन: नामकरण',
+                delete: 'ट्याग मेटाउनुहोस्',
+                assignments: 'तोकिएका',
+                assignment_count_one: '१ तोकिएको',
+                assignment_count_other: '{{count}} तोकिएका',
+                unused: 'प्रयोग नगरिएको',
+                no_assignments: 'कुनै तोकिएको छैन',
+                remove_assignment: '{{name}} को तोकिएको हटाउनुहोस्',
+                locate: '{{name}} पत्ता लगाउनुहोस्',
+                hidden: '{{name}} हालका फिल्टरले लुकाएको छ।',
+                groups: {
+                    tables: 'तालिका',
+                    views: 'दृश्य',
+                    fields: 'फिल्ड',
+                    relationships: 'सम्बन्ध',
+                },
+                delete_dialog: {
+                    title: 'ट्याग मेटाउनुहोस्',
+                    description:
+                        '"{{name}}" ट्याग {{count}} तोकिएकासँग मेटिनेछ। यो ट्याग प्रयोग गर्ने फिल्टर बदलिन सक्छन्। तालिका, दृश्य, फिल्ड र सम्बन्ध मेटिँदैनन्।',
+                    confirm: 'ट्याग मेटाउनुहोस्',
+                    cancel: 'रद्द गर्नुहोस्',
+                },
+            },
             filters_section: {
                 title: 'फिल्टरहरू',
                 match_label: 'मिल्दो',

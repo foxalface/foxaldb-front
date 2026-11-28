@@ -132,6 +132,27 @@ describe('EditorSidebar primary tools', () => {
             screen.getByRole('button', { name: 'Refs' })
         ).toBeInTheDocument();
     });
+
+    it('places Tags immediately before Filters', () => {
+        renderSidebar();
+        const names = screen
+            .getAllByRole('button')
+            .map((button) => button.getAttribute('aria-label'));
+        const tagsIndex = names.indexOf('Tags');
+        const filtersIndex = names.indexOf('Filters');
+
+        expect(tagsIndex).toBeGreaterThanOrEqual(0);
+        expect(filtersIndex).toBe(tagsIndex + 1);
+    });
+
+    it('opens the tags section from the sidebar', async () => {
+        const user = userEvent.setup();
+        renderSidebar();
+
+        await user.click(screen.getByRole('button', { name: 'Tags' }));
+
+        expect(layoutState.toggleSidebarSection).toHaveBeenCalledWith('tags');
+    });
 });
 
 describe('EditorSidebar conversations entry', () => {

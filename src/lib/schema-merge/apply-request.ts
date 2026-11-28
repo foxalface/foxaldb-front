@@ -13,4 +13,5 @@ export interface SchemaMergeApplyRequest {
     includeDeletions: boolean;
     source: SchemaMergeCompareSource;
     selectedOperationIds: readonly string[];
+    clientOperationId?: string;
 }

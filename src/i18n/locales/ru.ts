@@ -54,6 +54,7 @@ export const ru: LanguageTranslation = {
             visuals: 'Визуальные элементы',
             activities: 'Активность',
             share: 'Поделиться',
+            tags: 'Теги',
             filters: 'Фильтры',
         },
         menu: {
@@ -120,6 +121,7 @@ export const ru: LanguageTranslation = {
 
         diagram_save: {
             failed: 'Не удалось сохранить изменения.',
+            duplicate_tag_name: 'Тег с таким именем уже существует.',
         },
 
         diagram_access: {
@@ -183,15 +185,70 @@ export const ru: LanguageTranslation = {
         tags: {
             title: 'Теги',
             assign: 'Назначить теги',
-            create: 'Создать тег',
-            name_placeholder: 'Название тега',
-            empty: 'Тегов пока нет',
-            search: 'Искать теги',
+            search: 'Найти тег',
             no_results: 'Нет подходящих тегов',
-            rename: 'Переименовать тег',
+            create_tag: 'Создать тег',
+            open_tags_panel: 'Открыть панель тегов',
+            empty_state: {
+                title: 'Нет тегов',
+                description:
+                    'Теги помечают таблицы, представления, поля и связи, чтобы фильтровать диаграмму.',
+                search_description: 'Попробуйте другой поисковый запрос.',
+            },
+            create_dialog: {
+                title: 'Создать тег',
+                description: 'Имена тегов должны быть уникальными в диаграмме.',
+                cancel: 'Отмена',
+                confirm_create: 'Создать',
+                confirm_create_and_assign: 'Создать и назначить',
+                create_options: 'Другие параметры создания',
+            },
         },
         side_panel: {
             view_all_options: 'Просмотреть все варианты...',
+            tags_section: {
+                title: 'Теги',
+                add_tag: 'Добавить тег',
+                search: 'Найти тег',
+                collapse: 'Свернуть все',
+                clear: 'Очистить фильтр',
+                no_results: 'Нет тегов, соответствующих поиску.',
+                empty_state: {
+                    title: 'Нет тегов',
+                    description:
+                        'Теги помечают таблицы, представления, поля и связи, чтобы фильтровать диаграмму.',
+                },
+                name_placeholder: 'Имя тега',
+                save_name: 'Сохранить имя тега',
+                empty_name: 'Введите имя тега.',
+                name_too_long:
+                    'Имена тегов могут содержать не более 255 символов.',
+                duplicate_name: 'Тег с таким именем уже существует.',
+                actions: 'Действия с тегом',
+                rename: 'Переименовать тег',
+                delete: 'Удалить тег',
+                assignments: 'Назначения',
+                assignment_count_one: '1 назначение',
+                assignment_count_other: '{{count}} назначений',
+                unused: 'Не используется',
+                no_assignments: 'Нет назначений',
+                remove_assignment: 'Снять назначение с {{name}}',
+                locate: 'Показать {{name}}',
+                hidden: '{{name}} скрыт текущими фильтрами.',
+                groups: {
+                    tables: 'Таблицы',
+                    views: 'Представления',
+                    fields: 'Поля',
+                    relationships: 'Связи',
+                },
+                delete_dialog: {
+                    title: 'Удалить тег',
+                    description:
+                        'Тег «{{name}}» будет удалён вместе с {{count}} назначениями. Фильтры, использующие этот тег, могут измениться. Таблицы, представления, поля и связи не удаляются.',
+                    confirm: 'Удалить тег',
+                    cancel: 'Отмена',
+                },
+            },
             filters_section: {
                 title: 'Фильтры',
                 match_label: 'Совпадение',

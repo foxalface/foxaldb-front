@@ -50,6 +50,7 @@ export const zh_CN: LanguageTranslation = {
             visuals: '视觉效果',
             activities: '活动',
             share: '分享',
+            tags: '标签',
             filters: '筛选',
         },
         menu: {
@@ -115,6 +116,7 @@ export const zh_CN: LanguageTranslation = {
 
         diagram_save: {
             failed: '无法保存您的更改。',
+            duplicate_tag_name: '已存在同名标签。',
         },
 
         diagram_access: {
@@ -177,15 +179,68 @@ export const zh_CN: LanguageTranslation = {
         tags: {
             title: '标签',
             assign: '分配标签',
-            create: '创建标签',
-            name_placeholder: '标签名称',
-            empty: '还没有标签',
             search: '搜索标签',
             no_results: '没有匹配的标签',
-            rename: '重命名标签',
+            create_tag: '创建标签',
+            open_tags_panel: '打开标签面板',
+            empty_state: {
+                title: '没有标签',
+                description: '标签用于标记表、视图、字段和关系，以便筛选图表。',
+                search_description: '请尝试其他搜索词。',
+            },
+            create_dialog: {
+                title: '创建标签',
+                description: '标签名称在图表中必须唯一。',
+                cancel: '取消',
+                confirm_create: '创建',
+                confirm_create_and_assign: '创建并分配',
+                create_options: '更多创建选项',
+            },
         },
         side_panel: {
             view_all_options: '查看所有选项...',
+            tags_section: {
+                title: '标签',
+                add_tag: '添加标签',
+                search: '搜索标签',
+                collapse: '全部折叠',
+                clear: '清除筛选',
+                no_results: '没有符合搜索的标签。',
+                empty_state: {
+                    title: '没有标签',
+                    description:
+                        '标签用来标记表、视图、字段和关系，以便筛选图。',
+                },
+                name_placeholder: '标签名称',
+                save_name: '保存标签名称',
+                empty_name: '请输入标签名称。',
+                name_too_long: '标签名称最多 255 个字符。',
+                duplicate_name: '已存在同名标签。',
+                actions: '标签操作',
+                rename: '重命名标签',
+                delete: '删除标签',
+                assignments: '分配',
+                assignment_count_one: '1 个分配',
+                assignment_count_other: '{{count}} 个分配',
+                unused: '未使用',
+                no_assignments: '没有分配',
+                remove_assignment: '移除 {{name}} 的分配',
+                locate: '定位 {{name}}',
+                hidden: '{{name}} 已被当前筛选隐藏。',
+                groups: {
+                    tables: '表',
+                    views: '视图',
+                    fields: '字段',
+                    relationships: '关系',
+                },
+                delete_dialog: {
+                    title: '删除标签',
+                    description:
+                        '将删除标签“{{name}}”及其 {{count}} 个分配。使用该标签的筛选可能会改变。表、视图、字段和关系本身不会被删除。',
+                    confirm: '删除标签',
+                    cancel: '取消',
+                },
+            },
             filters_section: {
                 title: '筛选',
                 match_label: '匹配',

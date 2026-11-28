@@ -37,4 +37,10 @@ export const chartDbV16Stores = {
     tags: '++id, diagramId, name',
 } as const;
 
-export const CHART_DB_SCHEMA_VERSION = 16;
+export const chartDbV17Stores = {
+    ...chartDbV16Stores,
+    online_operation_queue:
+        '++sequence, diagramId, userId, status, clientOperationId, [diagramId+status]',
+} as const;
+
+export const CHART_DB_SCHEMA_VERSION = 17;

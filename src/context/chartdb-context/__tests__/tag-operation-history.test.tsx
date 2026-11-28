@@ -117,6 +117,8 @@ const Probe: React.FC = () => {
         currentDiagram,
         loadDiagramFromData,
         addTagAssignments,
+        addTags,
+        updateTag,
         removeTags,
         removeTables,
         removeField,
@@ -135,6 +137,11 @@ const Probe: React.FC = () => {
             <p data-testid="updated">{currentDiagram.updatedAt.getTime()}</p>
             <p data-testid="tags">
                 {(currentDiagram.tags ?? []).map((item) => item.id).join(',')}
+            </p>
+            <p data-testid="tag-names">
+                {(currentDiagram.tags ?? [])
+                    .map((item) => `${item.id}:${item.name}`)
+                    .join('|')}
             </p>
             <p data-testid="assignments">
                 {(currentDiagram.tagAssignments ?? [])
@@ -168,6 +175,44 @@ const Probe: React.FC = () => {
                 onClick={() => void removeTags(['tag-backend'])}
             >
                 remove-tag
+            </button>
+            <button
+                type="button"
+                onClick={() =>
+                    void addTags([{ id: 'tag-duplicate', name: ' backend ' }])
+                }
+            >
+                add-duplicate
+            </button>
+            <button
+                type="button"
+                onClick={() => void updateTag('tag-pii', { name: 'BACKEND' })}
+            >
+                rename-collision
+            </button>
+            <button
+                type="button"
+                onClick={() =>
+                    void updateTag('tag-backend', { name: 'BACKEND' })
+                }
+            >
+                rename-case
+            </button>
+            <button
+                type="button"
+                onClick={() => void updateTag('tag-backend', { name: 'API' })}
+            >
+                rename-api
+            </button>
+            <button
+                type="button"
+                onClick={() =>
+                    void addTags([{ id: 'tag-other', name: 'Backend' }], {
+                        updateHistory: false,
+                    })
+                }
+            >
+                add-backend-silently
             </button>
             <button
                 type="button"
@@ -299,5 +344,59 @@ describe('tag operation history', () => {
         expect(screen.getByTestId('assignments').textContent).toContain(
             'as-rel'
         );
+    });
+
+    it('rejects a duplicate name without changing tags or assignments', async () => {
+        const user = userEvent.setup();
+        renderEditor();
+        await user.click(screen.getByRole('button', { name: 'load' }));
+        const assignments = screen.getByTestId('assignments').textContent;
+
+        await user.click(screen.getByRole('button', { name: 'add-duplicate' }));
+        await user.click(
+            screen.getByRole('button', { name: 'rename-collision' })
+        );
+
+        expect(screen.getByTestId('tag-names').textContent).toBe(
+            'tag-backend:Backend|tag-pii:PII'
+        );
+        expect(screen.getByTestId('assignments').textContent).toBe(assignments);
+        expect(screen.getByTestId('actions').textContent).not.toContain(
+            'add_tags'
+        );
+        expect(screen.getByTestId('actions').textContent).not.toContain(
+            'update_tag'
+        );
+    });
+
+    it('keeps a case-only rename and does not restore a colliding name on undo', async () => {
+        const user = userEvent.setup();
+        renderEditor();
+        await user.click(screen.getByRole('button', { name: 'load' }));
+        const assignments = screen.getByTestId('assignments').textContent;
+
+        await user.click(screen.getByRole('button', { name: 'rename-case' }));
+        expect(screen.getByTestId('tag-names').textContent).toContain(
+            'tag-backend:BACKEND'
+        );
+
+        await user.click(screen.getByRole('button', { name: 'undo' }));
+        expect(screen.getByTestId('tag-names').textContent).toContain(
+            'tag-backend:Backend'
+        );
+
+        await user.click(screen.getByRole('button', { name: 'rename-api' }));
+        await user.click(
+            screen.getByRole('button', { name: 'add-backend-silently' })
+        );
+        await user.click(screen.getByRole('button', { name: 'undo' }));
+
+        expect(screen.getByTestId('tag-names').textContent).toContain(
+            'tag-backend:API'
+        );
+        expect(screen.getByTestId('tag-names').textContent).toContain(
+            'tag-other:Backend'
+        );
+        expect(screen.getByTestId('assignments').textContent).toBe(assignments);
     });
 });

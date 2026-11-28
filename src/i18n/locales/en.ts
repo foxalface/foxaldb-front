@@ -43,6 +43,7 @@ export const en = {
         },
         editor_sidebar: {
             tables: 'Tables',
+            tags: 'Tags',
             refs: 'Refs',
             dependencies: 'Dependencies',
             custom_types: 'Custom Types',
@@ -110,6 +111,7 @@ export const en = {
 
         diagram_save: {
             failed: 'Could not save your changes.',
+            duplicate_tag_name: 'A tag with this name already exists.',
         },
 
         clear_diagram_alert: {
@@ -182,15 +184,69 @@ export const en = {
         tags: {
             title: 'Tags',
             assign: 'Assign tags',
-            create: 'Create tag',
-            name_placeholder: 'Tag name',
-            empty: 'No tags yet',
             search: 'Search tags',
             no_results: 'No matching tags',
-            rename: 'Rename tag',
+            create_tag: 'Create tag',
+            open_tags_panel: 'Open tags panel',
+            empty_state: {
+                title: 'No tags',
+                description:
+                    'Tags label tables, views, fields, and relationships so you can filter the diagram.',
+                search_description: 'Try another search term.',
+            },
+            create_dialog: {
+                title: 'Create tag',
+                description: 'Tag names must be unique across the diagram.',
+                cancel: 'Cancel',
+                confirm_create: 'Create',
+                confirm_create_and_assign: 'Create and assign',
+                create_options: 'More create options',
+            },
         },
         side_panel: {
             view_all_options: 'View all Options...',
+            tags_section: {
+                title: 'Tags',
+                add_tag: 'Add tag',
+                search: 'Search tags',
+                collapse: 'Collapse All',
+                clear: 'Clear Filter',
+                no_results: 'No tags found matching your filter.',
+                empty_state: {
+                    title: 'No tags',
+                    description:
+                        'Tags label tables, views, fields, and relationships so you can filter the diagram.',
+                },
+                name_placeholder: 'Tag name',
+                save_name: 'Save tag name',
+                empty_name: 'Enter a tag name.',
+                name_too_long: 'Tag names can be at most 255 characters.',
+                duplicate_name: 'A tag with this name already exists.',
+                actions: 'Tag actions',
+                rename: 'Rename tag',
+                delete: 'Delete tag',
+                assignments: 'Assignments',
+                assignment_count_one: '1 assignment',
+                assignment_count_other: '{{count}} assignments',
+                unused: 'Unused',
+                no_assignments: 'No assignments',
+                remove_assignment: 'Remove assignment from {{name}}',
+                locate: 'Locate {{name}}',
+                hidden: '{{name}} is hidden by the current filters.',
+                groups: {
+                    tables: 'Tables',
+                    views: 'Views',
+                    fields: 'Fields',
+                    relationships: 'Relationships',
+                },
+                delete_dialog: {
+                    title: 'Delete tag',
+                    description:
+                        'The tag "{{name}}" will be deleted, along with {{count}} assignments. Filters that use this tag may change. Tables, views, fields, and relationships are not deleted.',
+                    confirm: 'Delete tag',
+                    cancel: 'Cancel',
+                },
+            },
             filters_section: {
                 title: 'Filters',
                 match_label: 'Match',

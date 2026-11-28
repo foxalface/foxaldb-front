@@ -1,3 +1,4 @@
+import { generateClientOperationId } from '@/lib/utils';
 import { ApiError, apiRequest } from './client';
 import { getClientId } from '@/lib/realtime/client-id';
 import type { SchemaMergeApplyRequest } from '@/lib/schema-merge/apply-request';
@@ -116,6 +117,8 @@ export const applySchemaMerge = async (
         },
         selectedOperationIds: [...request.selectedOperationIds],
         clientId: getClientId(),
+        clientOperationId:
+            request.clientOperationId ?? generateClientOperationId(),
     };
     const capabilities = await resolveUploadCapabilities();
 

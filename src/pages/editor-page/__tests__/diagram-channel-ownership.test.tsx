@@ -8,6 +8,7 @@ import {
     onlineDiagramLocation,
     type DiagramLocation,
 } from '@/lib/diagram/diagram-location';
+import { clearOnlineConfirmedDocument } from '@/lib/diagram/online-confirmed-document';
 import { getClientId } from '@/lib/realtime/client-id';
 import { clearEchoInstance } from '@/lib/realtime/echo';
 import { DIAGRAM_CONVERSATION_READ_UPDATED_EVENT } from '@/lib/realtime/conversation-events';
@@ -141,18 +142,20 @@ const operationListeners = (diagramId: string): number =>
 const accessListeners = (): number =>
     channels.get('private-user.1')?.listenerCount('.DiagramAccessChanged') ?? 0;
 
-const peerOperation = (name: string) => ({
+const peerOperation = (name: string, revision = 1) => ({
     action: 'update_diagram_name',
     data: { name },
     userId: 2,
     clientId: 'peer-client',
     sentAt: '2026-10-30T00:00:00.000Z',
+    revision,
+    currentRevision: revision,
 });
 
-const emitOperation = (diagramId: string, name: string): void => {
+const emitOperation = (diagramId: string, name: string, revision = 1): void => {
     channels
         .get(`private-diagram.${diagramId}`)
-        ?.emit('.DiagramOperation', peerOperation(name));
+        ?.emit('.DiagramOperation', peerOperation(name, revision));
 };
 
 const emitOn = (
@@ -258,6 +261,25 @@ vi.mock('@/components/toast/use-toast', () => ({
 
 vi.mock('@/lib/api/diagrams', () => ({
     getDiagram: (...args: unknown[]) => getDiagram(...args),
+    fetchDiagramRevision: async () => ({
+        revision: 1,
+        contentHash: 'b'.repeat(64),
+    }),
+    fetchCommittedOperations: async () => ({
+        recovery: 'snapshot',
+        currentRevision: 1,
+        contentHash: 'b'.repeat(64),
+        actions: [],
+    }),
+    postDiagramOperations: async () => ({
+        result: 'accepted',
+        acceptedRevision: 1,
+        currentRevision: 1,
+        currentContentHash: 'b'.repeat(64),
+        replayed: false,
+        recovery: 'patch',
+        actions: [],
+    }),
 }));
 
 import { RealtimeProvider } from '@/context/realtime-context/realtime-provider';
@@ -437,6 +459,7 @@ describe('diagram channel ownership', () => {
         getDiagram.mockImplementation(async (id: string) =>
             authoritativeDiagram(id)
         );
+        clearOnlineConfirmedDocument();
         vi.spyOn(console, 'info').mockImplementation(() => undefined);
         vi.spyOn(console, 'log').mockImplementation(() => undefined);
     });
@@ -483,10 +506,10 @@ describe('diagram channel ownership', () => {
         });
 
         await waitFor(() => {
-            expect(updateDiagramName).toHaveBeenCalledWith('live-before', {
-                updateHistory: false,
-            });
+            expect(getDiagram).toHaveBeenCalledWith('77');
         });
+        expect(updateDiagramName).not.toHaveBeenCalled();
+        expect(replaceDiagram).toHaveBeenCalled();
 
         dropTransport();
         const channelBeforeReconnect = channels.get('private-diagram.77');
@@ -499,10 +522,9 @@ describe('diagram channel ownership', () => {
         recoverTransport();
 
         await waitFor(() => {
-            expect(getDiagram).toHaveBeenCalledTimes(1);
+            expect(getDiagram).toHaveBeenCalledTimes(2);
         });
 
-        expect(getDiagram).toHaveBeenCalledWith('77');
         expect(listenersWhenFetching).toBe(1);
         expect(replaceDiagram).toHaveBeenCalledWith(
             expect.objectContaining({ id: '77' }),
@@ -511,31 +533,33 @@ describe('diagram channel ownership', () => {
                 resetHistory: true,
             })
         );
-        expect(operationListeners('77')).toBe(1);
         expect(channelBeforeReconnect).not.toBe(
             channels.get('private-diagram.77')
         );
+
+        const replacesAfterReconnect = replaceDiagram.mock.calls.length;
 
         act(() => {
             emitOn(
                 channelBeforeReconnect,
                 '.DiagramOperation',
-                peerOperation('stale-channel')
+                peerOperation('stale-channel', 2)
             );
-            emitOperation('77', 'live-after');
+            emitOperation('77', 'live-after', 2);
         });
 
         await waitFor(() => {
-            expect(updateDiagramName).toHaveBeenCalledWith('live-after', {
-                updateHistory: false,
-            });
+            expect(replaceDiagram.mock.calls.length).toBeGreaterThan(
+                replacesAfterReconnect
+            );
         });
 
-        expect(updateDiagramName).not.toHaveBeenCalledWith('stale-channel', {
-            updateHistory: false,
-        });
-        expect(getDiagram).toHaveBeenCalledTimes(1);
-        expect(updateDiagramName).toHaveBeenCalledTimes(2);
+        const appliedNames = replaceDiagram.mock.calls.map(
+            (call) => (call[0] as { name?: string }).name
+        );
+        expect(appliedNames).toContain('live-after');
+        expect(appliedNames).not.toContain('stale-channel');
+        expect(updateDiagramName).not.toHaveBeenCalled();
     });
 
     it('keeps a single operation and access listener under Strict Mode', async () => {
@@ -557,7 +581,7 @@ describe('diagram channel ownership', () => {
         });
 
         await waitFor(() => {
-            expect(updateDiagramName).toHaveBeenCalledTimes(1);
+            expect(getDiagram).toHaveBeenCalledTimes(1);
         });
 
         expect(setDiagramAccess).toHaveBeenCalledTimes(1);
@@ -665,14 +689,11 @@ describe('diagram channel ownership', () => {
         });
 
         await waitFor(() => {
-            expect(updateDiagramName).toHaveBeenCalledWith('from-b', {
-                updateHistory: false,
-            });
+            expect(getDiagram).toHaveBeenCalledWith('88');
         });
 
-        expect(updateDiagramName).not.toHaveBeenCalledWith('from-a', {
-            updateHistory: false,
-        });
+        expect(getDiagram).not.toHaveBeenCalledWith('77');
+        expect(updateDiagramName).not.toHaveBeenCalled();
         expect(readEvents).toEqual([{ diagramId: 88 }]);
         expect(setDiagramAccess).toHaveBeenCalledWith({
             role: 'editor',
@@ -763,11 +784,9 @@ describe('diagram channel ownership', () => {
         });
 
         await waitFor(() => {
-            expect(updateDiagramName).toHaveBeenCalledWith(
-                'after-revalidation',
-                { updateHistory: false }
-            );
+            expect(getDiagram).toHaveBeenCalledWith('77');
         });
+        expect(updateDiagramName).not.toHaveBeenCalled();
     });
 
     it.each([

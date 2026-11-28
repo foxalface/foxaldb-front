@@ -1,3 +1,5 @@
+import { generateClientOperationId } from '@/lib/utils';
+
 let currentClientId: string | null = null;
 
 const generateClientId = (): string => {
@@ -8,7 +10,7 @@ const generateClientId = (): string => {
         return crypto.randomUUID();
     }
 
-    return `foxaldb-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+    return generateClientOperationId();
 };
 
 export const getClientId = (): string => {

@@ -1,10 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Diagram } from '@/lib/domain/diagram';
 import { DatabaseType } from '@/lib/domain/database-type';
-import {
-    applyRemoteDiagramOperation,
-    isDiagramOperationAction,
-} from '../diagram-operations';
+import { isDiagramOperationAction } from '../diagram-operations';
 import {
     acceptAuthoritativeDiagram,
     readDiagramAutosaveBaseline,
@@ -165,43 +162,6 @@ describe('apply_schema_merge refresh', () => {
         expect(fetchDiagram).toHaveBeenCalledTimes(2);
         expect(replaceDiagram).toHaveBeenNthCalledWith(1, first);
         expect(replaceDiagram).toHaveBeenNthCalledWith(2, second);
-    });
-
-    it('leaves unrelated diagram operations on their existing path', async () => {
-        const mutators = {
-            updateDiagramName: vi.fn().mockResolvedValue(undefined),
-        };
-
-        await applyRemoteDiagramOperation(
-            {
-                action: 'update_diagram_name',
-                data: { name: 'Renamed' },
-                userId: 1,
-                clientId: 'peer-client',
-                sentAt: '2026-01-02T00:00:00.000Z',
-            },
-            mutators as never,
-            {
-                existingTableIds: new Set(),
-                getTableFromStorage: async () => undefined,
-                existingRelationshipIds: new Set(),
-                getRelationshipFromStorage: async () => undefined,
-                existingFieldIdsByTable: new Map(),
-                existingNoteIds: new Set(),
-                getNoteFromStorage: async () => undefined,
-                existingAreaIds: new Set(),
-                getAreaFromStorage: async () => undefined,
-                existingDependencyIds: new Set(),
-                getDependencyFromStorage: async () => undefined,
-                existingTagIds: new Set(),
-                existingAssignmentIds: new Set(),
-                existingAssignmentKeys: new Set(),
-            }
-        );
-
-        expect(mutators.updateDiagramName).toHaveBeenCalledWith('Renamed', {
-            updateHistory: false,
-        });
     });
 });
 

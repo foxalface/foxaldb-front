@@ -54,6 +54,7 @@ export const uk: LanguageTranslation = {
             visuals: 'Візуальні елементи',
             activities: 'Активність',
             share: 'Поділитися',
+            tags: 'Теги',
             filters: 'Фільтри',
         },
         menu: {
@@ -120,6 +121,7 @@ export const uk: LanguageTranslation = {
 
         diagram_save: {
             failed: 'Не вдалося зберегти зміни.',
+            duplicate_tag_name: 'Тег із такою назвою вже існує.',
         },
 
         diagram_access: {
@@ -184,15 +186,70 @@ export const uk: LanguageTranslation = {
         tags: {
             title: 'Теги',
             assign: 'Призначити теги',
-            create: 'Створити тег',
-            name_placeholder: 'Назва тегу',
-            empty: 'Тегів ще немає',
-            search: 'Шукати теги',
+            search: 'Шукати тег',
             no_results: 'Немає відповідних тегів',
-            rename: 'Перейменувати тег',
+            create_tag: 'Створити тег',
+            open_tags_panel: 'Відкрити панель тегів',
+            empty_state: {
+                title: 'Немає тегів',
+                description:
+                    'Теги позначають таблиці, подання, поля та зв’язки, щоб фільтрувати діаграму.',
+                search_description: 'Спробуйте інший пошуковий запит.',
+            },
+            create_dialog: {
+                title: 'Створити тег',
+                description: 'Назви тегів мають бути унікальними в діаграмі.',
+                cancel: 'Скасувати',
+                confirm_create: 'Створити',
+                confirm_create_and_assign: 'Створити й призначити',
+                create_options: 'Інші параметри створення',
+            },
         },
         side_panel: {
             view_all_options: 'Переглянути всі параметри…',
+            tags_section: {
+                title: 'Теги',
+                add_tag: 'Додати тег',
+                search: 'Шукати тег',
+                collapse: 'Згорнути все',
+                clear: 'Очистити фільтр',
+                no_results: 'Немає тегів, що відповідають пошуку.',
+                empty_state: {
+                    title: 'Немає тегів',
+                    description:
+                        'Теги позначають таблиці, подання, поля та зв’язки, щоб фільтрувати діаграму.',
+                },
+                name_placeholder: 'Назва тега',
+                save_name: 'Зберегти назву тега',
+                empty_name: 'Введіть назву тега.',
+                name_too_long:
+                    'Імена тегів можуть містити щонайбільше 255 символів.',
+                duplicate_name: 'Тег із такою назвою вже існує.',
+                actions: 'Дії з тегом',
+                rename: 'Перейменувати тег',
+                delete: 'Видалити тег',
+                assignments: 'Призначення',
+                assignment_count_one: '1 призначення',
+                assignment_count_other: '{{count}} призначень',
+                unused: 'Не використовується',
+                no_assignments: 'Немає призначень',
+                remove_assignment: 'Зняти призначення з {{name}}',
+                locate: 'Показати {{name}}',
+                hidden: '{{name}} приховано поточними фільтрами.',
+                groups: {
+                    tables: 'Таблиці',
+                    views: 'Подання',
+                    fields: 'Поля',
+                    relationships: 'Зв’язки',
+                },
+                delete_dialog: {
+                    title: 'Видалити тег',
+                    description:
+                        'Тег «{{name}}» буде видалено разом із {{count}} призначеннями. Фільтри, які використовують цей тег, можуть змінитися. Таблиці, подання, поля та зв’язки не видаляються.',
+                    confirm: 'Видалити тег',
+                    cancel: 'Скасувати',
+                },
+            },
             filters_section: {
                 title: 'Фільтри',
                 match_label: 'Збіг',

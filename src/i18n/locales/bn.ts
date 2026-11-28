@@ -52,6 +52,7 @@ export const bn: LanguageTranslation = {
             visuals: 'ভিজ্যুয়াল',
             activities: 'কার্যকলাপ',
             share: 'শেয়ার',
+            tags: 'ট্যাগ',
             filters: 'ফিল্টার',
         },
         menu: {
@@ -120,6 +121,7 @@ export const bn: LanguageTranslation = {
 
         diagram_save: {
             failed: 'আপনার পরিবর্তনগুলি সংরক্ষণ করা যায়নি।',
+            duplicate_tag_name: 'এই নামের একটি ট্যাগ ইতিমধ্যে আছে।',
         },
 
         diagram_access: {
@@ -184,15 +186,69 @@ export const bn: LanguageTranslation = {
         tags: {
             title: 'ট্যাগ',
             assign: 'ট্যাগ বরাদ্দ করুন',
-            create: 'ট্যাগ তৈরি করুন',
-            name_placeholder: 'ট্যাগের নাম',
-            empty: 'এখনও কোনো ট্যাগ নেই',
             search: 'ট্যাগ খুঁজুন',
-            no_results: 'মিল থাকা কোনো ট্যাগ নেই',
-            rename: 'ট্যাগের নাম বদলান',
+            no_results: 'কোনো মিলে যাওয়া ট্যাগ নেই',
+            create_tag: 'ট্যাগ তৈরি করুন',
+            open_tags_panel: 'ট্যাগ প্যানেল খুলুন',
+            empty_state: {
+                title: 'কোনো ট্যাগ নেই',
+                description:
+                    'ট্যাগ টেবিল, ভিউ, ফিল্ড ও সম্পর্কের লেবল দিয়ে ডায়াগ্রাম ফিল্টার করতে সাহায্য করে।',
+                search_description: 'অন্য কোনো অনুসন্ধান শব্দ চেষ্টা করুন।',
+            },
+            create_dialog: {
+                title: 'ট্যাগ তৈরি করুন',
+                description: 'ট্যাগের নাম ডায়াগ্রামে অনন্য হতে হবে।',
+                cancel: 'বাতিল',
+                confirm_create: 'তৈরি করুন',
+                confirm_create_and_assign: 'তৈরি করুন ও বরাদ্দ করুন',
+                create_options: 'আরও তৈরি বিকল্প',
+            },
         },
         side_panel: {
             view_all_options: 'সমস্ত বিকল্প দেখুন...',
+            tags_section: {
+                title: 'ট্যাগ',
+                add_tag: 'ট্যাগ যোগ করুন',
+                search: 'ট্যাগ খুঁজুন',
+                collapse: 'সব ভাঁজ করুন',
+                clear: 'ফিল্টার মুছুন',
+                no_results: 'আপনার খোঁজের সাথে কোনো ট্যাগ মেলেনি।',
+                empty_state: {
+                    title: 'কোনো ট্যাগ নেই',
+                    description:
+                        'ট্যাগ টেবিল, ভিউ, ফিল্ড ও সম্পর্ক চিহ্নিত করে, যাতে ডায়াগ্রাম ফিল্টার করা যায়।',
+                },
+                name_placeholder: 'ট্যাগের নাম',
+                save_name: 'ট্যাগের নাম সংরক্ষণ করুন',
+                empty_name: 'একটি ট্যাগের নাম লিখুন।',
+                name_too_long: 'ট্যাগের নাম সর্বোচ্চ ২৫৫ অক্ষরের হতে পারে।',
+                duplicate_name: 'এই নামের একটি ট্যাগ ইতিমধ্যে আছে।',
+                actions: 'ট্যাগের কাজ',
+                rename: 'ট্যাগের নাম বদলান',
+                delete: 'ট্যাগ মুছুন',
+                assignments: 'বরাদ্দ',
+                assignment_count_one: '১টি বরাদ্দ',
+                assignment_count_other: '{{count}}টি বরাদ্দ',
+                unused: 'অব্যবহৃত',
+                no_assignments: 'কোনো বরাদ্দ নেই',
+                remove_assignment: '{{name}} থেকে বরাদ্দ সরান',
+                locate: '{{name}} খুঁজে দেখুন',
+                hidden: '{{name}} বর্তমান ফিল্টারে লুকানো আছে।',
+                groups: {
+                    tables: 'টেবিল',
+                    views: 'ভিউ',
+                    fields: 'ফিল্ড',
+                    relationships: 'সম্পর্ক',
+                },
+                delete_dialog: {
+                    title: 'ট্যাগ মুছুন',
+                    description:
+                        '"{{name}}" ট্যাগটি {{count}}টি বরাদ্দসহ মুছে যাবে। এই ট্যাগ ব্যবহার করা ফিল্টার বদলাতে পারে। টেবিল, ভিউ, ফিল্ড ও সম্পর্ক মুছে যাবে না।',
+                    confirm: 'ট্যাগ মুছুন',
+                    cancel: 'বাতিল',
+                },
+            },
             filters_section: {
                 title: 'ফিল্টার',
                 match_label: 'মিল',

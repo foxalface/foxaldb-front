@@ -52,6 +52,7 @@ export const tr: LanguageTranslation = {
             visuals: 'Görseller',
             activities: 'Etkinlik',
             share: 'Paylaş',
+            tags: 'Etiketler',
             filters: 'Filtreler',
         },
         menu: {
@@ -119,6 +120,7 @@ export const tr: LanguageTranslation = {
 
         diagram_save: {
             failed: 'Değişiklikler kaydedilemedi.',
+            duplicate_tag_name: 'Bu ada sahip bir etiket zaten var.',
         },
 
         diagram_access: {
@@ -182,15 +184,69 @@ export const tr: LanguageTranslation = {
         tags: {
             title: 'Etiketler',
             assign: 'Etiket ata',
-            create: 'Etiket oluştur',
-            name_placeholder: 'Etiket adı',
-            empty: 'Henüz etiket yok',
             search: 'Etiket ara',
             no_results: 'Eşleşen etiket yok',
-            rename: 'Etiketi yeniden adlandır',
+            create_tag: 'Etiket oluştur',
+            open_tags_panel: 'Etiket panelini aç',
+            empty_state: {
+                title: 'Etiket yok',
+                description:
+                    'Etiketler tabloları, görünümleri, alanları ve ilişkileri etiketleyerek diyagramı filtrelemenizi sağlar.',
+                search_description: 'Başka bir arama terimi deneyin.',
+            },
+            create_dialog: {
+                title: 'Etiket oluştur',
+                description: 'Etiket adları diyagramda benzersiz olmalıdır.',
+                cancel: 'İptal',
+                confirm_create: 'Oluştur',
+                confirm_create_and_assign: 'Oluştur ve ata',
+                create_options: 'Diğer oluşturma seçenekleri',
+            },
         },
         side_panel: {
             view_all_options: 'Tüm Seçenekleri Gör...',
+            tags_section: {
+                title: 'Etiketler',
+                add_tag: 'Etiket ekle',
+                search: 'Etiket ara',
+                collapse: 'Tümünü daralt',
+                clear: 'Filtreyi temizle',
+                no_results: 'Aramanızla eşleşen etiket yok.',
+                empty_state: {
+                    title: 'Etiket yok',
+                    description:
+                        'Etiketler tabloları, görünümleri, alanları ve ilişkileri işaretler; böylece diyagramı süzebilirsiniz.',
+                },
+                name_placeholder: 'Etiket adı',
+                save_name: 'Etiket adını kaydet',
+                empty_name: 'Bir etiket adı girin.',
+                name_too_long: 'Etiket adları en fazla 255 karakter olabilir.',
+                duplicate_name: 'Bu ada sahip bir etiket zaten var.',
+                actions: 'Etiket işlemleri',
+                rename: 'Etiketi yeniden adlandır',
+                delete: 'Etiketi sil',
+                assignments: 'Atamalar',
+                assignment_count_one: '1 atama',
+                assignment_count_other: '{{count}} atama',
+                unused: 'Kullanılmıyor',
+                no_assignments: 'Atama yok',
+                remove_assignment: '{{name}} atamasını kaldır',
+                locate: '{{name}} konumuna git',
+                hidden: '{{name}} geçerli filtreler tarafından gizlendi.',
+                groups: {
+                    tables: 'Tablolar',
+                    views: 'Görünümler',
+                    fields: 'Alanlar',
+                    relationships: 'İlişkiler',
+                },
+                delete_dialog: {
+                    title: 'Etiketi sil',
+                    description:
+                        '"{{name}}" etiketi {{count}} atamayla birlikte silinecek. Bu etiketi kullanan filtreler değişebilir. Tablolar, görünümler, alanlar ve ilişkiler silinmez.',
+                    confirm: 'Etiketi sil',
+                    cancel: 'İptal',
+                },
+            },
             filters_section: {
                 title: 'Filtreler',
                 match_label: 'Eşleşme',

@@ -114,6 +114,7 @@ describe('applySchemaMerge', () => {
                     source: { kind: 'sql' },
                     selectedOperationIds: ['second', 'first'],
                     clientId: 'client-1',
+                    clientOperationId: expect.any(String),
                 },
             }
         );
@@ -124,6 +125,7 @@ describe('applySchemaMerge', () => {
         expect(Object.keys(body).sort()).toEqual([
             'baseContentHash',
             'clientId',
+            'clientOperationId',
             'includeDeletions',
             'incomingDiagram',
             'selectedOperationIds',

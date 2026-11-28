@@ -1,9 +1,24 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { historyContext } from './history-context';
 import { useChartDB } from '@/hooks/use-chartdb';
 import { useRedoUndoStack } from '@/hooks/use-redo-undo-stack';
+import {
+    enqueueOnlineOperation,
+    getBoundOnlineOperationTable,
+    readOnlineOperationActor,
+    requestOnlineOperationDrain,
+} from '@/lib/diagram/online-operation-queue';
+import { historyActionToBatch } from '@/lib/diagram/history-operation-batch';
+import {
+    subscribeHistoryOperationSettlement,
+    trackHistoryOperation,
+} from '@/lib/diagram/history-operation-settlement';
+import { getClientId } from '@/lib/realtime/client-id';
 import { runWithoutOutboundReplay } from '@/lib/realtime/diagram-sync-state';
-import type { RedoUndoActionHandlers } from './redo-undo-action';
+import type {
+    RedoUndoAction,
+    RedoUndoActionHandlers,
+} from './redo-undo-action';
 
 export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
     children,
@@ -51,6 +66,7 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
         updateTag,
         addTagAssignments,
         removeTagAssignments,
+        createTagAndAssign,
         replaceDiagram,
     } = useChartDB();
 
@@ -181,17 +197,22 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
             updateNote: ({ redoData: { noteId, note } }) => {
                 return updateNote(noteId, note, { updateHistory: false });
             },
-            addTags: ({ redoData: { tags } }) => {
-                return addTags(tags, { updateHistory: false });
+            addTags: async ({ redoData: { tags } }) => {
+                await addTags(tags, { updateHistory: false });
             },
-            updateTag: ({ redoData: { tagId, attributes } }) => {
-                return updateTag(tagId, attributes, { updateHistory: false });
+            updateTag: async ({ redoData: { tagId, attributes } }) => {
+                await updateTag(tagId, attributes, {
+                    updateHistory: false,
+                });
             },
             removeTags: ({ redoData: { tagIds } }) => {
                 return removeTags(tagIds, { updateHistory: false });
             },
             addTagAssignments: ({ redoData: { assignments } }) => {
                 return addTagAssignments(assignments, { updateHistory: false });
+            },
+            createTagAndAssign: async ({ redoData }) => {
+                await createTagAndAssign(redoData, { updateHistory: false });
             },
             removeTagAssignments: ({ redoData: { assignmentIds } }) => {
                 return removeTagAssignments(assignmentIds, {
@@ -240,6 +261,7 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
             updateTag,
             addTagAssignments,
             removeTagAssignments,
+            createTagAndAssign,
             replaceDiagram,
         ]
     );
@@ -279,9 +301,15 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
                 return removeField(tableId, fieldId, { updateHistory: false });
             },
             removeField: async ({
-                undoData: { tableId, field, tagAssignments },
+                undoData: { tableId, field, relationships, tagAssignments },
             }) => {
                 await addField(tableId, field, { updateHistory: false });
+
+                if (relationships.length > 0) {
+                    await addRelationships(relationships, {
+                        updateHistory: false,
+                    });
+                }
 
                 if (tagAssignments.length > 0) {
                     await addTagAssignments(tagAssignments, {
@@ -413,11 +441,15 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
             addTags: ({ undoData: { tagIds } }) => {
                 return removeTags(tagIds, { updateHistory: false });
             },
-            updateTag: ({ undoData: { tagId, attributes } }) => {
-                return updateTag(tagId, attributes, { updateHistory: false });
+            updateTag: async ({ undoData: { tagId, attributes } }) => {
+                await updateTag(tagId, attributes, { updateHistory: false });
             },
             removeTags: async ({ undoData: { tags, assignments } }) => {
-                await addTags(tags, { updateHistory: false });
+                const restored = await addTags(tags, { updateHistory: false });
+
+                if (!restored) {
+                    return;
+                }
 
                 if (assignments.length > 0) {
                     await addTagAssignments(assignments, {
@@ -429,6 +461,9 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
                 return removeTagAssignments(assignmentIds, {
                     updateHistory: false,
                 });
+            },
+            createTagAndAssign: ({ undoData: { tagId } }) => {
+                return removeTags([tagId], { updateHistory: false });
             },
             removeTagAssignments: ({ undoData: { assignments } }) => {
                 return addTagAssignments(assignments, { updateHistory: false });
@@ -479,6 +514,78 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
         ]
     );
 
+    const enqueueHistoryOperation = async (
+        direction: 'undo' | 'redo',
+        entry: RedoUndoAction
+    ): Promise<void> => {
+        const actor = readOnlineOperationActor();
+        const table = getBoundOnlineOperationTable();
+        const batch = historyActionToBatch(direction, entry);
+
+        if (!actor || !table || batch.length === 0) {
+            return;
+        }
+
+        const record = await enqueueOnlineOperation(table, {
+            diagramId: actor.diagramId,
+            userId: actor.userId,
+            ownerId: getClientId(),
+            coalesceKey: null,
+            actions: batch.map((item) => ({
+                action: item.action,
+                data: item.data,
+            })),
+            now: Date.now(),
+        });
+        trackHistoryOperation(record.clientOperationId, {
+            direction,
+            action: entry,
+        });
+        await requestOnlineOperationDrain(actor.diagramId);
+    };
+
+    useEffect(() => {
+        return subscribeHistoryOperationSettlement((settlement, result) => {
+            if (result !== 'rejected') {
+                return;
+            }
+
+            const stack =
+                settlement.direction === 'undo' ? redoStack : undoStack;
+            const index = stack.findIndex((item) => item === settlement.action);
+
+            if (index >= 0) {
+                stack.splice(index, 1);
+            }
+
+            if (settlement.direction === 'undo') {
+                addUndoAction(settlement.action);
+            } else {
+                addRedoAction(settlement.action);
+            }
+
+            const handlers =
+                settlement.direction === 'undo'
+                    ? redoActionHandlers
+                    : undoActionHandlers;
+            const handler = handlers[settlement.action.action];
+            void runWithoutOutboundReplay(() =>
+                handler?.({
+                    undoData: settlement.action.undoData,
+                    redoData: settlement.action.redoData,
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                } as any)
+            );
+        });
+    }, [
+        addRedoAction,
+        addUndoAction,
+        redoActionHandlers,
+        redoStack,
+        undoActionHandlers,
+        undoStack,
+    ]);
+
     const undo = async () => {
         const action = undoStack.pop();
         if (!action) {
@@ -494,6 +601,7 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any)
         );
+        await enqueueHistoryOperation('undo', action);
     };
 
     const redo = async () => {
@@ -511,6 +619,7 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any)
         );
+        await enqueueHistoryOperation('redo', action);
     };
 
     return (

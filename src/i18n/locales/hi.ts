@@ -52,6 +52,7 @@ export const hi: LanguageTranslation = {
             visuals: 'Visuals',
             activities: 'गतिविधि',
             share: 'साझा करें',
+            tags: 'टैग',
             filters: 'फ़िल्टर',
         },
         menu: {
@@ -119,6 +120,7 @@ export const hi: LanguageTranslation = {
 
         diagram_save: {
             failed: 'आपके बदलाव सहेजे नहीं जा सके।',
+            duplicate_tag_name: 'इस नाम का टैग पहले से मौजूद है।',
         },
 
         diagram_access: {
@@ -184,15 +186,69 @@ export const hi: LanguageTranslation = {
         tags: {
             title: 'टैग',
             assign: 'टैग असाइन करें',
-            create: 'टैग बनाएँ',
-            name_placeholder: 'टैग का नाम',
-            empty: 'अभी कोई टैग नहीं',
             search: 'टैग खोजें',
             no_results: 'कोई मेल खाता टैग नहीं',
-            rename: 'टैग का नाम बदलें',
+            create_tag: 'टैग बनाएँ',
+            open_tags_panel: 'टैग पैनल खोलें',
+            empty_state: {
+                title: 'कोई टैग नहीं',
+                description:
+                    'टैग तालिकाओं, व्यू, फ़ील्ड और संबंधों को लेबल करते हैं ताकि आप आरेख फ़िल्टर कर सकें।',
+                search_description: 'कोई अन्य खोज शब्द आज़माएँ।',
+            },
+            create_dialog: {
+                title: 'टैग बनाएँ',
+                description: 'टैग नाम आरेख में अद्वितीय होने चाहिए।',
+                cancel: 'रद्द करें',
+                confirm_create: 'बनाएँ',
+                confirm_create_and_assign: 'बनाएँ और असाइन करें',
+                create_options: 'अधिक निर्माण विकल्प',
+            },
         },
         side_panel: {
             view_all_options: 'सभी विकल्प देखें...',
+            tags_section: {
+                title: 'टैग',
+                add_tag: 'टैग जोड़ें',
+                search: 'टैग खोजें',
+                collapse: 'सभी समेटें',
+                clear: 'फ़िल्टर साफ़ करें',
+                no_results: 'आपकी खोज से कोई टैग मेल नहीं खाता।',
+                empty_state: {
+                    title: 'कोई टैग नहीं',
+                    description:
+                        'टैग तालिकाओं, व्यू, फ़ील्ड और संबंधों को चिह्नित करते हैं ताकि आरेख फ़िल्टर किया जा सके।',
+                },
+                name_placeholder: 'टैग का नाम',
+                save_name: 'टैग का नाम सहेजें',
+                empty_name: 'टैग का नाम दर्ज करें।',
+                name_too_long: 'टैग नाम अधिकतम 255 अक्षरों के हो सकते हैं।',
+                duplicate_name: 'इस नाम का टैग पहले से मौजूद है।',
+                actions: 'टैग क्रियाएँ',
+                rename: 'टैग का नाम बदलें',
+                delete: 'टैग हटाएँ',
+                assignments: 'असाइनमेंट',
+                assignment_count_one: '1 असाइनमेंट',
+                assignment_count_other: '{{count}} असाइनमेंट',
+                unused: 'अप्रयुक्त',
+                no_assignments: 'कोई असाइनमेंट नहीं',
+                remove_assignment: '{{name}} का असाइनमेंट हटाएँ',
+                locate: '{{name}} ढूँढें',
+                hidden: '{{name}} मौजूदा फ़िल्टर से छिपा है।',
+                groups: {
+                    tables: 'तालिकाएँ',
+                    views: 'व्यू',
+                    fields: 'फ़ील्ड',
+                    relationships: 'संबंध',
+                },
+                delete_dialog: {
+                    title: 'टैग हटाएँ',
+                    description:
+                        'टैग "{{name}}" {{count}} असाइनमेंट के साथ हटा दिया जाएगा। इस टैग का उपयोग करने वाले फ़िल्टर बदल सकते हैं। तालिकाएँ, व्यू, फ़ील्ड और संबंध नहीं हटते।',
+                    confirm: 'टैग हटाएँ',
+                    cancel: 'रद्द करें',
+                },
+            },
             filters_section: {
                 title: 'फ़िल्टर',
                 match_label: 'मिलान',

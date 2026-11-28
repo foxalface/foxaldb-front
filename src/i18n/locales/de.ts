@@ -57,6 +57,7 @@ export const de: LanguageTranslation = {
             visuals: 'Darstellungen',
             activities: 'Aktivität',
             share: 'Teilen',
+            tags: 'Tags',
             filters: 'Filter',
         },
         menu: {
@@ -124,6 +125,8 @@ export const de: LanguageTranslation = {
 
         diagram_save: {
             failed: 'Änderungen konnten nicht gespeichert werden.',
+            duplicate_tag_name:
+                'Ein Tag mit diesem Namen ist bereits vorhanden.',
         },
 
         diagram_access: {
@@ -190,15 +193,71 @@ export const de: LanguageTranslation = {
         tags: {
             title: 'Tags',
             assign: 'Tags zuweisen',
-            create: 'Tag erstellen',
-            name_placeholder: 'Tagname',
-            empty: 'Noch keine Tags',
-            search: 'Tags suchen',
+            search: 'Tag suchen',
             no_results: 'Keine passenden Tags',
-            rename: 'Tag umbenennen',
+            create_tag: 'Tag erstellen',
+            open_tags_panel: 'Tags-Bereich öffnen',
+            empty_state: {
+                title: 'Keine Tags',
+                description:
+                    'Tags beschriften Tabellen, Views, Felder und Beziehungen, damit Sie das Diagramm filtern können.',
+                search_description: 'Versuchen Sie einen anderen Suchbegriff.',
+            },
+            create_dialog: {
+                title: 'Tag erstellen',
+                description: 'Tag-Namen müssen im Diagramm eindeutig sein.',
+                cancel: 'Abbrechen',
+                confirm_create: 'Erstellen',
+                confirm_create_and_assign: 'Erstellen und zuweisen',
+                create_options: 'Weitere Erstelloptionen',
+            },
         },
         side_panel: {
             view_all_options: 'Alle Optionen anzeigen...',
+            tags_section: {
+                title: 'Tags',
+                add_tag: 'Tag hinzufügen',
+                search: 'Tag suchen',
+                collapse: 'Alle einklappen',
+                clear: 'Filter löschen',
+                no_results: 'Keine Tags entsprechen Ihrer Suche.',
+                empty_state: {
+                    title: 'Keine Tags',
+                    description:
+                        'Tags kennzeichnen Tabellen, Ansichten, Felder und Beziehungen, damit Sie das Diagramm filtern können.',
+                },
+                name_placeholder: 'Tag-Name',
+                save_name: 'Tag-Namen speichern',
+                empty_name: 'Geben Sie einen Tag-Namen ein.',
+                name_too_long:
+                    'Tag-Namen dürfen höchstens 255 Zeichen lang sein.',
+                duplicate_name:
+                    'Ein Tag mit diesem Namen ist bereits vorhanden.',
+                actions: 'Tag-Aktionen',
+                rename: 'Tag umbenennen',
+                delete: 'Tag löschen',
+                assignments: 'Zuordnungen',
+                assignment_count_one: '1 Zuordnung',
+                assignment_count_other: '{{count}} Zuordnungen',
+                unused: 'Ungenutzt',
+                no_assignments: 'Keine Zuordnungen',
+                remove_assignment: 'Zuordnung von {{name}} entfernen',
+                locate: '{{name}} anzeigen',
+                hidden: '{{name}} ist durch die aktuellen Filter ausgeblendet.',
+                groups: {
+                    tables: 'Tabellen',
+                    views: 'Ansichten',
+                    fields: 'Felder',
+                    relationships: 'Beziehungen',
+                },
+                delete_dialog: {
+                    title: 'Tag löschen',
+                    description:
+                        'Der Tag „{{name}}“ wird gelöscht, zusammen mit {{count}} Zuordnungen. Filter, die diesen Tag verwenden, können sich ändern. Tabellen, Ansichten, Felder und Beziehungen werden nicht gelöscht.',
+                    confirm: 'Tag löschen',
+                    cancel: 'Abbrechen',
+                },
+            },
             filters_section: {
                 title: 'Filter',
                 match_label: 'Übereinstimmung',

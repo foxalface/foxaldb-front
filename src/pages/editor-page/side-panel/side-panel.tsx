@@ -9,6 +9,7 @@ import {
 } from '@/components/select/select';
 import { TablesSection } from './tables-section/tables-section';
 import { FiltersSection } from './filters-section/filters-section';
+import { TagsSection } from './tags-section/tags-section';
 import { useLayout } from '@/hooks/use-layout';
 import type { SidebarSection } from '@/context/layout-context/layout-context';
 import { useTranslation } from 'react-i18next';
@@ -76,6 +77,9 @@ export const SidePanel: React.FC<SidePanelProps> = () => {
                                 <SelectItem value="tables">
                                     {t('side_panel.tables_section.tables')}
                                 </SelectItem>
+                                <SelectItem value="tags">
+                                    {t('side_panel.tags_section.title')}
+                                </SelectItem>
                                 <SelectItem value="filters">
                                     {t('side_panel.filters_section.title')}
                                 </SelectItem>
@@ -121,6 +125,8 @@ export const SidePanel: React.FC<SidePanelProps> = () => {
             ) : null}
             {selectedSidebarSection === 'tables' ? (
                 <TablesSection />
+            ) : selectedSidebarSection === 'tags' ? (
+                <TagsSection />
             ) : selectedSidebarSection === 'filters' ? (
                 <FiltersSection />
             ) : selectedSidebarSection === 'dbml' ? (

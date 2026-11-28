@@ -1,6 +1,7 @@
 import type { Diagram } from './diagram';
 import { generateId as defaultGenerateId } from '../utils';
 import type { DBTable } from './db-table';
+import type { DBRelationship } from './db-relationship';
 import { z } from 'zod';
 
 export const tagTargetTypes = ['table', 'field', 'relationship'] as const;
@@ -118,6 +119,32 @@ export const matchesTags = ({
 
 const isTagTargetType = (value: string): value is TagTargetType =>
     tagTargetTypes.some((targetType) => targetType === value);
+
+export const tagAssignmentTargetExists = (
+    assignment: Pick<DiagramTagAssignment, 'targetType' | 'targetId'>,
+    context: {
+        tables: readonly DBTable[];
+        relationships: readonly DBRelationship[];
+    }
+): boolean => {
+    if (!isTagTargetType(assignment.targetType)) {
+        return false;
+    }
+
+    if (assignment.targetType === 'table') {
+        return context.tables.some((table) => table.id === assignment.targetId);
+    }
+
+    if (assignment.targetType === 'field') {
+        return context.tables.some((table) =>
+            table.fields.some((field) => field.id === assignment.targetId)
+        );
+    }
+
+    return context.relationships.some(
+        (relationship) => relationship.id === assignment.targetId
+    );
+};
 
 /**
  * Drops assignments whose tag or target is no longer on the diagram.

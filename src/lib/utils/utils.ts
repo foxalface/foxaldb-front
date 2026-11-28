@@ -14,6 +14,9 @@ export const emptyFn = (): any => undefined;
 
 export const generateId = () => randomId();
 
+/** Authoritative operation ids (<= 64 chars for the Laravel API). */
+export const generateClientOperationId = (): string => randomId();
+
 export const getWorkspaceId = (): string => {
     let workspaceId = localStorage.getItem(UUID_KEY);
 

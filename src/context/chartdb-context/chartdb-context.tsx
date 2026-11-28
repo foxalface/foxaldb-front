@@ -44,6 +44,7 @@ export type ChartDBEventType =
     | 'remove_tags'
     | 'add_tag_assignments'
     | 'remove_tag_assignments'
+    | 'apply_operation_batch'
     | 'load_diagram';
 
 export type ChartDBEventBase<T extends ChartDBEventType, D> = {
@@ -161,6 +162,15 @@ export type RemoveTagAssignmentsEvent = ChartDBEventBase<
     { assignmentIds: string[] }
 >;
 
+export type ApplyOperationBatchEvent = ChartDBEventBase<
+    'apply_operation_batch',
+    {
+        coalesceKey: string | null;
+        delayMs?: number;
+        actions: { action: string; data: Record<string, unknown> }[];
+    }
+>;
+
 export type LoadDiagramEvent = ChartDBEventBase<
     'load_diagram',
     { diagram: Diagram }
@@ -196,6 +206,7 @@ export type ChartDBEvent =
     | RemoveTagsEvent
     | AddTagAssignmentsEvent
     | RemoveTagAssignmentsEvent
+    | ApplyOperationBatchEvent
     | LoadDiagramEvent;
 
 export interface ChartDBContext {
@@ -451,12 +462,12 @@ export interface ChartDBContext {
     addTags: (
         tags: DiagramTag[],
         options?: { updateHistory: boolean }
-    ) => Promise<void>;
+    ) => Promise<boolean>;
     updateTag: (
         id: string,
         attributes: Partial<Pick<DiagramTag, 'name'>>,
         options?: { updateHistory: boolean }
-    ) => Promise<void>;
+    ) => Promise<boolean>;
     removeTags: (
         tagIds: string[],
         options?: { updateHistory: boolean }
@@ -469,6 +480,13 @@ export interface ChartDBContext {
         assignmentIds: string[],
         options?: { updateHistory: boolean }
     ) => Promise<void>;
+    createTagAndAssign: (
+        input: {
+            tag: DiagramTag;
+            assignment: DiagramTagAssignment;
+        },
+        options?: { updateHistory: boolean }
+    ) => Promise<boolean>;
 
     // Custom type operations
     createCustomType: (
@@ -605,6 +623,7 @@ export const chartDBContext = createContext<ChartDBContext>({
     removeTags: emptyFn,
     addTagAssignments: emptyFn,
     removeTagAssignments: emptyFn,
+    createTagAndAssign: emptyFn,
 
     // Custom type operations
     createCustomType: emptyFn,

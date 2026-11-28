@@ -5,9 +5,10 @@ import { useChartDB } from '@/hooks/use-chartdb';
 import { useOnlineDiagramId } from '@/hooks/use-diagram-location';
 import { useDialog } from '@/hooks/use-dialog';
 import { useRealtime } from '@/hooks/use-realtime';
-import { readDiagramContentHashFromApi } from '@/lib/api/diagram-content-hash';
-import { getDiagram } from '@/lib/api/diagrams';
-import { normalizeDiagramFromApi } from '@/lib/api/normalize-diagram-from-api';
+import { diagramAutosavePayload } from '@/lib/diagram-autosave/diagram-autosave-controller';
+import { reconcileOnlineDocument } from '@/lib/diagram/online-document-recovery';
+import { subscribeRenderedOnlineDocument } from '@/lib/diagram/online-confirmed-document';
+import type { Diagram } from '@/lib/domain/diagram';
 import {
     isDiagramAccessDenied,
     kickOutOfDiagram,
@@ -22,13 +23,22 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-const HIDDEN_THRESHOLD_MS = 30_000;
+const REVISION_POLL_MS = 20_000;
 const SYNC_RETRY_MS = 300;
 
+const sameDiagram = (left: Diagram, right: Diagram): boolean => {
+    try {
+        return diagramAutosavePayload(left) === diagramAutosavePayload(right);
+    } catch {
+        return false;
+    }
+};
+
 export const useDiagramReconnectRefresh = (): void => {
-    const { isAuthenticated, isLoading } = useAuth();
+    const { isAuthenticated, isLoading, user } = useAuth();
     const { onReconnect } = useRealtime();
-    const { replaceDiagram, loadDiagramFromData } = useChartDB();
+    const { replaceDiagram, loadDiagramFromData, currentDiagram } =
+        useChartDB();
     const diagramId = useOnlineDiagramId();
     const { setDiagramAccess, clearDiagramAccess } = useDiagramAccess();
     const { showAlert } = useAlert();
@@ -77,31 +87,22 @@ export const useDiagramReconnectRefresh = (): void => {
         remoteSyncDepthRef.current += 1;
         syncRemoteApplyState();
 
-        console.info(`[reconnect-refresh] fetching diagram ${activeDiagramId}`);
-
         try {
-            const raw = await getDiagram(activeDiagramId);
-
-            if (diagramIdRef.current !== activeDiagramId) {
-                console.info('[reconnect-refresh] skipped: diagram changed');
-                return;
-            }
-
-            const contentHash = readDiagramContentHashFromApi(raw);
-            console.info(
-                `[reconnect-refresh] fetched hash ${contentHash ?? 'none'}`
+            const raw = await reconcileOnlineDocument(
+                activeDiagramId,
+                String(user?.id ?? 'session')
             );
 
-            const diagram = normalizeDiagramFromApi(raw, activeDiagramId);
-            setDiagramAccess(raw.access ?? null);
-            console.info('[reconnect-refresh] applying authoritative diagram');
-            await replaceDiagram(diagram, {
-                updateHistory: false,
-                authoritative: true,
-                resetHistory: true,
-                authoritativeContentHash: contentHash ?? undefined,
-            });
-            console.info('[reconnect-refresh] complete');
+            if (raw && typeof raw === 'object' && 'access' in raw) {
+                setDiagramAccess(
+                    (raw as { access?: Parameters<typeof setDiagramAccess>[0] })
+                        .access ?? null
+                );
+            }
+
+            if (diagramIdRef.current !== activeDiagramId) {
+                return;
+            }
         } catch (error: unknown) {
             if (isDiagramAccessDenied(error)) {
                 kickOutOfDiagram({
@@ -136,7 +137,7 @@ export const useDiagramReconnectRefresh = (): void => {
         }
     }, [
         setDiagramAccess,
-        replaceDiagram,
+        user?.id,
         clearDiagramAccess,
         loadDiagramFromData,
         navigate,
@@ -147,6 +148,31 @@ export const useDiagramReconnectRefresh = (): void => {
 
     const refreshRef = useRef(refreshDiagramFromBackend);
     refreshRef.current = refreshDiagramFromBackend;
+    const currentDiagramRef = useRef(currentDiagram);
+    currentDiagramRef.current = currentDiagram;
+
+    useEffect(() => {
+        return subscribeRenderedOnlineDocument((rendered) => {
+            if (diagramIdRef.current === null) {
+                return;
+            }
+
+            if (String(rendered.diagram.id) !== diagramIdRef.current) {
+                return;
+            }
+
+            if (sameDiagram(currentDiagramRef.current, rendered.diagram)) {
+                return;
+            }
+
+            void replaceDiagram(rendered.diagram, {
+                updateHistory: false,
+                authoritative: rendered.reason === 'snapshot',
+                resetHistory: rendered.reason === 'snapshot',
+                authoritativeContentHash: rendered.contentHash ?? undefined,
+            });
+        });
+    }, [replaceDiagram]);
 
     useEffect(() => {
         if (isLoading || !isAuthenticated) {
@@ -189,16 +215,20 @@ export const useDiagramReconnectRefresh = (): void => {
                 return;
             }
 
-            if (Date.now() - hiddenAt < HIDDEN_THRESHOLD_MS) {
-                return;
-            }
-
             void refreshRef.current();
         };
 
         document.addEventListener('visibilitychange', handleVisibilityChange);
+        const poll = window.setInterval(() => {
+            if (document.visibilityState !== 'visible') {
+                return;
+            }
+
+            void refreshRef.current();
+        }, REVISION_POLL_MS);
 
         return () => {
+            window.clearInterval(poll);
             document.removeEventListener(
                 'visibilitychange',
                 handleVisibilityChange

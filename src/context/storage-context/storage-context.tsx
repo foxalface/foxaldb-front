@@ -165,6 +165,12 @@ export interface StorageContext {
         diagramId: string;
         assignment: DiagramTagAssignment;
     }) => Promise<void>;
+    createTagAndAssign: (params: {
+        diagramId: string;
+        tag: DiagramTag;
+        assignment: DiagramTagAssignment;
+        updatedAt: Date;
+    }) => Promise<void>;
     getTagAssignment: (params: {
         diagramId: string;
         id: string;
@@ -239,6 +245,7 @@ export const storageInitialValue: StorageContext = {
     listTags: emptyFn,
     deleteDiagramTags: emptyFn,
     addTagAssignment: emptyFn,
+    createTagAndAssign: emptyFn,
     getTagAssignment: emptyFn,
     deleteTagAssignment: emptyFn,
     listTagAssignments: emptyFn,

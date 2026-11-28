@@ -8,6 +8,7 @@ import {
     onlineDiagramLocation,
     type DiagramLocation,
 } from '@/lib/diagram/diagram-location';
+import { clearOnlineConfirmedDocument } from '@/lib/diagram/online-confirmed-document';
 import { clearEchoInstance } from '@/lib/realtime/echo';
 import { remoteSyncDepthRef } from '@/lib/realtime/diagram-sync-state';
 import { useDiagramChannelLifecycle } from '@/pages/editor-page/use-diagram-channel-lifecycle';
@@ -130,6 +131,25 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('@/lib/api/diagrams', () => ({
     getDiagram: (...args: unknown[]) => getDiagram(...args),
+    fetchDiagramRevision: async () => ({
+        revision: 1,
+        contentHash: 'b'.repeat(64),
+    }),
+    fetchCommittedOperations: async () => ({
+        recovery: 'snapshot',
+        currentRevision: 1,
+        contentHash: 'b'.repeat(64),
+        actions: [],
+    }),
+    postDiagramOperations: async () => ({
+        result: 'accepted',
+        acceptedRevision: 1,
+        currentRevision: 1,
+        currentContentHash: 'b'.repeat(64),
+        replayed: false,
+        recovery: 'patch',
+        actions: [],
+    }),
 }));
 
 import { RealtimeProvider } from '@/context/realtime-context/realtime-provider';
@@ -290,6 +310,7 @@ describe('diagram reconnect reconciliation', () => {
             authoritativeDiagram(id, 'renamed_by_b', 'renamed_field')
         );
         remoteSyncDepthRef.current = 0;
+        clearOnlineConfirmedDocument();
     });
 
     afterEach(() => {
@@ -501,10 +522,14 @@ describe('diagram reconnect reconciliation', () => {
         dropTransport();
         recoverTransport();
 
-        await waitFor(() => {
-            expect(getDiagram).toHaveBeenCalledTimes(2);
+        await act(async () => {
+            await new Promise((resolve) => {
+                setTimeout(resolve, 50);
+            });
         });
-        expect(replaceDiagram).toHaveBeenCalledTimes(2);
+
+        expect(getDiagram).toHaveBeenCalledTimes(1);
+        expect(replaceDiagram).toHaveBeenCalledTimes(1);
     });
 
     it('registers one listener under Strict Mode and fetches once', async () => {

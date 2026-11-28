@@ -73,6 +73,7 @@ export const RelationshipListItemHeader: React.FC<
         'relationship',
         relationship.id
     );
+    const [tagsOpen, setTagsOpen] = React.useState(false);
     const [editMode, setEditMode] = React.useState(false);
     const [relationshipName, setRelationshipName] = React.useState(
         relationship.name
@@ -219,7 +220,7 @@ export const RelationshipListItemHeader: React.FC<
                                 <Trash2 />
                             </ListItemHeaderButton>
                         ) : null}
-                        <Popover>
+                        <Popover open={tagsOpen} onOpenChange={setTagsOpen}>
                             <PopoverTrigger asChild>
                                 <ListItemHeaderButton
                                     asChild={false}
@@ -237,6 +238,7 @@ export const RelationshipListItemHeader: React.FC<
                                     targetType="relationship"
                                     targetId={relationship.id}
                                     disabled={readonly}
+                                    onDismiss={() => setTagsOpen(false)}
                                 />
                             </PopoverContent>
                         </Popover>

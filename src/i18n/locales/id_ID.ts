@@ -53,6 +53,7 @@ export const id_ID: LanguageTranslation = {
             visuals: 'Visual',
             activities: 'Aktivitas',
             share: 'Bagikan',
+            tags: 'Tag',
             filters: 'Filter',
         },
         menu: {
@@ -120,6 +121,7 @@ export const id_ID: LanguageTranslation = {
 
         diagram_save: {
             failed: 'Perubahan Anda tidak dapat disimpan.',
+            duplicate_tag_name: 'Tag dengan nama ini sudah ada.',
         },
 
         diagram_access: {
@@ -184,15 +186,69 @@ export const id_ID: LanguageTranslation = {
         tags: {
             title: 'Tag',
             assign: 'Tetapkan tag',
-            create: 'Buat tag',
-            name_placeholder: 'Nama tag',
-            empty: 'Belum ada tag',
             search: 'Cari tag',
             no_results: 'Tidak ada tag yang cocok',
-            rename: 'Ubah nama tag',
+            create_tag: 'Buat tag',
+            open_tags_panel: 'Buka panel tag',
+            empty_state: {
+                title: 'Tidak ada tag',
+                description:
+                    'Tag memberi label tabel, view, field, dan relasi agar Anda bisa memfilter diagram.',
+                search_description: 'Coba istilah pencarian lain.',
+            },
+            create_dialog: {
+                title: 'Buat tag',
+                description: 'Nama tag harus unik di seluruh diagram.',
+                cancel: 'Batal',
+                confirm_create: 'Buat',
+                confirm_create_and_assign: 'Buat dan tetapkan',
+                create_options: 'Opsi buat lainnya',
+            },
         },
         side_panel: {
             view_all_options: 'Tampilkan Semua Pilihan...',
+            tags_section: {
+                title: 'Tag',
+                add_tag: 'Tambah tag',
+                search: 'Cari tag',
+                collapse: 'Ciutkan semua',
+                clear: 'Hapus filter',
+                no_results: 'Tidak ada tag yang cocok dengan pencarian.',
+                empty_state: {
+                    title: 'Tidak ada tag',
+                    description:
+                        'Tag menandai tabel, tampilan, kolom, dan relasi agar diagram dapat difilter.',
+                },
+                name_placeholder: 'Nama tag',
+                save_name: 'Simpan nama tag',
+                empty_name: 'Masukkan nama tag.',
+                name_too_long: 'Nama tag boleh paling banyak 255 karakter.',
+                duplicate_name: 'Tag dengan nama ini sudah ada.',
+                actions: 'Tindakan tag',
+                rename: 'Ubah nama tag',
+                delete: 'Hapus tag',
+                assignments: 'Penetapan',
+                assignment_count_one: '1 penetapan',
+                assignment_count_other: '{{count}} penetapan',
+                unused: 'Tidak dipakai',
+                no_assignments: 'Tidak ada penetapan',
+                remove_assignment: 'Hapus penetapan {{name}}',
+                locate: 'Temukan {{name}}',
+                hidden: '{{name}} disembunyikan oleh filter saat ini.',
+                groups: {
+                    tables: 'Tabel',
+                    views: 'Tampilan',
+                    fields: 'Kolom',
+                    relationships: 'Relasi',
+                },
+                delete_dialog: {
+                    title: 'Hapus tag',
+                    description:
+                        'Tag "{{name}}" akan dihapus bersama {{count}} penetapan. Filter yang memakai tag ini dapat berubah. Tabel, tampilan, kolom, dan relasi tidak dihapus.',
+                    confirm: 'Hapus tag',
+                    cancel: 'Batal',
+                },
+            },
             filters_section: {
                 title: 'Filter',
                 match_label: 'Kecocokan',

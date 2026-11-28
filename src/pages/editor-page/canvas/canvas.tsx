@@ -45,7 +45,12 @@ import {
 import type { RelationshipEdgeType } from './relationship-edge/relationship-edge';
 import { RelationshipEdge } from './relationship-edge/relationship-edge';
 import { useChartDB } from '@/hooks/use-chartdb';
-import { emitTablePositionSync } from '@/lib/realtime/emit-table-position-sync';
+import {
+    emitTablePositionSync,
+    flushStagedOperationBatch,
+    stageOperationActions,
+} from '@/lib/realtime/emit-table-position-sync';
+import { outboundReplayDepthRef } from '@/lib/realtime/diagram-sync-state';
 import {
     areaToAreaNode,
     dependencyEdgesFromDiagram,
@@ -669,6 +674,21 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
             });
 
             if (needsUpdate.length > 0) {
+                events.emit({
+                    action: 'apply_operation_batch',
+                    data: {
+                        coalesceKey: null,
+                        actions: needsUpdate.map((update) => ({
+                            action: 'update_table',
+                            data: {
+                                id: update.id,
+                                table: {
+                                    parentAreaId: update.parentAreaId,
+                                },
+                            },
+                        })),
+                    },
+                });
                 updateTablesState(
                     (currentTables) =>
                         currentTables.map((table) => {
@@ -689,7 +709,7 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
         }, 300);
 
         checkParentAreas();
-    }, [nodes, updateTablesState]);
+    }, [events, nodes, updateTablesState]);
 
     const onConnectHandler = useCallback(
         async (params: AddEdgeParams) => {
@@ -1231,8 +1251,27 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
 
                 // Apply area updates to storage
                 if (Object.keys(areasUpdates).length > 0) {
-                    for (const [id, updates] of Object.entries(areasUpdates)) {
-                        updateArea(id, updates);
+                    stageOperationActions(
+                        Object.entries(areasUpdates).map(([id, updates]) => ({
+                            action: 'update_area',
+                            data: {
+                                id,
+                                attributes: updates,
+                            },
+                        }))
+                    );
+                    outboundReplayDepthRef.current += 1;
+                    try {
+                        for (const [id, updates] of Object.entries(
+                            areasUpdates
+                        )) {
+                            void updateArea(id, updates);
+                        }
+                    } finally {
+                        outboundReplayDepthRef.current = Math.max(
+                            0,
+                            outboundReplayDepthRef.current - 1
+                        );
                     }
                 }
             }
@@ -1280,6 +1319,7 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
                 }
             }
 
+            flushStagedOperationBatch(events);
             return onNodesChange(changesToApply);
         },
         [
@@ -1303,15 +1343,23 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
         (event: ChartDBEvent) => {
             let newOverlappingGraph: Graph<string> = overlapGraph;
             if (event.action === 'add_tables') {
+                const addedIds = new Set(
+                    event.data.tables.map((table) => table.id)
+                );
+                const diagramTables = [
+                    ...tables.filter((table) => !addedIds.has(table.id)),
+                    ...event.data.tables,
+                ].filter((table) => (showViews ? true : !table.isView));
+
                 for (const table of event.data.tables) {
+                    if (!showViews && table.isView) {
+                        continue;
+                    }
+
                     newOverlappingGraph = findTableOverlapping(
-                        { node: getNode(table.id) as TableNodeType },
-                        {
-                            nodes: nodes.filter(
-                                (node) => !node.hidden && node.type === 'table'
-                            ) as TableNodeType[],
-                        },
-                        overlapGraph
+                        { table },
+                        { tables: diagramTables },
+                        newOverlappingGraph
                     );
                 }
 
@@ -1419,7 +1467,15 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
                 setOverlapGraph(overlappingTablesInDiagram);
             }
         },
-        [overlapGraph, setOverlapGraph, getNode, nodes, setNodes, showViews]
+        [
+            overlapGraph,
+            setOverlapGraph,
+            getNode,
+            nodes,
+            setNodes,
+            showViews,
+            tables,
+        ]
     );
 
     events.useSubscription(eventConsumer);

@@ -55,6 +55,7 @@ export const ja: LanguageTranslation = {
             visuals: 'ビジュアル',
             activities: 'アクティビティ',
             share: '共有',
+            tags: 'タグ',
             filters: 'フィルター',
         },
         menu: {
@@ -123,6 +124,7 @@ export const ja: LanguageTranslation = {
 
         diagram_save: {
             failed: '変更を保存できませんでした。',
+            duplicate_tag_name: 'この名前のタグは既に存在します。',
         },
 
         diagram_access: {
@@ -189,15 +191,69 @@ export const ja: LanguageTranslation = {
         tags: {
             title: 'タグ',
             assign: 'タグを割り当て',
-            create: 'タグを作成',
-            name_placeholder: 'タグ名',
-            empty: 'タグはまだありません',
             search: 'タグを検索',
             no_results: '一致するタグがありません',
-            rename: 'タグ名を変更',
+            create_tag: 'タグを作成',
+            open_tags_panel: 'タグパネルを開く',
+            empty_state: {
+                title: 'タグはありません',
+                description:
+                    'タグでテーブル、ビュー、フィールド、リレーションシップにラベルを付け、図をフィルターできます。',
+                search_description: '別の検索語を試してください。',
+            },
+            create_dialog: {
+                title: 'タグを作成',
+                description: 'タグ名は図内で一意である必要があります。',
+                cancel: 'キャンセル',
+                confirm_create: '作成',
+                confirm_create_and_assign: '作成して割り当て',
+                create_options: 'その他の作成オプション',
+            },
         },
         side_panel: {
             view_all_options: 'すべてのオプションを表示...',
+            tags_section: {
+                title: 'タグ',
+                add_tag: 'タグを追加',
+                search: 'タグを検索',
+                collapse: 'すべて折りたたむ',
+                clear: 'フィルターをクリア',
+                no_results: '検索に一致するタグがありません。',
+                empty_state: {
+                    title: 'タグはありません',
+                    description:
+                        'タグはテーブル、ビュー、フィールド、リレーションに付けて、図を絞り込むために使います。',
+                },
+                name_placeholder: 'タグ名',
+                save_name: 'タグ名を保存',
+                empty_name: 'タグ名を入力してください。',
+                name_too_long: 'タグ名は255文字以内にしてください。',
+                duplicate_name: 'この名前のタグは既に存在します。',
+                actions: 'タグの操作',
+                rename: 'タグ名を変更',
+                delete: 'タグを削除',
+                assignments: '割り当て',
+                assignment_count_one: '1 件の割り当て',
+                assignment_count_other: '{{count}} 件の割り当て',
+                unused: '未使用',
+                no_assignments: '割り当てはありません',
+                remove_assignment: '{{name}} の割り当てを外す',
+                locate: '{{name}} を表示',
+                hidden: '{{name}} は現在のフィルターで非表示です。',
+                groups: {
+                    tables: 'テーブル',
+                    views: 'ビュー',
+                    fields: 'フィールド',
+                    relationships: 'リレーション',
+                },
+                delete_dialog: {
+                    title: 'タグを削除',
+                    description:
+                        'タグ「{{name}}」と {{count}} 件の割り当てを削除します。このタグを使うフィルターは変わることがあります。テーブル、ビュー、フィールド、リレーション自体は削除されません。',
+                    confirm: 'タグを削除',
+                    cancel: 'キャンセル',
+                },
+            },
             filters_section: {
                 title: 'フィルター',
                 match_label: '一致',

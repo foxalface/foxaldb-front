@@ -48,6 +48,7 @@ export const fr: LanguageTranslation = {
         },
         editor_sidebar: {
             tables: 'Tables',
+            tags: 'Tags',
             refs: 'Refs',
             dependencies: 'Dépendances',
             custom_types: 'Types Personnalisés',
@@ -123,6 +124,7 @@ export const fr: LanguageTranslation = {
 
         diagram_save: {
             failed: 'Impossible d’enregistrer vos modifications.',
+            duplicate_tag_name: 'Un tag portant ce nom existe déjà.',
         },
 
         diagram_access: {
@@ -187,15 +189,71 @@ export const fr: LanguageTranslation = {
         tags: {
             title: 'Tags',
             assign: 'Assigner des tags',
-            create: 'Créer un tag',
-            name_placeholder: 'Nom du tag',
-            empty: 'Aucun tag pour le moment',
-            search: 'Rechercher des tags',
+            search: 'Rechercher un tag',
             no_results: 'Aucun tag correspondant',
-            rename: 'Renommer le tag',
+            create_tag: 'Créer un tag',
+            open_tags_panel: 'Ouvrir le panneau des tags',
+            empty_state: {
+                title: 'Aucun tag',
+                description:
+                    'Les tags étiquettent tables, vues, champs et relations pour filtrer le diagramme.',
+                search_description: 'Essayez un autre terme de recherche.',
+            },
+            create_dialog: {
+                title: 'Créer un tag',
+                description:
+                    'Les noms de tag doivent être uniques dans le diagramme.',
+                cancel: 'Annuler',
+                confirm_create: 'Créer',
+                confirm_create_and_assign: 'Créer et assigner',
+                create_options: 'Autres options de création',
+            },
         },
         side_panel: {
             view_all_options: 'Voir toutes les Options...',
+            tags_section: {
+                title: 'Tags',
+                add_tag: 'Ajouter un tag',
+                search: 'Rechercher un tag',
+                collapse: 'Réduire Tout',
+                clear: 'Effacer le Filtre',
+                no_results: 'Aucun tag ne correspond à votre recherche.',
+                empty_state: {
+                    title: 'Aucun tag',
+                    description:
+                        'Les tags identifient des tables, des vues, des champs et des relations pour filtrer le diagramme.',
+                },
+                name_placeholder: 'Nom du tag',
+                save_name: 'Enregistrer le nom du tag',
+                empty_name: 'Saisissez un nom de tag.',
+                name_too_long:
+                    'Les noms de tag ne peuvent pas dépasser 255 caractères.',
+                duplicate_name: 'Un tag portant ce nom existe déjà.',
+                actions: 'Actions du tag',
+                rename: 'Renommer le tag',
+                delete: 'Supprimer le tag',
+                assignments: 'Affectations',
+                assignment_count_one: '1 affectation',
+                assignment_count_other: '{{count}} affectations',
+                unused: 'Inutilisé',
+                no_assignments: 'Aucune affectation',
+                remove_assignment: "Retirer l'affectation de {{name}}",
+                locate: 'Localiser {{name}}',
+                hidden: '{{name}} est masqué par les filtres actuels.',
+                groups: {
+                    tables: 'Tables',
+                    views: 'Vues',
+                    fields: 'Champs',
+                    relationships: 'Relations',
+                },
+                delete_dialog: {
+                    title: 'Supprimer le tag',
+                    description:
+                        'Le tag « {{name}} » sera supprimé, ainsi que toutes ses affectations ({{count}}). Les filtres qui utilisent ce tag peuvent changer. Les tables, vues, champs et relations ne sont pas supprimés.',
+                    confirm: 'Supprimer le tag',
+                    cancel: 'Annuler',
+                },
+            },
             filters_section: {
                 title: 'Filtres',
                 match_label: 'Correspondance',

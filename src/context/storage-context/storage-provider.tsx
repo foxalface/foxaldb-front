@@ -1,4 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
+import { bindOnlineOperationQueue } from '@/lib/diagram/online-operation-queue';
+import type { OnlineOperationRecord } from '@/lib/diagram/online-operation-queue';
 import type { StorageContext } from './storage-context';
 import { storageContext } from './storage-context';
 import Dexie, { type EntityTable } from 'dexie';
@@ -16,6 +18,7 @@ import type {
     DiagramTagAssignment,
 } from '@/lib/domain/diagram-tag';
 import { canonicalizeTagAssignments } from '@/lib/domain/diagram-tag';
+import { tagNameComparisonKey } from '@/lib/domain/tag-name';
 import {
     attachStoredTags,
     tagAssignmentFromRow,
@@ -29,6 +32,7 @@ import {
     chartDbV14Stores,
     chartDbV15Stores,
     chartDbV16Stores,
+    chartDbV17Stores,
 } from './chart-db-schema';
 
 export const StorageProvider: React.FC<
@@ -72,6 +76,10 @@ export const StorageProvider: React.FC<
             tag_assignments: EntityTable<
                 DiagramTagAssignment & { diagramId: string },
                 'id'
+            >;
+            online_operation_queue: EntityTable<
+                OnlineOperationRecord,
+                'sequence'
             >;
         };
 
@@ -249,7 +257,9 @@ export const StorageProvider: React.FC<
             diagram_filters: null,
         });
 
-        dexieDB.version(CHART_DB_SCHEMA_VERSION).stores(chartDbV16Stores);
+        dexieDB.version(16).stores(chartDbV16Stores);
+        dexieDB.version(CHART_DB_SCHEMA_VERSION).stores(chartDbV17Stores);
+        bindOnlineOperationQueue(dexieDB.online_operation_queue);
 
         dexieDB.on('ready', async () => {
             const config = await dexieDB.config.get(1);
@@ -609,7 +619,24 @@ export const StorageProvider: React.FC<
 
     const addTag: StorageContext['addTag'] = useCallback(
         async ({ tag, diagramId }) => {
-            await db.tags.add(toStoredTag(diagramId, tag));
+            await db.transaction('rw', db.tags, async () => {
+                const existing = await db.tags
+                    .where('diagramId')
+                    .equals(diagramId)
+                    .toArray();
+                const key = tagNameComparisonKey(tag.name);
+                const duplicate = existing.some(
+                    (row) =>
+                        row.id !== tag.id &&
+                        tagNameComparisonKey(row.name) === key
+                );
+
+                if (duplicate) {
+                    throw new Error('duplicate_tag_name');
+                }
+
+                await db.tags.add(toStoredTag(diagramId, tag));
+            });
         },
         [db]
     );
@@ -624,14 +651,48 @@ export const StorageProvider: React.FC<
 
     const updateTag: StorageContext['updateTag'] = useCallback(
         async ({ id, attributes }) => {
-            await db.tags.update(id, attributes);
+            await db.transaction('rw', db.tags, async () => {
+                const current = await db.tags.get(id);
+
+                if (!current) {
+                    throw new Error('missing_tag');
+                }
+
+                if (typeof attributes.name === 'string') {
+                    const key = tagNameComparisonKey(attributes.name);
+                    const existing = await db.tags
+                        .where('diagramId')
+                        .equals(current.diagramId)
+                        .toArray();
+                    const duplicate = existing.some(
+                        (row) =>
+                            row.id !== id &&
+                            tagNameComparisonKey(row.name) === key
+                    );
+
+                    if (duplicate) {
+                        throw new Error('duplicate_tag_name');
+                    }
+                }
+
+                await db.tags.update(id, attributes);
+            });
         },
         [db]
     );
 
     const deleteTag: StorageContext['deleteTag'] = useCallback(
         async ({ diagramId, id }) => {
-            await db.tags.where({ id, diagramId }).delete();
+            await db.transaction(
+                'rw',
+                [db.tags, db.tag_assignments],
+                async () => {
+                    await db.tags.where({ id, diagramId }).delete();
+                    await db.tag_assignments
+                        .where({ diagramId, tagId: id })
+                        .delete();
+                }
+            );
         },
         [db]
     );
@@ -657,12 +718,63 @@ export const StorageProvider: React.FC<
 
     const addTagAssignment: StorageContext['addTagAssignment'] = useCallback(
         async ({ assignment, diagramId }) => {
-            await db.tag_assignments.add(
-                toStoredTagAssignment(diagramId, assignment)
+            await db.transaction(
+                'rw',
+                [db.tags, db.tag_assignments],
+                async () => {
+                    const tag = await db.tags.get(assignment.tagId);
+
+                    if (!tag || tag.diagramId !== diagramId) {
+                        throw new Error('missing_tag');
+                    }
+
+                    await db.tag_assignments.add(
+                        toStoredTagAssignment(diagramId, assignment)
+                    );
+                }
             );
         },
         [db]
     );
+
+    const createTagAndAssign: StorageContext['createTagAndAssign'] =
+        useCallback(
+            async ({ diagramId, tag, assignment, updatedAt }) => {
+                await db.transaction(
+                    'rw',
+                    [db.diagrams, db.tags, db.tag_assignments],
+                    async () => {
+                        const existing = await db.tags
+                            .where('diagramId')
+                            .equals(diagramId)
+                            .toArray();
+                        const key = tagNameComparisonKey(tag.name);
+                        const duplicate = existing.some(
+                            (row) =>
+                                row.id !== tag.id &&
+                                tagNameComparisonKey(row.name) === key
+                        );
+
+                        if (duplicate) {
+                            throw new Error('duplicate_tag_name');
+                        }
+
+                        const tagRow = await db.tags.get(tag.id);
+
+                        if (tagRow) {
+                            throw new Error('duplicate_tag_id');
+                        }
+
+                        await db.tags.add(toStoredTag(diagramId, tag));
+                        await db.tag_assignments.add(
+                            toStoredTagAssignment(diagramId, assignment)
+                        );
+                        await db.diagrams.update(diagramId, { updatedAt });
+                    }
+                );
+            },
+            [db]
+        );
 
     const getTagAssignment: StorageContext['getTagAssignment'] = useCallback(
         async ({ diagramId, id }) => {
@@ -1045,6 +1157,7 @@ export const StorageProvider: React.FC<
                 listTags,
                 deleteDiagramTags,
                 addTagAssignment,
+                createTagAndAssign,
                 getTagAssignment,
                 deleteTagAssignment,
                 listTagAssignments,

@@ -133,7 +133,7 @@ describe('Dexie tag schema', () => {
         );
         expect(chartDbV15Stores.notes).toBe(chartDbV14Stores.notes);
         expect(chartDbV15Stores.config).toBe(chartDbV14Stores.config);
-        expect(CHART_DB_SCHEMA_VERSION).toBe(16);
+        expect(CHART_DB_SCHEMA_VERSION).toBe(17);
         expect(chartDbV16Stores.tags).toBe('++id, diagramId, name');
         expect(chartDbV16Stores.tags).not.toContain('color');
         expect(chartDbV16Stores.tag_assignments).toBe(

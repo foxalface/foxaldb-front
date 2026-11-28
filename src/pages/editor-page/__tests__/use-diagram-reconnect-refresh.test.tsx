@@ -7,6 +7,7 @@ import {
     type DiagramLocation,
 } from '@/lib/diagram/diagram-location';
 import { useDiagramReconnectRefresh } from '@/pages/editor-page/use-diagram-reconnect-refresh';
+import { clearOnlineConfirmedDocument } from '@/lib/diagram/online-confirmed-document';
 import { remoteSyncDepthRef } from '@/lib/realtime/diagram-sync-state';
 
 const authState = {
@@ -95,6 +96,25 @@ vi.mock('@/hooks/use-realtime', () => ({
 
 vi.mock('@/lib/api/diagrams', () => ({
     getDiagram: (...args: unknown[]) => getDiagram(...args),
+    fetchDiagramRevision: async () => ({
+        revision: 1,
+        contentHash: 'hash-after-rename',
+    }),
+    fetchCommittedOperations: async () => ({
+        recovery: 'snapshot',
+        currentRevision: 1,
+        contentHash: 'hash-after-rename',
+        actions: [],
+    }),
+    postDiagramOperations: async () => ({
+        result: 'accepted',
+        acceptedRevision: 1,
+        currentRevision: 1,
+        currentContentHash: 'hash-after-rename',
+        replayed: false,
+        recovery: 'patch',
+        actions: [],
+    }),
 }));
 
 vi.mock('@/lib/api/normalize-diagram-from-api', () => ({
@@ -107,6 +127,7 @@ vi.mock('@/lib/api/normalize-diagram-from-api', () => ({
 
 vi.mock('@/lib/api/diagram-content-hash', () => ({
     readDiagramContentHashFromApi: () => 'hash-after-rename',
+    readDiagramRevisionFromApi: () => 1,
 }));
 
 describe('useDiagramReconnectRefresh', () => {
@@ -126,6 +147,7 @@ describe('useDiagramReconnectRefresh', () => {
         authState.isAuthenticated = true;
         authState.isLoading = false;
         remoteSyncDepthRef.current = 0;
+        clearOnlineConfirmedDocument();
     });
 
     afterEach(() => {
@@ -146,8 +168,9 @@ describe('useDiagramReconnectRefresh', () => {
 
         await act(async () => {
             reconnectListener?.();
-            await Promise.resolve();
-            await Promise.resolve();
+            for (let step = 0; step < 8; step += 1) {
+                await Promise.resolve();
+            }
         });
 
         expect(getDiagram).toHaveBeenCalledTimes(1);
@@ -181,6 +204,9 @@ describe('useDiagramReconnectRefresh', () => {
 
         await act(async () => {
             await vi.advanceTimersByTimeAsync(300);
+            for (let step = 0; step < 8; step += 1) {
+                await Promise.resolve();
+            }
         });
 
         expect(getDiagram).toHaveBeenCalledTimes(1);

@@ -9,6 +9,8 @@ import type {
     DiagramTagAssignment,
 } from '@/lib/domain/diagram-tag';
 import { en } from '@/i18n/locales/en';
+import { CreateTagDialogHost } from '@/dialogs/create-tag-dialog/create-tag-dialog-host';
+import { TooltipProvider } from '@/components/tooltip/tooltip';
 import { TagSelector } from '../tag-selector';
 
 const {
@@ -19,6 +21,8 @@ const {
     removeTags,
     addTagAssignments,
     removeTagAssignments,
+    createTagAndAssign,
+    openTagsPanel,
 } = vi.hoisted(() => ({
     chartDBState: {
         tags: [] as DiagramTag[],
@@ -30,6 +34,8 @@ const {
     removeTags: vi.fn(),
     addTagAssignments: vi.fn(),
     removeTagAssignments: vi.fn(),
+    createTagAndAssign: vi.fn(),
+    openTagsPanel: vi.fn(),
 }));
 
 vi.mock('@/lib/utils', async () => {
@@ -47,6 +53,10 @@ vi.mock('@/lib/utils', async () => {
     };
 });
 
+vi.mock('@/hooks/use-layout', () => ({
+    useLayout: () => ({ openTagsPanel }),
+}));
+
 vi.mock('@/hooks/use-chartdb', () => ({
     useChartDB: () => ({
         currentDiagram: { tags: chartDBState.tags },
@@ -56,6 +66,7 @@ vi.mock('@/hooks/use-chartdb', () => ({
         removeTags,
         addTagAssignments,
         removeTagAssignments,
+        createTagAndAssign,
     }),
 }));
 
@@ -95,11 +106,15 @@ const renderSelector = (
     disabled = false
 ) =>
     render(
-        <TagSelector
-            targetType={targetType}
-            targetId={targetId}
-            disabled={disabled}
-        />
+        <TooltipProvider>
+            <CreateTagDialogHost>
+                <TagSelector
+                    targetType={targetType}
+                    targetId={targetId}
+                    disabled={disabled}
+                />
+            </CreateTagDialogHost>
+        </TooltipProvider>
     );
 
 describe('TagSelector', () => {
@@ -110,26 +125,38 @@ describe('TagSelector', () => {
         addTags.mockReset();
         updateTag.mockReset();
         removeTags.mockReset();
+        openTagsPanel.mockReset();
         addTagAssignments.mockReset();
         removeTagAssignments.mockReset();
-        addTags.mockResolvedValue(undefined);
+        createTagAndAssign.mockReset();
+        addTags.mockResolvedValue(true);
         addTagAssignments.mockResolvedValue(undefined);
+        createTagAndAssign.mockResolvedValue(true);
         updateTag.mockResolvedValue(undefined);
         removeTags.mockResolvedValue(undefined);
     });
 
-    it('shows diagram tags without copying them into selector state', () => {
+    it('shows diagram tags as neutral labels without global controls', () => {
         renderSelector();
 
-        const backendBadge = screen.getByText('Backend');
-        expect(backendBadge).toHaveClass('bg-secondary');
-        expect(backendBadge).toHaveClass('text-secondary-foreground');
-        expect(backendBadge).not.toHaveAttribute('style');
-        expect(screen.getByText('PII')).toHaveClass('bg-secondary');
+        const backendLabel = screen.getByText('Backend');
+        expect(backendLabel).not.toHaveAttribute('style');
+        expect(screen.getByText('PII')).toBeInTheDocument();
         expect(
             screen.queryByRole('button', { name: /#[0-9a-f]{3,8}/i })
         ).not.toBeInTheDocument();
-        expect(screen.queryByText('Any')).not.toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: 'Create tag' })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: 'Open tags panel' })
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: 'Rename tag' })
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: 'Delete' })
+        ).not.toBeInTheDocument();
     });
 
     it('checks only assignments for the current target', () => {
@@ -217,80 +244,67 @@ describe('TagSelector', () => {
         expect(addTagAssignments).not.toHaveBeenCalled();
     });
 
-    it('creates a tag and then assigns it to the current target', async () => {
+    it('opens the tags panel from the panel button without toggling it closed', async () => {
         const user = userEvent.setup();
-        const order: string[] = [];
-        addTags.mockImplementation(async () => {
-            order.push('addTags');
-        });
-        addTagAssignments.mockImplementation(async () => {
-            order.push('addTagAssignments');
-        });
+        const onDismiss = vi.fn();
+        render(
+            <TooltipProvider>
+                <CreateTagDialogHost>
+                    <TagSelector
+                        targetType="table"
+                        targetId="table-1"
+                        onDismiss={onDismiss}
+                    />
+                </CreateTagDialogHost>
+            </TooltipProvider>
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'Open tags panel' })
+        );
+
+        expect(openTagsPanel).toHaveBeenCalledTimes(1);
+        expect(onDismiss).toHaveBeenCalledTimes(1);
+        expect(addTags).not.toHaveBeenCalled();
+    });
+
+    it('shows empty state and header when the diagram has no tags', () => {
+        chartDBState.tags = [];
         renderSelector();
 
+        expect(screen.getAllByText('No tags').length).toBeGreaterThan(0);
+        expect(
+            screen.getByRole('textbox', { name: 'Search tags' })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: 'Open tags panel' })
+        ).toBeInTheDocument();
+    });
+
+    it('creates and assigns a tag from the create dialog', async () => {
+        const user = userEvent.setup();
+        renderSelector('table', 'table-1');
+
+        await user.click(screen.getByRole('button', { name: 'Create tag' }));
         await user.type(
             screen.getByRole('textbox', { name: 'Tag name' }),
-            'Finance'
+            '  Ops  '
         );
-        await user.click(screen.getByRole('button', { name: 'Create tag' }));
+        await user.click(
+            screen.getByRole('button', { name: 'Create and assign' })
+        );
 
-        expect(order).toEqual(['addTags', 'addTagAssignments']);
-        expect(addTags).toHaveBeenCalledWith([
-            {
-                id: 'generated-1',
-                name: 'Finance',
-            },
-        ]);
-        expect(addTags.mock.calls[0][0][0]).not.toHaveProperty('color');
-        expect(addTagAssignments).toHaveBeenCalledWith([
-            {
+        expect(createTagAndAssign).toHaveBeenCalledWith({
+            tag: { id: 'generated-1', name: 'Ops' },
+            assignment: {
                 id: 'generated-2',
                 tagId: 'generated-1',
                 targetType: 'table',
                 targetId: 'table-1',
             },
-        ]);
-        expect(removeTags).not.toHaveBeenCalled();
-    });
-
-    it('renames only when the trimmed name changed', async () => {
-        const user = userEvent.setup();
-        renderSelector();
-
-        await user.click(
-            screen.getAllByRole('button', { name: 'Rename tag' })[0]
-        );
-        const input = screen.getByRole('textbox', { name: 'Rename tag' });
-        await user.clear(input);
-        await user.type(input, '  Platform  ');
-        await user.keyboard('{Enter}');
-
-        expect(updateTag).toHaveBeenCalledWith('tag-backend', {
-            name: 'Platform',
         });
-    });
-
-    it('cancels a rename on Escape', async () => {
-        const user = userEvent.setup();
-        renderSelector();
-
-        await user.click(
-            screen.getAllByRole('button', { name: 'Rename tag' })[0]
-        );
-        await user.keyboard('{Escape}');
-
-        expect(updateTag).not.toHaveBeenCalled();
-        expect(screen.getByText('Backend')).toBeInTheDocument();
-    });
-
-    it('deletes through removeTags only', async () => {
-        const user = userEvent.setup();
-        renderSelector();
-
-        await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
-
-        expect(removeTags).toHaveBeenCalledWith(['tag-backend']);
-        expect(removeTagAssignments).not.toHaveBeenCalled();
+        expect(addTags).not.toHaveBeenCalled();
+        expect(addTagAssignments).not.toHaveBeenCalled();
     });
 
     it('filters the open list without changing assignments', async () => {

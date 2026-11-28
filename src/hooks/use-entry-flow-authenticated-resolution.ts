@@ -32,6 +32,7 @@ interface UseEntryFlowAuthenticatedResolutionOptions {
     beginResolution: () => number;
     isResolutionCurrent: (token: number) => boolean;
     dispatchEvent: (event: EntryFlowEvent) => void;
+    userId?: string | number;
 }
 
 const AUTHENTICATED_OPENING_SOURCES = new Set([
@@ -48,6 +49,7 @@ export const useEntryFlowAuthenticatedResolution = ({
     beginResolution,
     isResolutionCurrent,
     dispatchEvent,
+    userId,
 }: UseEntryFlowAuthenticatedResolutionOptions): {
     authenticatedInitialDiagram: Diagram | undefined;
 } => {
@@ -339,6 +341,15 @@ export const useEntryFlowAuthenticatedResolution = ({
                     }
 
                     setDiagramAccess(diagram.access ?? null);
+                    if (userId !== undefined) {
+                        syncDiagramAutosaveFromApiLoad(diagramId, diagram, {
+                            diagram: normalizeDiagramFromApi(
+                                diagram,
+                                diagramId
+                            ),
+                            userId: String(userId),
+                        });
+                    }
                     setAuthenticatedInitialDiagram(alreadyLoadedDiagram);
                     hideLoader();
                     dispatchEvent({ type: 'DIAGRAM_OPENED' });
@@ -351,11 +362,20 @@ export const useEntryFlowAuthenticatedResolution = ({
                     return;
                 }
 
-                syncDiagramAutosaveFromApiLoad(diagramId, diagram);
-
                 const normalizedDiagram = normalizeDiagramFromApi(
                     diagram,
                     diagramId
+                );
+
+                syncDiagramAutosaveFromApiLoad(
+                    diagramId,
+                    diagram,
+                    userId === undefined
+                        ? undefined
+                        : {
+                              diagram: normalizedDiagram,
+                              userId: String(userId),
+                          }
                 );
 
                 setDiagramLocation(onlineDiagramLocation(diagramId));
@@ -434,6 +454,7 @@ export const useEntryFlowAuthenticatedResolution = ({
         showAlert,
         t,
         routeDiagramId,
+        userId,
     ]);
 
     return { authenticatedInitialDiagram };

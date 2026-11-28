@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     CircleDotDashed,
     GripVertical,
@@ -82,6 +82,7 @@ export const TableListItemHeader: React.FC<TableListItemHeaderProps> = ({
         targetType: 'table',
         targetId: table.id,
     });
+    const [actionsOpen, setActionsOpen] = useState(false);
     const [editMode, setEditMode] = React.useState(false);
     const [tableName, setTableName] = React.useState(table.name);
     const inputRef = React.useRef<HTMLInputElement>(null);
@@ -182,7 +183,7 @@ export const TableListItemHeader: React.FC<TableListItemHeaderProps> = ({
             (schemas.length > 0 || Boolean(defaultSchemas?.[databaseType]));
 
         return (
-            <DropdownMenu>
+            <DropdownMenu open={actionsOpen} onOpenChange={setActionsOpen}>
                 <DropdownMenuTrigger
                     aria-label={t(
                         'side_panel.tables_section.table.table_actions.title'
@@ -298,6 +299,9 @@ export const TableListItemHeader: React.FC<TableListItemHeaderProps> = ({
                                         <TagSelector
                                             targetType="table"
                                             targetId={table.id}
+                                            onDismiss={() =>
+                                                setActionsOpen(false)
+                                            }
                                         />
                                     </DropdownMenuSubContent>
                                 </DropdownMenuSub>
@@ -353,6 +357,7 @@ export const TableListItemHeader: React.FC<TableListItemHeaderProps> = ({
         conversationMenu,
         readonly,
         openTableDiscussion,
+        actionsOpen,
     ]);
 
     const schemaToDisplay = useMemo(() => {

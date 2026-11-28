@@ -7,6 +7,7 @@ import { getDiagram } from '@/lib/api/diagrams';
 import { normalizeDiagramFromApi } from '@/lib/api/normalize-diagram-from-api';
 import {
     clearScheduledDiagramAutosave,
+    configureDiagramAutosaveDuplicateTagNotifier,
     configureDiagramAutosaveFailureNotifier,
     configureDiagramAutosaveStaleHandlers,
     observeDiagramForAutosave,
@@ -47,8 +48,20 @@ export const useDiagramAutosave = (): void => {
             });
         });
 
+        configureDiagramAutosaveDuplicateTagNotifier(() => {
+            toast({
+                title: t('diagram_save.duplicate_tag_name'),
+                variant: 'danger',
+                dedupeKey:
+                    diagramId === null
+                        ? 'diagram:duplicate-tag'
+                        : `diagram:duplicate-tag:${diagramId}`,
+            });
+        });
+
         return () => {
             configureDiagramAutosaveFailureNotifier(null);
+            configureDiagramAutosaveDuplicateTagNotifier(null);
         };
     }, [toast, t, onlineDiagramId]);
 

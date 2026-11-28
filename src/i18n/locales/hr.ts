@@ -53,6 +53,7 @@ export const hr: LanguageTranslation = {
             visuals: 'Vizuali',
             activities: 'Aktivnost',
             share: 'Dijeli',
+            tags: 'Oznake',
             filters: 'Filtri',
         },
         menu: {
@@ -119,6 +120,7 @@ export const hr: LanguageTranslation = {
 
         diagram_save: {
             failed: 'Promjene nije moguće spremiti.',
+            duplicate_tag_name: 'Oznaka s tim nazivom već postoji.',
         },
 
         diagram_access: {
@@ -183,15 +185,70 @@ export const hr: LanguageTranslation = {
         tags: {
             title: 'Oznake',
             assign: 'Dodijeli oznake',
-            create: 'Stvori oznaku',
-            name_placeholder: 'Naziv oznake',
-            empty: 'Još nema oznaka',
-            search: 'Traži oznake',
+            search: 'Traži oznaku',
             no_results: 'Nema odgovarajućih oznaka',
-            rename: 'Preimenuj oznaku',
+            create_tag: 'Stvori oznaku',
+            open_tags_panel: 'Otvori ploču oznaka',
+            empty_state: {
+                title: 'Nema oznaka',
+                description:
+                    'Oznake označavaju tablice, poglede, polja i veze kako biste filtrirali dijagram.',
+                search_description: 'Pokušajte s drugim pojmom pretrage.',
+            },
+            create_dialog: {
+                title: 'Stvori oznaku',
+                description:
+                    'Nazivi oznaka moraju biti jedinstveni u dijagramu.',
+                cancel: 'Odustani',
+                confirm_create: 'Stvori',
+                confirm_create_and_assign: 'Stvori i dodijeli',
+                create_options: 'Dodatne opcije stvaranja',
+            },
         },
         side_panel: {
             view_all_options: 'Prikaži sve opcije...',
+            tags_section: {
+                title: 'Oznake',
+                add_tag: 'Dodaj oznaku',
+                search: 'Traži oznaku',
+                collapse: 'Sažmi sve',
+                clear: 'Očisti filtar',
+                no_results: 'Nijedna oznaka ne odgovara pretrazi.',
+                empty_state: {
+                    title: 'Nema oznaka',
+                    description:
+                        'Oznake označavaju tablice, poglede, polja i odnose kako biste filtrirali dijagram.',
+                },
+                name_placeholder: 'Naziv oznake',
+                save_name: 'Spremi naziv oznake',
+                empty_name: 'Unesite naziv oznake.',
+                name_too_long: 'Nazivi oznaka mogu imati najviše 255 znakova.',
+                duplicate_name: 'Oznaka s tim nazivom već postoji.',
+                actions: 'Radnje oznake',
+                rename: 'Preimenuj oznaku',
+                delete: 'Izbriši oznaku',
+                assignments: 'Dodjele',
+                assignment_count_one: '1 dodjela',
+                assignment_count_other: '{{count}} dodjela',
+                unused: 'Nekorišteno',
+                no_assignments: 'Nema dodjela',
+                remove_assignment: 'Ukloni dodjelu s {{name}}',
+                locate: 'Pronađi {{name}}',
+                hidden: '{{name}} je skriven trenutačnim filtrima.',
+                groups: {
+                    tables: 'Tablice',
+                    views: 'Pogledi',
+                    fields: 'Polja',
+                    relationships: 'Odnosi',
+                },
+                delete_dialog: {
+                    title: 'Izbriši oznaku',
+                    description:
+                        'Oznaka "{{name}}" bit će izbrisana zajedno s {{count}} dodjela. Filtri koji koriste ovu oznaku mogu se promijeniti. Tablice, pogledi, polja i odnosi se ne brišu.',
+                    confirm: 'Izbriši oznaku',
+                    cancel: 'Odustani',
+                },
+            },
             filters_section: {
                 title: 'Filtri',
                 match_label: 'Podudaranje',

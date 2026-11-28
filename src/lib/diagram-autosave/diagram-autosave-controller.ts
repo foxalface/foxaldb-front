@@ -2,10 +2,12 @@ import type { Diagram } from '@/lib/domain/diagram';
 import { canonicalizeTagAssignments } from '@/lib/domain/diagram-tag';
 import type { DatabaseEdition } from '@/lib/domain/database-edition';
 import type { DatabaseType } from '@/lib/domain/database-type';
-import { readDiagramContentHashFromApi } from '@/lib/api/diagram-content-hash';
-import { updateDiagram } from '@/lib/api/diagrams';
+import { flushAuthoritativeOperations } from '@/lib/diagram/online-operation-queue';
 import { isValidBackendDiagramId } from '@/lib/realtime/diagram-id';
-import { isStaleDiagramContentError } from './diagram-autosave-stale';
+import {
+    isDuplicateTagNameError,
+    isStaleDiagramContentError,
+} from './diagram-autosave-stale';
 
 export const AUTOSAVE_DEBOUNCE_MS = 900;
 
@@ -98,10 +100,31 @@ class DiagramAutosaveController {
 
     private failureNotifier: (() => void) | null = null;
 
+    private duplicateTagNameNotifier: (() => void) | null = null;
+
     private failureNotifiedForEpisode = false;
 
     setFailureNotifier(notifier: (() => void) | null): void {
         this.failureNotifier = notifier;
+    }
+
+    setDuplicateTagNameNotifier(notifier: (() => void) | null): void {
+        this.duplicateTagNameNotifier = notifier;
+    }
+
+    notifyDuplicateTagName(): void {
+        this.duplicateTagNameNotifier?.();
+    }
+
+    notifySaveFailureNow(): void {
+        this.notifySaveFailure();
+    }
+
+    async reconcileIfPayloadUnchanged(
+        diagramId: string,
+        payloadSnapshot: string
+    ): Promise<void> {
+        await this.handleStaleSave(diagramId, payloadSnapshot);
     }
 
     private notifySaveFailure(): void {
@@ -201,7 +224,10 @@ class DiagramAutosaveController {
             this.timer = null;
             void this.enqueue(() => this.saveLatestIfDirty()).catch(
                 (error: unknown) => {
-                    if (isStaleDiagramContentError(error)) {
+                    if (
+                        isStaleDiagramContentError(error) ||
+                        isDuplicateTagNameError(error)
+                    ) {
                         return;
                     }
 
@@ -355,24 +381,8 @@ class DiagramAutosaveController {
                 return;
             }
 
-            const baseContentHash = this.authoritativeContentHash;
-
-            if (baseContentHash === null) {
-                console.warn(
-                    '[DiagramAutosave] Skipping save without authoritative content hash',
-                    state.diagramId
-                );
-                return;
-            }
-
-            const failedPayload = state.payload;
-
             try {
-                const response = await updateDiagram(state.diagramId, {
-                    name: state.diagram.name ?? 'Untitled diagram',
-                    content: state.diagram,
-                    baseContentHash,
-                });
+                await flushAuthoritativeOperations(state.diagramId);
 
                 if (epoch !== this.epoch) {
                     return;
@@ -382,17 +392,18 @@ class DiagramAutosaveController {
                     return;
                 }
 
-                const nextHash = readDiagramContentHashFromApi(response);
-
-                if (nextHash !== null) {
-                    this.authoritativeContentHash = nextHash;
-                }
-
                 this.lastSavedPayload = state.payload;
                 this.clearSaveFailureEpisode();
             } catch (error: unknown) {
-                if (isStaleDiagramContentError(error)) {
-                    await this.handleStaleSave(state.diagramId, failedPayload);
+                if (
+                    isStaleDiagramContentError(error) ||
+                    isDuplicateTagNameError(error)
+                ) {
+                    if (isDuplicateTagNameError(error)) {
+                        this.duplicateTagNameNotifier?.();
+                    }
+
+                    await this.handleStaleSave(state.diagramId, state.payload);
 
                     if (epoch !== this.epoch) {
                         return;
@@ -425,6 +436,26 @@ export const configureDiagramAutosaveFailureNotifier = (
 ): void => {
     controller.setFailureNotifier(notifier);
 };
+
+export const configureDiagramAutosaveDuplicateTagNotifier = (
+    notifier: (() => void) | null
+): void => {
+    controller.setDuplicateTagNameNotifier(notifier);
+};
+
+export const notifyDuplicateTagNameConflict = (): void => {
+    controller.notifyDuplicateTagName();
+};
+
+export const notifyDiagramSaveFailure = (): void => {
+    controller.notifySaveFailureNow();
+};
+
+export const reconcileDiagramOnTagConflict = (
+    diagramId: string,
+    payloadSnapshot: string
+): Promise<void> =>
+    controller.reconcileIfPayloadUnchanged(diagramId, payloadSnapshot);
 
 export const initializeDiagramAutosaveFromServer = (
     diagramId: string,

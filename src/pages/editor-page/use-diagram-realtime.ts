@@ -7,8 +7,6 @@ import { normalizeDiagramFromApi } from '@/lib/api/normalize-diagram-from-api';
 import { setDiagramAutosaveContentHash } from '@/lib/diagram-autosave/diagram-autosave-controller';
 import { cancelPendingDiagramAutosave } from '@/lib/diagram-autosave/diagram-autosave-controller';
 import { useRealtime } from '@/hooks/use-realtime';
-import { tagAssignmentKey } from '@/lib/domain/diagram-tag';
-import { getClientId } from '@/lib/realtime/client-id';
 import type { DiagramPrivateEventChannel } from '@/lib/realtime/diagram-private-channel';
 import {
     handleApplySchemaMergeEvent,
@@ -16,13 +14,8 @@ import {
     parseApplySchemaMergeEvent,
     resetSchemaMergeRefresh,
 } from '@/lib/realtime/schema-merge-refresh';
-import {
-    applyRemoteDiagramOperation,
-    isDiagramOperationAction,
-    type DiagramOperationData,
-    type DiagramOperationMutators,
-    type DiagramOperationPayload,
-} from '@/lib/realtime/diagram-operations';
+import { handleOperationBroadcast } from '@/lib/diagram/online-document-recovery';
+import type { OperationBroadcast } from '@/lib/diagram/online-document-recovery';
 import {
     remoteSyncDepthRef,
     syncRemoteApplyState,
@@ -32,45 +25,62 @@ import { useEffect, useRef } from 'react';
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const parseDiagramOperationPayload = (
-    value: unknown
-): DiagramOperationPayload | null => {
-    if (!isRecord(value)) {
+const parseOperationBroadcast = (value: unknown): OperationBroadcast | null => {
+    if (!isRecord(value) || typeof value.clientId !== 'string') {
         return null;
     }
 
-    const action = value.action;
-    const data = value.data;
-    const userId = value.userId;
-    const clientId = value.clientId;
-    const sentAt = value.sentAt;
+    const revision =
+        typeof value.revision === 'number'
+            ? value.revision
+            : typeof value.action === 'string'
+              ? 1
+              : null;
+    const currentRevision =
+        typeof value.currentRevision === 'number'
+            ? value.currentRevision
+            : revision;
 
-    if (typeof action !== 'string' || !isDiagramOperationAction(action)) {
+    if (revision === null || currentRevision === null) {
         return null;
     }
 
-    if (!isRecord(data)) {
-        return null;
-    }
+    const fromList = Array.isArray(value.actions)
+        ? value.actions.flatMap((item) => {
+              if (
+                  !isRecord(item) ||
+                  typeof item.action !== 'string' ||
+                  !isRecord(item.data)
+              ) {
+                  return [];
+              }
 
-    if (typeof clientId !== 'string') {
-        return null;
-    }
+              return [{ action: item.action, data: item.data }];
+          })
+        : [];
+    const actions =
+        fromList.length > 0
+            ? fromList
+            : typeof value.action === 'string' && isRecord(value.data)
+              ? [{ action: value.action, data: value.data }]
+              : [];
 
-    if (typeof userId !== 'number') {
-        return null;
-    }
-
-    if (typeof sentAt !== 'string') {
+    if (actions.length === 0 && value.recovery !== 'snapshot') {
         return null;
     }
 
     return {
-        action,
-        data: data as DiagramOperationData,
-        userId,
-        clientId,
-        sentAt,
+        clientId: value.clientId,
+        clientOperationId:
+            typeof value.clientOperationId === 'string'
+                ? value.clientOperationId
+                : null,
+        revision,
+        currentRevision,
+        contentHash:
+            typeof value.contentHash === 'string' ? value.contentHash : null,
+        recovery: value.recovery === 'snapshot' ? 'snapshot' : 'patch',
+        actions,
     };
 };
 
@@ -83,140 +93,10 @@ export const useDiagramRealtime = (): void => {
         getDiagramPrivateChannel,
         onReconnect,
     } = useRealtime();
-    const {
-        tables,
-        relationships,
-        dependencies,
-        notes,
-        areas,
-        currentDiagram,
-        tagAssignments,
-        updateDiagramName,
-        addTables,
-        updateTable,
-        removeTables,
-        addField,
-        removeField,
-        updateField,
-        addRelationships,
-        removeRelationships,
-        updateRelationship,
-        addDependencies,
-        removeDependencies,
-        updateDependency,
-        addNotes,
-        removeNotes,
-        updateNote,
-        addAreas,
-        removeAreas,
-        updateArea,
-        addTags,
-        updateTag,
-        removeTags,
-        addTagAssignments,
-        removeTagAssignments,
-        replaceDiagram,
-    } = useChartDB();
-
-    const existingTableIdsRef = useRef<ReadonlySet<string>>(new Set());
-    existingTableIdsRef.current = new Set(tables.map((table) => table.id));
-
-    const existingRelationshipIdsRef = useRef<ReadonlySet<string>>(new Set());
-    existingRelationshipIdsRef.current = new Set(
-        relationships.map((relationship) => relationship.id)
-    );
-
-    const existingFieldIdsByTableRef = useRef<
-        ReadonlyMap<string, ReadonlySet<string>>
-    >(new Map());
-    existingFieldIdsByTableRef.current = new Map(
-        tables.map((table) => [
-            table.id,
-            new Set(table.fields.map((field) => field.id)),
-        ])
-    );
-
-    const existingNoteIdsRef = useRef<ReadonlySet<string>>(new Set());
-    existingNoteIdsRef.current = new Set(notes.map((note) => note.id));
-
-    const existingAreaIdsRef = useRef<ReadonlySet<string>>(new Set());
-    existingAreaIdsRef.current = new Set(areas.map((area) => area.id));
-
-    const existingDependencyIdsRef = useRef<ReadonlySet<string>>(new Set());
-    existingDependencyIdsRef.current = new Set(
-        dependencies.map((dependency) => dependency.id)
-    );
-
-    const existingTagIdsRef = useRef<ReadonlySet<string>>(new Set());
-    existingTagIdsRef.current = new Set(
-        (currentDiagram.tags ?? []).map((tag) => tag.id)
-    );
-
-    const existingAssignmentIdsRef = useRef<ReadonlySet<string>>(new Set());
-    existingAssignmentIdsRef.current = new Set(
-        tagAssignments.map((assignment) => assignment.id)
-    );
-
-    const existingAssignmentKeysRef = useRef<ReadonlySet<string>>(new Set());
-    existingAssignmentKeysRef.current = new Set(
-        tagAssignments.map((assignment) => tagAssignmentKey(assignment))
-    );
+    const { replaceDiagram } = useChartDB();
 
     const diagramIdRef = useRef<string | null>(diagramId);
     diagramIdRef.current = diagramId;
-
-    const mutatorsRef = useRef<DiagramOperationMutators>({
-        updateDiagramName,
-        addTables,
-        updateTable,
-        removeTables,
-        addField,
-        removeField,
-        updateField,
-        addRelationships,
-        removeRelationships,
-        updateRelationship,
-        addNotes,
-        removeNotes,
-        updateNote,
-        addAreas,
-        removeAreas,
-        updateArea,
-        addDependencies,
-        removeDependencies,
-        updateDependency,
-        addTags,
-        updateTag,
-        removeTags,
-        addTagAssignments,
-        removeTagAssignments,
-    });
-    mutatorsRef.current = {
-        updateDiagramName,
-        addTables,
-        updateTable,
-        removeTables,
-        addField,
-        removeField,
-        updateField,
-        addRelationships,
-        removeRelationships,
-        updateRelationship,
-        addNotes,
-        removeNotes,
-        updateNote,
-        addAreas,
-        removeAreas,
-        updateArea,
-        addDependencies,
-        removeDependencies,
-        updateDependency,
-        addTags,
-        updateTag,
-        removeTags,
-        addTagAssignments,
-        removeTagAssignments,
-    };
 
     const replaceDiagramRef = useRef(replaceDiagram);
     replaceDiagramRef.current = replaceDiagram;
@@ -309,14 +189,10 @@ export const useDiagramRealtime = (): void => {
                 return;
             }
 
-            const payload = parseDiagramOperationPayload(value);
+            const payload = parseOperationBroadcast(value);
 
             if (payload === null) {
                 console.warn('[DiagramOperation] Invalid payload', value);
-                return;
-            }
-
-            if (payload.clientId === getClientId()) {
                 return;
             }
 
@@ -328,26 +204,7 @@ export const useDiagramRealtime = (): void => {
             remoteSyncDepthRef.current += 1;
             syncRemoteApplyState();
 
-            // Online operations update editor memory through ChartDB mutators.
-            // Dexie is not consulted, so a numeric shadow cannot override them.
-            const readNothing = async () => undefined;
-
-            void applyRemoteDiagramOperation(payload, mutatorsRef.current, {
-                existingTableIds: existingTableIdsRef.current,
-                getTableFromStorage: readNothing,
-                existingRelationshipIds: existingRelationshipIdsRef.current,
-                getRelationshipFromStorage: readNothing,
-                existingFieldIdsByTable: existingFieldIdsByTableRef.current,
-                existingNoteIds: existingNoteIdsRef.current,
-                getNoteFromStorage: readNothing,
-                existingAreaIds: existingAreaIdsRef.current,
-                getAreaFromStorage: readNothing,
-                existingDependencyIds: existingDependencyIdsRef.current,
-                getDependencyFromStorage: readNothing,
-                existingTagIds: existingTagIdsRef.current,
-                existingAssignmentIds: existingAssignmentIdsRef.current,
-                existingAssignmentKeys: existingAssignmentKeysRef.current,
-            })
+            void handleOperationBroadcast(activeDiagramId, payload)
                 .catch((error: unknown) => {
                     console.warn(
                         '[DiagramOperation] Failed to apply operation',

@@ -21,6 +21,7 @@ import {
     readOnlineDiagramId,
     type DiagramLocation,
 } from '@/lib/diagram/diagram-location';
+import { registerOperationFlusher } from '@/lib/diagram/online-operation-queue';
 import {
     flushDiagramAutosave,
     initializeDiagramAutosaveFromServer,
@@ -230,6 +231,7 @@ describe('Merge wizard shell', () => {
         chartState.replaceDiagram.mockResolvedValue(undefined);
         resetDiagramAutosaveForTests();
         resetSchemaMergeRefresh();
+        registerOperationFlusher(null);
         initializeDiagramAutosaveFromServer('42', autosaveServerHash);
         control.prepare.mockReset();
         control.apiRequest.mockReset();
@@ -919,7 +921,9 @@ describe('Merge wizard shell', () => {
         setDiagramAutosaveEnabled(true);
         observeDiagramForAutosave(saved, { schedule: false });
         observeDiagramForAutosave(dirty, { schedule: true });
-        control.apiRequest.mockRejectedValueOnce(new Error('save failed'));
+        registerOperationFlusher(async () => {
+            throw new Error('save failed');
+        });
         renderWizard();
         paste('select 1');
         const compare = await screen.findByRole('button', {
@@ -929,11 +933,11 @@ describe('Merge wizard shell', () => {
         await user.click(compare);
 
         await screen.findByText('merge_wizard.errors.autosave_failed');
-        expect(control.apiRequest).toHaveBeenCalledTimes(1);
-        expect(control.apiRequest.mock.calls[0]?.[0]).toBe('/diagrams/42');
-        expect(control.apiRequest.mock.calls[0]?.[1]).toEqual(
-            expect.objectContaining({ method: 'PUT' })
-        );
+        expect(
+            control.apiRequest.mock.calls.some(
+                (call) => call[1]?.method === 'PUT'
+            )
+        ).toBe(false);
         expect(
             control.apiRequest.mock.calls.some((call) =>
                 String(call[0]).includes('/merge/')
@@ -957,16 +961,10 @@ describe('Merge wizard shell', () => {
         const saveGate = new Promise<void>((resolve) => {
             releaseSave = resolve;
         });
-        control.apiRequest.mockImplementation((path: string) => {
-            if (path === '/diagrams/42') {
-                return saveGate.then(() => ({
-                    id: 42,
-                    content_hash: autosaveServerHash,
-                }));
-            }
-
-            return Promise.resolve(emptyCompare);
-        });
+        registerOperationFlusher(() => saveGate);
+        control.apiRequest.mockImplementation(() =>
+            Promise.resolve(emptyCompare)
+        );
         renderWizard();
         paste('select 1');
         const compare = await screen.findByRole('button', {
@@ -975,9 +973,7 @@ describe('Merge wizard shell', () => {
         await waitFor(() => expect(compare).toBeEnabled());
         await user.click(compare);
         await user.click(compare);
-        await waitFor(() =>
-            expect(control.apiRequest).toHaveBeenCalledTimes(1)
-        );
+        await waitFor(() => expect(control.apiRequest).not.toHaveBeenCalled());
         expect(
             control.apiRequest.mock.calls.some((call) =>
                 String(call[0]).includes('/merge/compare')
@@ -1099,17 +1095,15 @@ describe('Merge wizard shell', () => {
         await waitFor(() => expect(compare).toBeEnabled());
         await user.click(compare);
         await screen.findByTestId('merge-wizard-result-step');
-        const putIndex = control.apiRequest.mock.calls.findIndex(
-            (call) => call[1]?.method === 'PUT'
-        );
         const compareIndex = control.apiRequest.mock.calls.findIndex((call) =>
             String(call[0]).includes('/merge/compare')
         );
-        expect(putIndex).toBeGreaterThanOrEqual(0);
-        expect(compareIndex).toBeGreaterThan(putIndex);
         expect(
-            control.apiRequest.mock.calls[putIndex]?.[1].data.content.name
-        ).toBe('Unsaved edit');
+            control.apiRequest.mock.calls.some(
+                (call) => call[1]?.method === 'PUT'
+            )
+        ).toBe(false);
+        expect(compareIndex).toBeGreaterThanOrEqual(0);
 
         const drop = screen.getByRole('checkbox', {
             name: /legacy/,
@@ -1512,6 +1506,7 @@ describe('B4 merge online invariants', () => {
         chartState.replaceDiagram.mockResolvedValue(undefined);
         resetDiagramAutosaveForTests();
         resetSchemaMergeRefresh();
+        registerOperationFlusher(null);
         setDiagramAutosaveEnabled(true);
         initializeDiagramAutosaveFromServer('42', preMergeHash);
         control.prepare.mockReset();
@@ -1779,15 +1774,12 @@ describe('B4 merge online invariants', () => {
             schedule: false,
         });
         observeDiagramForAutosave(dirty, { schedule: true });
-        await expect(flushDiagramAutosave()).rejects.toBeInstanceOf(ApiError);
-
-        const put = control.apiRequest.mock.calls.find(
-            (call) => call[1]?.method === 'PUT'
-        );
-        expect(put?.[0]).toBe('/diagrams/42');
-        expect(put?.[1].data.baseContentHash).toBe(preMergeHash);
-        expect(put?.[1].data.baseContentHash).not.toBe(resultHash);
-        expect(put?.[1].data.content.name).toBe('Local overwrite');
+        await expect(flushDiagramAutosave()).resolves.toBeUndefined();
+        expect(
+            control.apiRequest.mock.calls.some(
+                (call) => call[1]?.method === 'PUT'
+            )
+        ).toBe(false);
         expect(
             control.apiRequest.mock.calls.filter((call) =>
                 String(call[0]).includes('/merge/apply')

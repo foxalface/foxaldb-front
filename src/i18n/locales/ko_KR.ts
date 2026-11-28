@@ -51,6 +51,7 @@ export const ko_KR: LanguageTranslation = {
             visuals: '시각화',
             activities: '활동',
             share: '공유',
+            tags: '태그',
             filters: '필터',
         },
         menu: {
@@ -118,6 +119,7 @@ export const ko_KR: LanguageTranslation = {
 
         diagram_save: {
             failed: '변경 사항을 저장할 수 없습니다.',
+            duplicate_tag_name: '같은 이름의 태그가 이미 있습니다.',
         },
 
         diagram_access: {
@@ -182,15 +184,69 @@ export const ko_KR: LanguageTranslation = {
         tags: {
             title: '태그',
             assign: '태그 지정',
-            create: '태그 만들기',
-            name_placeholder: '태그 이름',
-            empty: '아직 태그가 없습니다',
             search: '태그 검색',
             no_results: '일치하는 태그 없음',
-            rename: '태그 이름 변경',
+            create_tag: '태그 만들기',
+            open_tags_panel: '태그 패널 열기',
+            empty_state: {
+                title: '태그 없음',
+                description:
+                    '태그는 테이블, 뷰, 필드, 관계에 레이블을 붙여 다이어그램을 필터링할 수 있게 합니다.',
+                search_description: '다른 검색어를 시도해 보세요.',
+            },
+            create_dialog: {
+                title: '태그 만들기',
+                description: '태그 이름은 다이어그램에서 고유해야 합니다.',
+                cancel: '취소',
+                confirm_create: '만들기',
+                confirm_create_and_assign: '만들고 지정',
+                create_options: '추가 만들기 옵션',
+            },
         },
         side_panel: {
             view_all_options: '전체 옵션 보기...',
+            tags_section: {
+                title: '태그',
+                add_tag: '태그 추가',
+                search: '태그 검색',
+                collapse: '모두 접기',
+                clear: '필터 지우기',
+                no_results: '검색과 일치하는 태그가 없습니다.',
+                empty_state: {
+                    title: '태그 없음',
+                    description:
+                        '태그는 테이블, 뷰, 필드, 관계에 붙여 다이어그램을 필터링하는 데 사용합니다.',
+                },
+                name_placeholder: '태그 이름',
+                save_name: '태그 이름 저장',
+                empty_name: '태그 이름을 입력하세요.',
+                name_too_long: '태그 이름은 최대 255자까지 가능합니다.',
+                duplicate_name: '같은 이름의 태그가 이미 있습니다.',
+                actions: '태그 작업',
+                rename: '태그 이름 바꾸기',
+                delete: '태그 삭제',
+                assignments: '지정',
+                assignment_count_one: '지정 1개',
+                assignment_count_other: '지정 {{count}}개',
+                unused: '사용 안 함',
+                no_assignments: '지정 없음',
+                remove_assignment: '{{name}} 지정 제거',
+                locate: '{{name}} 찾아가기',
+                hidden: '{{name}}은(는) 현재 필터에 가려져 있습니다.',
+                groups: {
+                    tables: '테이블',
+                    views: '뷰',
+                    fields: '필드',
+                    relationships: '관계',
+                },
+                delete_dialog: {
+                    title: '태그 삭제',
+                    description:
+                        '태그 "{{name}}"과(와) 지정 {{count}}개가 삭제됩니다. 이 태그를 쓰는 필터는 바뀔 수 있습니다. 테이블, 뷰, 필드, 관계 자체는 삭제되지 않습니다.',
+                    confirm: '태그 삭제',
+                    cancel: '취소',
+                },
+            },
             filters_section: {
                 title: '필터',
                 match_label: '일치',

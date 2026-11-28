@@ -277,6 +277,13 @@ export const withDiagramLocationPersistence = (
 
             await storage.addTagAssignment(params);
         },
+        createTagAndAssign: async (params) => {
+            if (shouldSkip(params.diagramId)) {
+                return;
+            }
+
+            await storage.createTagAndAssign(params);
+        },
         deleteTagAssignment: async (params) => {
             if (shouldSkip(params.diagramId)) {
                 return;

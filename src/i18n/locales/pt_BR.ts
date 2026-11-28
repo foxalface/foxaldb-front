@@ -54,6 +54,7 @@ export const pt_BR: LanguageTranslation = {
             visuals: 'Visuais',
             activities: 'Atividade',
             share: 'Compartilhar',
+            tags: 'Tags',
             filters: 'Filtros',
         },
         menu: {
@@ -121,6 +122,7 @@ export const pt_BR: LanguageTranslation = {
 
         diagram_save: {
             failed: 'Não foi possível salvar suas alterações.',
+            duplicate_tag_name: 'Já existe uma tag com este nome.',
         },
 
         diagram_access: {
@@ -185,15 +187,70 @@ export const pt_BR: LanguageTranslation = {
         tags: {
             title: 'Tags',
             assign: 'Atribuir tags',
-            create: 'Criar tag',
-            name_placeholder: 'Nome da tag',
-            empty: 'Nenhuma tag ainda',
-            search: 'Buscar tags',
+            search: 'Pesquisar uma tag',
             no_results: 'Nenhuma tag correspondente',
-            rename: 'Renomear tag',
+            create_tag: 'Criar tag',
+            open_tags_panel: 'Abrir painel de tags',
+            empty_state: {
+                title: 'Nenhuma tag',
+                description:
+                    'Tags rotulam tabelas, views, campos e relacionamentos para filtrar o diagrama.',
+                search_description: 'Tente outro termo de busca.',
+            },
+            create_dialog: {
+                title: 'Criar tag',
+                description: 'Os nomes das tags devem ser únicos no diagrama.',
+                cancel: 'Cancelar',
+                confirm_create: 'Criar',
+                confirm_create_and_assign: 'Criar e atribuir',
+                create_options: 'Mais opções de criação',
+            },
         },
         side_panel: {
             view_all_options: 'Ver todas as Opções...',
+            tags_section: {
+                title: 'Tags',
+                add_tag: 'Adicionar uma tag',
+                search: 'Pesquisar uma tag',
+                collapse: 'Recolher tudo',
+                clear: 'Limpar filtro',
+                no_results: 'Nenhuma tag corresponde à sua pesquisa.',
+                empty_state: {
+                    title: 'Nenhuma tag',
+                    description:
+                        'As tags identificam tabelas, visões, campos e relacionamentos para filtrar o diagrama.',
+                },
+                name_placeholder: 'Nome da tag',
+                save_name: 'Salvar o nome da tag',
+                empty_name: 'Informe um nome de tag.',
+                name_too_long:
+                    'Nomes de tag podem ter no máximo 255 caracteres.',
+                duplicate_name: 'Já existe uma tag com este nome.',
+                actions: 'Ações da tag',
+                rename: 'Renomear a tag',
+                delete: 'Excluir a tag',
+                assignments: 'Atribuições',
+                assignment_count_one: '1 atribuição',
+                assignment_count_other: '{{count}} atribuições',
+                unused: 'Não usada',
+                no_assignments: 'Nenhuma atribuição',
+                remove_assignment: 'Remover a atribuição de {{name}}',
+                locate: 'Localizar {{name}}',
+                hidden: '{{name}} está oculto pelos filtros atuais.',
+                groups: {
+                    tables: 'Tabelas',
+                    views: 'Visões',
+                    fields: 'Campos',
+                    relationships: 'Relacionamentos',
+                },
+                delete_dialog: {
+                    title: 'Excluir a tag',
+                    description:
+                        'A tag "{{name}}" será excluída, junto com {{count}} atribuições. Os filtros que usam esta tag podem mudar. Tabelas, visões, campos e relacionamentos não são excluídos.',
+                    confirm: 'Excluir a tag',
+                    cancel: 'Cancelar',
+                },
+            },
             filters_section: {
                 title: 'Filtros',
                 match_label: 'Correspondência',

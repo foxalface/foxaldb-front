@@ -413,6 +413,7 @@ export const useEntryFlow = (): UseEntryFlowResult => {
             beginResolution,
             isResolutionCurrent,
             dispatchEvent,
+            userId: user?.id,
         }
     );
 

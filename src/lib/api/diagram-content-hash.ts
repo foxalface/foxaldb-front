@@ -21,3 +21,23 @@ export const readDiagramContentHashFromApi = (
 
     return null;
 };
+
+export const readDiagramRevisionFromApi = (
+    raw: DiagramApiResource | unknown
+): number | null => {
+    if (typeof raw !== 'object' || raw === null) {
+        return null;
+    }
+
+    const revision = (raw as Record<string, unknown>).content_revision;
+
+    if (
+        typeof revision !== 'number' ||
+        !Number.isInteger(revision) ||
+        revision < 0
+    ) {
+        return null;
+    }
+
+    return revision;
+};

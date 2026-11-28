@@ -4,6 +4,7 @@ import { createContext } from 'react';
 export type SidebarSection =
     | 'dbml'
     | 'tables'
+    | 'tags'
     | 'filters'
     | 'refs'
     | 'customTypes'
@@ -56,6 +57,7 @@ export interface LayoutContext {
     showSidePanel: () => void;
     toggleSidePanel: () => void;
     toggleSidebarSection: (section: SidebarSection) => void;
+    openTagsPanel: () => void;
 
     openConversationsPanel: () => void;
     conversationNavigationIntent: ConversationNavigationIntent | null;
@@ -101,6 +103,7 @@ export const layoutContext = createContext<LayoutContext>({
     showSidePanel: emptyFn,
     toggleSidePanel: emptyFn,
     toggleSidebarSection: emptyFn,
+    openTagsPanel: emptyFn,
 
     openConversationsPanel: emptyFn,
     conversationNavigationIntent: null,

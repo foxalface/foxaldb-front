@@ -54,6 +54,7 @@ export const es: LanguageTranslation = {
             visuals: 'Visuales',
             activities: 'Actividad',
             share: 'Compartir',
+            tags: 'Etiquetas',
             filters: 'Filtros',
         },
         menu: {
@@ -121,6 +122,7 @@ export const es: LanguageTranslation = {
 
         diagram_save: {
             failed: 'No se pudieron guardar los cambios.',
+            duplicate_tag_name: 'Ya existe una etiqueta con este nombre.',
         },
 
         diagram_access: {
@@ -185,15 +187,71 @@ export const es: LanguageTranslation = {
         tags: {
             title: 'Etiquetas',
             assign: 'Asignar etiquetas',
-            create: 'Crear etiqueta',
-            name_placeholder: 'Nombre de la etiqueta',
-            empty: 'Aún no hay etiquetas',
-            search: 'Buscar etiquetas',
-            no_results: 'Ninguna etiqueta coincide',
-            rename: 'Renombrar etiqueta',
+            search: 'Buscar una etiqueta',
+            no_results: 'Ninguna etiqueta coincidente',
+            create_tag: 'Crear etiqueta',
+            open_tags_panel: 'Abrir panel de etiquetas',
+            empty_state: {
+                title: 'Ninguna etiqueta',
+                description:
+                    'Las etiquetas marcan tablas, vistas, campos y relaciones para que puedas filtrar el diagrama.',
+                search_description: 'Prueba otro término de búsqueda.',
+            },
+            create_dialog: {
+                title: 'Crear etiqueta',
+                description:
+                    'Los nombres de etiqueta deben ser únicos en el diagrama.',
+                cancel: 'Cancelar',
+                confirm_create: 'Crear',
+                confirm_create_and_assign: 'Crear y asignar',
+                create_options: 'Más opciones de creación',
+            },
         },
         side_panel: {
             view_all_options: 'Ver todas las opciones...',
+            tags_section: {
+                title: 'Etiquetas',
+                add_tag: 'Añadir una etiqueta',
+                search: 'Buscar una etiqueta',
+                collapse: 'Contraer todo',
+                clear: 'Borrar filtro',
+                no_results: 'Ninguna etiqueta coincide con tu búsqueda.',
+                empty_state: {
+                    title: 'Ninguna etiqueta',
+                    description:
+                        'Las etiquetas identifican tablas, vistas, campos y relaciones para filtrar el diagrama.',
+                },
+                name_placeholder: 'Nombre de la etiqueta',
+                save_name: 'Guardar el nombre',
+                empty_name: 'Introduce un nombre de etiqueta.',
+                name_too_long:
+                    'Los nombres de etiqueta pueden tener como máximo 255 caracteres.',
+                duplicate_name: 'Ya existe una etiqueta con este nombre.',
+                actions: 'Acciones de la etiqueta',
+                rename: 'Renombrar la etiqueta',
+                delete: 'Eliminar la etiqueta',
+                assignments: 'Asignaciones',
+                assignment_count_one: '1 asignación',
+                assignment_count_other: '{{count}} asignaciones',
+                unused: 'Sin usar',
+                no_assignments: 'Ninguna asignación',
+                remove_assignment: 'Quitar la asignación de {{name}}',
+                locate: 'Localizar {{name}}',
+                hidden: '{{name}} está oculto por los filtros actuales.',
+                groups: {
+                    tables: 'Tablas',
+                    views: 'Vistas',
+                    fields: 'Campos',
+                    relationships: 'Relaciones',
+                },
+                delete_dialog: {
+                    title: 'Eliminar la etiqueta',
+                    description:
+                        'La etiqueta « {{name}} » se eliminará, junto con {{count}} asignaciones. Los filtros que usan esta etiqueta pueden cambiar. Las tablas, vistas, campos y relaciones no se eliminan.',
+                    confirm: 'Eliminar la etiqueta',
+                    cancel: 'Cancelar',
+                },
+            },
             filters_section: {
                 title: 'Filtros',
                 match_label: 'Coincidencia',

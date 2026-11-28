@@ -18,10 +18,12 @@ import {
     type SchemaMergeCompareFailure,
 } from '@/lib/api/schema-merge-compare';
 import { flushDiagramAutosave } from '@/lib/diagram-autosave/diagram-autosave-controller';
+import { generateClientOperationId } from '@/lib/utils';
 import type { DatabaseType } from '@/lib/domain/database-type';
 import { isImportSchemaFileNameAllowed } from '@/dialogs/common/import-schema/constants';
 import { isZipArchiveFile } from '@/lib/project-import/is-zip-archive-file';
 import { resolveUploadCapabilities } from '@/lib/upload-capabilities';
+import { reconcileOnlineDocument } from '@/lib/diagram/online-document-recovery';
 import { noteSchemaMergeAuthoritativeHash } from '@/lib/realtime/schema-merge-refresh';
 import { isSelectionDependencyClosed } from '@/lib/schema-merge/operation-selection';
 import { prepareSchemaMergeSource } from '@/lib/schema-merge/prepare-schema-merge-source';
@@ -86,7 +88,7 @@ export const MergeWizardDialog: React.FC<MergeWizardDialogProps> = ({
     const { closeMergeWizardDialog } = useDialog();
     const { toast } = useToast();
     const { t } = useTranslation();
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, user } = useAuth();
     const onlineDiagramId = useOnlineDiagramId();
     const {
         currentDiagram,
@@ -101,6 +103,7 @@ export const MergeWizardDialog: React.FC<MergeWizardDialogProps> = ({
     const fileSelectionIdRef = useRef(0);
     const fileTokenRef = useRef(0);
     const compareGenerationRef = useRef(0);
+    const mergeOperationIdRef = useRef<string | null>(null);
 
     const [step, setStep] = useState<MergeWizardStep>(MergeWizardStep.SOURCE);
     const [text, setText] = useState('');
@@ -140,6 +143,7 @@ export const MergeWizardDialog: React.FC<MergeWizardDialogProps> = ({
 
     const resetWizardState = useCallback(() => {
         sessionRef.current += 1;
+        mergeOperationIdRef.current = null;
         prepareRequestIdRef.current += 1;
         fileSelectionIdRef.current += 1;
         compareInFlightRef.current = false;
@@ -512,12 +516,19 @@ export const MergeWizardDialog: React.FC<MergeWizardDialogProps> = ({
             setIsApplying(true);
             setApplyError(null);
 
+            if (mergeOperationIdRef.current === null) {
+                mergeOperationIdRef.current = generateClientOperationId();
+            }
+
+            const clientOperationId = mergeOperationIdRef.current;
+
             void applySchemaMerge(onlineDiagramId, {
                 baseContentHash: context.response.baseContentHash,
                 incomingDiagram: context.incomingDiagram,
                 includeDeletions: context.includeDeletions,
                 source: context.source,
                 selectedOperationIds,
+                clientOperationId,
             })
                 .then(async (response) => {
                     if (session !== sessionRef.current) {
@@ -534,10 +545,17 @@ export const MergeWizardDialog: React.FC<MergeWizardDialogProps> = ({
                         return;
                     }
 
+                    mergeOperationIdRef.current = null;
                     noteSchemaMergeAuthoritativeHash(
                         String(onlineDiagramId),
                         response.resultContentHash
                     );
+                    if (user?.id !== undefined) {
+                        await reconcileOnlineDocument(
+                            String(onlineDiagramId),
+                            String(user.id)
+                        );
+                    }
                     toast({
                         title: t('merge_wizard.applied'),
                         variant: 'success',
@@ -552,6 +570,7 @@ export const MergeWizardDialog: React.FC<MergeWizardDialogProps> = ({
                     const failure = mapSchemaMergeApplyError(error);
 
                     if (mergeApplyInvalidatesComparison(failure)) {
+                        mergeOperationIdRef.current = null;
                         setApplyContext(null);
                         setApplyError(null);
                         setStep(MergeWizardStep.SOURCE);
@@ -585,6 +604,7 @@ export const MergeWizardDialog: React.FC<MergeWizardDialogProps> = ({
             replaceDiagram,
             t,
             toast,
+            user?.id,
         ]
     );
 

@@ -134,7 +134,7 @@ describe('useDiagramAutosave location gate', () => {
         expect(updateDiagram).not.toHaveBeenCalled();
     });
 
-    it('PUTs an authenticated editable online diagram', async () => {
+    it('does not PUT an authenticated editable online diagram', async () => {
         chartDbState.currentDiagram = diagramWithName('42', 'Online');
         initializeDiagramAutosaveFromServer('42', 'hash-1');
         const { rerender } = renderAutosave(onlineDiagramLocation('42'));
@@ -143,12 +143,6 @@ describe('useDiagramAutosave location gate', () => {
         rerender();
         await vi.advanceTimersByTimeAsync(1_000);
 
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
-        expect(updateDiagram).toHaveBeenCalledWith(
-            '42',
-            expect.objectContaining({
-                baseContentHash: 'hash-1',
-            })
-        );
+        expect(updateDiagram).not.toHaveBeenCalled();
     });
 });

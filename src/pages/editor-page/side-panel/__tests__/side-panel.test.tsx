@@ -191,6 +191,10 @@ vi.mock('../tables-section/tables-section', () => ({
     TablesSection: () => <div data-testid="tables-section">TablesSection</div>,
 }));
 
+vi.mock('../tags-section/tags-section', () => ({
+    TagsSection: () => <div data-testid="tags-section">TagsSection</div>,
+}));
+
 vi.mock('../filters-section/filters-section', () => ({
     FiltersSection: () => (
         <div data-testid="filters-section">FiltersSection</div>
@@ -371,6 +375,26 @@ describe('SidePanel conversations routing', () => {
         render(<SidePanel />);
 
         expect(screen.getByTestId('share-section')).toBeInTheDocument();
+    });
+
+    it('includes Tags before Filters in the mobile selector', () => {
+        render(<SidePanel />);
+        const options = screen
+            .getAllByRole('option')
+            .map((option) => option.getAttribute('data-value'));
+        const tagsIndex = options.indexOf('tags');
+        const filtersIndex = options.indexOf('filters');
+
+        expect(tagsIndex).toBeGreaterThanOrEqual(0);
+        expect(filtersIndex).toBe(tagsIndex + 1);
+    });
+
+    it('renders TagsSection when selectedSidebarSection is tags', () => {
+        layoutState.selectedSidebarSection = 'tags';
+        render(<SidePanel />);
+
+        expect(screen.getByTestId('tags-section')).toBeInTheDocument();
+        expect(screen.queryByTestId('filters-section')).not.toBeInTheDocument();
     });
 
     it('includes Filters in the mobile selector', () => {

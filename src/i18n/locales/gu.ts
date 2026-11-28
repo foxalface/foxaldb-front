@@ -53,6 +53,7 @@ export const gu: LanguageTranslation = {
             visuals: 'Visuals',
             activities: 'પ્રવૃત્તિ',
             share: 'શેર કરો',
+            tags: 'ટૅગ',
             filters: 'ફિલ્ટર',
         },
         menu: {
@@ -121,6 +122,7 @@ export const gu: LanguageTranslation = {
 
         diagram_save: {
             failed: 'તમારા ફેરફારો સાચવી શકાયા નહીં.',
+            duplicate_tag_name: 'આ નામનો ટૅગ પહેલેથી છે.',
         },
 
         diagram_access: {
@@ -185,15 +187,69 @@ export const gu: LanguageTranslation = {
         tags: {
             title: 'ટૅગ',
             assign: 'ટૅગ સોંપો',
-            create: 'ટૅગ બનાવો',
-            name_placeholder: 'ટૅગનું નામ',
-            empty: 'હજી કોઈ ટૅગ નથી',
             search: 'ટૅગ શોધો',
-            no_results: 'મેળ ખાતા ટૅગ નથી',
-            rename: 'ટૅગનું નામ બદલો',
+            no_results: 'કોઈ મેળ ખાતો ટૅગ નથી',
+            create_tag: 'ટૅગ બનાવો',
+            open_tags_panel: 'ટૅગ પેનલ ખોલો',
+            empty_state: {
+                title: 'કોઈ ટૅગ નથી',
+                description:
+                    'ટૅગ ટેબલ, વ્યૂ, ફીલ્ડ અને સંબંધોને લેબલ કરે છે જેથી તમે ડાયાગ્રામ ફિલ્ટર કરી શકો.',
+                search_description: 'બીજો શોધ શબ્દ અજમાવો.',
+            },
+            create_dialog: {
+                title: 'ટૅગ બનાવો',
+                description: 'ટૅગના નામ ડાયાગ્રામમાં અનન્ય હોવા જોઈએ.',
+                cancel: 'રદ કરો',
+                confirm_create: 'બનાવો',
+                confirm_create_and_assign: 'બનાવો અને સોંપો',
+                create_options: 'વધુ બનાવટ વિકલ્પો',
+            },
         },
         side_panel: {
             view_all_options: 'બધા વિકલ્પો જુઓ...',
+            tags_section: {
+                title: 'ટૅગ',
+                add_tag: 'ટૅગ ઉમેરો',
+                search: 'ટૅગ શોધો',
+                collapse: 'બધું સંકોચો',
+                clear: 'ફિલ્ટર સાફ કરો',
+                no_results: 'તમારી શોધ સાથે કોઈ ટૅગ મેળ ખાતો નથી.',
+                empty_state: {
+                    title: 'કોઈ ટૅગ નથી',
+                    description:
+                        'ટૅગ કોષ્ટકો, વ્યૂ, ફીલ્ડ અને સંબંધોને ચિહ્નિત કરે છે જેથી આકૃતિ ફિલ્ટર કરી શકાય.',
+                },
+                name_placeholder: 'ટૅગનું નામ',
+                save_name: 'ટૅગનું નામ સાચવો',
+                empty_name: 'ટૅગનું નામ લખો.',
+                name_too_long: 'ટૅગ નામ વધુમાં વધુ ૨૫૫ અક્ષરોના હોઈ શકે.',
+                duplicate_name: 'આ નામનો ટૅગ પહેલેથી છે.',
+                actions: 'ટૅગ ક્રિયાઓ',
+                rename: 'ટૅગનું નામ બદલો',
+                delete: 'ટૅગ કાઢી નાખો',
+                assignments: 'સોંપણીઓ',
+                assignment_count_one: '1 સોંપણી',
+                assignment_count_other: '{{count}} સોંપણીઓ',
+                unused: 'વણવપરાયેલ',
+                no_assignments: 'કોઈ સોંપણી નથી',
+                remove_assignment: '{{name}}ની સોંપણી દૂર કરો',
+                locate: '{{name}} શોધો',
+                hidden: '{{name}} વર્તમાન ફિલ્ટરથી છુપાયેલ છે.',
+                groups: {
+                    tables: 'કોષ્ટકો',
+                    views: 'વ્યૂ',
+                    fields: 'ફીલ્ડ',
+                    relationships: 'સંબંધો',
+                },
+                delete_dialog: {
+                    title: 'ટૅગ કાઢી નાખો',
+                    description:
+                        '"{{name}}" ટૅગ {{count}} સોંપણીઓ સાથે કાઢી નાખવામાં આવશે. આ ટૅગ વાપરતા ફિલ્ટર બદલાઈ શકે છે. કોષ્ટકો, વ્યૂ, ફીલ્ડ અને સંબંધો કાઢી નાખવામાં આવતા નથી.',
+                    confirm: 'ટૅગ કાઢી નાખો',
+                    cancel: 'રદ કરો',
+                },
+            },
             filters_section: {
                 title: 'ફિલ્ટર',
                 match_label: 'મેળ',

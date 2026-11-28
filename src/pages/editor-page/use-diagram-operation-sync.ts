@@ -4,7 +4,18 @@ import { useAuth } from '@/hooks/use-auth';
 import { useDiagramAccess } from '@/hooks/use-diagram-access';
 import { useChartDB } from '@/hooks/use-chartdb';
 import { useOnlineDiagramId } from '@/hooks/use-diagram-location';
-import { postDiagramOperation } from '@/lib/api/diagrams';
+import {
+    enqueueOnlineOperation,
+    getBoundOnlineOperationTable,
+    registerOperationDrainer,
+    registerOperationFlusher,
+    setOnlineOperationActor,
+} from '@/lib/diagram/online-operation-queue';
+import {
+    drainOnlineOperations,
+    invalidateOnlineOperationSends,
+} from '@/lib/diagram/online-operation-drain';
+import { notifyDiagramSaveFailure } from '@/lib/diagram-autosave/diagram-autosave-controller';
 import { getClientId } from '@/lib/realtime/client-id';
 import type { DiagramOperationRequest } from '@/lib/realtime/diagram-operations';
 import {
@@ -26,46 +37,16 @@ const UPDATE_AREA_DEBOUNCE_MS = 150;
 const UPDATE_DEPENDENCY_DEBOUNCE_MS = 150;
 const UPDATE_TAG_DEBOUNCE_MS = 150;
 
-const updateDiagramNameTimeouts = new Map<
-    string,
-    ReturnType<typeof setTimeout>
->();
-const updateTableTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
-const updateFieldTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
-const updateRelationshipTimeouts = new Map<
-    string,
-    ReturnType<typeof setTimeout>
->();
-const updateNoteTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
-const updateAreaTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
-const updateDependencyTimeouts = new Map<
-    string,
-    ReturnType<typeof setTimeout>
->();
-const updateTagTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
-
-// One client's HTTP posts are not ordered by the transport. Assignment posts
-// wait until earlier posts from the same diagram have settled so a tag or
-// table exists before its assignment is broadcast.
+// One client's HTTP posts stay in the local queue order.
 const diagramOperationTails = new Map<string, Promise<void>>();
-
-const clearTimeoutMap = (
-    timeouts: Map<string, ReturnType<typeof setTimeout>>
-): void => {
-    timeouts.forEach(clearTimeout);
-    timeouts.clear();
-};
+let enqueueTail: Promise<void> = Promise.resolve();
+let syncGeneration = 0;
 
 export const clearPendingDiagramOperationSyncTimers = (): void => {
-    clearTimeoutMap(updateDiagramNameTimeouts);
-    clearTimeoutMap(updateTableTimeouts);
-    clearTimeoutMap(updateFieldTimeouts);
-    clearTimeoutMap(updateRelationshipTimeouts);
-    clearTimeoutMap(updateNoteTimeouts);
-    clearTimeoutMap(updateAreaTimeouts);
-    clearTimeoutMap(updateDependencyTimeouts);
-    clearTimeoutMap(updateTagTimeouts);
+    syncGeneration += 1;
     diagramOperationTails.clear();
+    enqueueTail = Promise.resolve();
+    invalidateOnlineOperationSends();
 };
 
 const tagAttributePresent = (value: string | undefined): boolean =>
@@ -159,13 +140,15 @@ const shouldPostDiagramSyncEvent = (event: ChartDBEvent): boolean => {
             return event.data.assignments.length > 0;
         case 'remove_tag_assignments':
             return event.data.assignmentIds.length > 0;
+        case 'apply_operation_batch':
+            return event.data.actions.length > 0;
         case 'load_diagram':
             return false;
     }
 };
 
 export const useDiagramOperationSync = (): void => {
-    const { isAuthenticated, isLoading } = useAuth();
+    const { isAuthenticated, isLoading, user } = useAuth();
     const { diagramAccess } = useDiagramAccess();
     const { events } = useChartDB();
     const onlineDiagramId = useOnlineDiagramId();
@@ -184,61 +167,112 @@ export const useDiagramOperationSync = (): void => {
 
             const diagramId = onlineDiagramId;
 
-            const sendOperation = (
-                body: DiagramOperationRequest
-            ): Promise<void> =>
-                postDiagramOperation(diagramId, body).then(
+            const postActions = (
+                actions: { action: string; data: Record<string, unknown> }[],
+                delayMs = 0,
+                coalesceKey: string | null = null
+            ): void => {
+                const table = getBoundOnlineOperationTable();
+                const actorId = user?.id;
+
+                if (!table || actorId === undefined) {
+                    notifyDiagramSaveFailure();
+                    console.error(
+                        '[DiagramOperation] Refusing to send without a durable queue'
+                    );
+                    return;
+                }
+
+                const prepared = enqueueTail.then(() =>
+                    enqueueOnlineOperation(table, {
+                        diagramId,
+                        userId: String(actorId),
+                        ownerId: getClientId(),
+                        coalesceKey,
+                        actions,
+                        now: Date.now(),
+                    })
+                );
+                enqueueTail = prepared.then(
                     () => undefined,
                     (error: unknown) => {
-                        console.warn(
-                            '[DiagramOperation] Failed to post operation',
+                        notifyDiagramSaveFailure();
+                        console.error(
+                            '[DiagramOperation] Queue write failed',
                             error
                         );
                     }
                 );
 
-            const postOperation = (body: DiagramOperationRequest): void => {
-                if (body.action === 'add_tag_assignments') {
-                    const waitFor =
-                        diagramOperationTails.get(diagramId) ??
-                        Promise.resolve();
-                    const pending = waitFor.then(
-                        () => sendOperation(body),
-                        () => sendOperation(body)
-                    );
-                    diagramOperationTails.set(diagramId, pending);
-                    return;
-                }
+                const generation = syncGeneration;
+                const runSend = async (): Promise<void> => {
+                    if (generation !== syncGeneration) {
+                        return;
+                    }
 
-                const pending = sendOperation(body);
+                    const wait =
+                        delayMs > 0
+                            ? new Promise((resolve) => {
+                                  setTimeout(resolve, delayMs);
+                              })
+                            : Promise.resolve();
+
+                    try {
+                        await Promise.all([prepared, wait]);
+                    } catch {
+                        return;
+                    }
+
+                    if (generation !== syncGeneration) {
+                        return;
+                    }
+
+                    await drainOnlineOperations(diagramId, { immediate: true });
+                };
+
                 const previous =
                     diagramOperationTails.get(diagramId) ?? Promise.resolve();
-                diagramOperationTails.set(
-                    diagramId,
-                    previous.then(
-                        () => pending,
-                        () => pending
-                    )
+                const pending = previous.then(runSend, runSend);
+                diagramOperationTails.set(diagramId, pending);
+            };
+
+            const postOperation = (
+                body: DiagramOperationRequest,
+                delayMs = 0,
+                coalesceKey: string | null = null
+            ): void => {
+                postActions(
+                    [
+                        {
+                            action: body.action,
+                            data: body.data as Record<string, unknown>,
+                        },
+                    ],
+                    delayMs,
+                    coalesceKey
                 );
             };
 
+            if (event.action === 'apply_operation_batch') {
+                postActions(
+                    event.data.actions,
+                    event.data.delayMs ??
+                        (event.data.coalesceKey ? UPDATE_FIELD_DEBOUNCE_MS : 0),
+                    event.data.coalesceKey
+                );
+                return;
+            }
+
             if (event.action === 'update_diagram_name') {
-                const existing = updateDiagramNameTimeouts.get(diagramId);
-                if (existing) clearTimeout(existing);
-
-                const timeout = setTimeout(() => {
-                    updateDiagramNameTimeouts.delete(diagramId);
-
-                    if (shouldSkipOutboundSync()) return;
-
-                    postOperation({
+                postOperation(
+                    {
                         action: 'update_diagram_name',
                         data: { name: event.data.name },
                         clientId: getClientId(),
-                    });
-                }, UPDATE_DIAGRAM_NAME_DEBOUNCE_MS);
-
-                updateDiagramNameTimeouts.set(diagramId, timeout);
+                    },
+                    UPDATE_DIAGRAM_NAME_DEBOUNCE_MS,
+                    `name:${diagramId}`
+                );
                 return;
             }
 
@@ -257,24 +291,15 @@ export const useDiagramOperationSync = (): void => {
             }
 
             if (event.action === 'update_table') {
-                const tableId = event.data.id;
-
-                const existing = updateTableTimeouts.get(tableId);
-                if (existing) clearTimeout(existing);
-
-                const timeout = setTimeout(() => {
-                    updateTableTimeouts.delete(tableId);
-
-                    if (shouldSkipOutboundSync()) return;
-
-                    postOperation({
+                postOperation(
+                    {
                         action: 'update_table',
                         data: event.data,
                         clientId: getClientId(),
-                    });
-                }, UPDATE_TABLE_DEBOUNCE_MS);
-
-                updateTableTimeouts.set(tableId, timeout);
+                    },
+                    UPDATE_TABLE_DEBOUNCE_MS,
+                    `table:${event.data.id}`
+                );
                 return;
             }
 
@@ -293,17 +318,8 @@ export const useDiagramOperationSync = (): void => {
             }
 
             if (event.action === 'update_field') {
-                const key = `${event.data.tableId}:${event.data.fieldId}`;
-
-                const existing = updateFieldTimeouts.get(key);
-                if (existing) clearTimeout(existing);
-
-                const timeout = setTimeout(() => {
-                    updateFieldTimeouts.delete(key);
-
-                    if (shouldSkipOutboundSync()) return;
-
-                    postOperation({
+                postOperation(
+                    {
                         action: 'update_field',
                         data: {
                             tableId: event.data.tableId,
@@ -311,10 +327,10 @@ export const useDiagramOperationSync = (): void => {
                             attributes: event.data.field,
                         },
                         clientId: getClientId(),
-                    });
-                }, UPDATE_FIELD_DEBOUNCE_MS);
-
-                updateFieldTimeouts.set(key, timeout);
+                    },
+                    UPDATE_FIELD_DEBOUNCE_MS,
+                    `field:${event.data.tableId}:${event.data.fieldId}`
+                );
                 return;
             }
 
@@ -333,27 +349,18 @@ export const useDiagramOperationSync = (): void => {
             }
 
             if (event.action === 'update_relationship') {
-                const relationshipId = event.data.id;
-
-                const existing = updateRelationshipTimeouts.get(relationshipId);
-                if (existing) clearTimeout(existing);
-
-                const timeout = setTimeout(() => {
-                    updateRelationshipTimeouts.delete(relationshipId);
-
-                    if (shouldSkipOutboundSync()) return;
-
-                    postOperation({
+                postOperation(
+                    {
                         action: 'update_relationship',
                         data: {
                             id: event.data.id,
                             attributes: event.data.relationship,
                         },
                         clientId: getClientId(),
-                    });
-                }, UPDATE_RELATIONSHIP_DEBOUNCE_MS);
-
-                updateRelationshipTimeouts.set(relationshipId, timeout);
+                    },
+                    UPDATE_RELATIONSHIP_DEBOUNCE_MS,
+                    `relationship:${event.data.id}`
+                );
                 return;
             }
 
@@ -372,27 +379,18 @@ export const useDiagramOperationSync = (): void => {
             }
 
             if (event.action === 'update_note') {
-                const noteId = event.data.id;
-
-                const existing = updateNoteTimeouts.get(noteId);
-                if (existing) clearTimeout(existing);
-
-                const timeout = setTimeout(() => {
-                    updateNoteTimeouts.delete(noteId);
-
-                    if (shouldSkipOutboundSync()) return;
-
-                    postOperation({
+                postOperation(
+                    {
                         action: 'update_note',
                         data: {
                             id: event.data.id,
                             attributes: event.data.note,
                         },
                         clientId: getClientId(),
-                    });
-                }, UPDATE_NOTE_DEBOUNCE_MS);
-
-                updateNoteTimeouts.set(noteId, timeout);
+                    },
+                    UPDATE_NOTE_DEBOUNCE_MS,
+                    `note:${event.data.id}`
+                );
                 return;
             }
 
@@ -411,27 +409,18 @@ export const useDiagramOperationSync = (): void => {
             }
 
             if (event.action === 'update_area') {
-                const areaId = event.data.id;
-
-                const existing = updateAreaTimeouts.get(areaId);
-                if (existing) clearTimeout(existing);
-
-                const timeout = setTimeout(() => {
-                    updateAreaTimeouts.delete(areaId);
-
-                    if (shouldSkipOutboundSync()) return;
-
-                    postOperation({
+                postOperation(
+                    {
                         action: 'update_area',
                         data: {
                             id: event.data.id,
                             attributes: event.data.area,
                         },
                         clientId: getClientId(),
-                    });
-                }, UPDATE_AREA_DEBOUNCE_MS);
-
-                updateAreaTimeouts.set(areaId, timeout);
+                    },
+                    UPDATE_AREA_DEBOUNCE_MS,
+                    `area:${event.data.id}`
+                );
                 return;
             }
 
@@ -450,27 +439,18 @@ export const useDiagramOperationSync = (): void => {
             }
 
             if (event.action === 'update_dependency') {
-                const dependencyId = event.data.id;
-
-                const existing = updateDependencyTimeouts.get(dependencyId);
-                if (existing) clearTimeout(existing);
-
-                const timeout = setTimeout(() => {
-                    updateDependencyTimeouts.delete(dependencyId);
-
-                    if (shouldSkipOutboundSync()) return;
-
-                    postOperation({
+                postOperation(
+                    {
                         action: 'update_dependency',
                         data: {
                             id: event.data.id,
                             attributes: event.data.dependency,
                         },
                         clientId: getClientId(),
-                    });
-                }, UPDATE_DEPENDENCY_DEBOUNCE_MS);
-
-                updateDependencyTimeouts.set(dependencyId, timeout);
+                    },
+                    UPDATE_DEPENDENCY_DEBOUNCE_MS,
+                    `dependency:${event.data.id}`
+                );
                 return;
             }
 
@@ -489,29 +469,21 @@ export const useDiagramOperationSync = (): void => {
             }
 
             if (event.action === 'update_tag') {
-                const tagId = event.data.id;
-                const existing = updateTagTimeouts.get(tagId);
-                if (existing) clearTimeout(existing);
-
-                const timeout = setTimeout(() => {
-                    updateTagTimeouts.delete(tagId);
-
-                    if (shouldSkipOutboundSync()) return;
-
-                    postOperation({
+                postOperation(
+                    {
                         action: 'update_tag',
                         data: {
                             id: event.data.id,
                             attributes: supportedTagAttributes(event.data.tag),
                         },
                         clientId: getClientId(),
-                    });
-                }, UPDATE_TAG_DEBOUNCE_MS);
-
-                updateTagTimeouts.set(tagId, timeout);
+                    },
+                    UPDATE_TAG_DEBOUNCE_MS,
+                    `tag:${event.data.id}`
+                );
             }
         },
-        [onlineDiagramId, diagramAccess, isAuthenticated, isLoading]
+        [onlineDiagramId, diagramAccess, isAuthenticated, isLoading, user]
     );
 
     events.useSubscription(handleChartDBEvent);
@@ -520,10 +492,45 @@ export const useDiagramOperationSync = (): void => {
         setClearPendingDiagramOperationSyncTimers(
             clearPendingDiagramOperationSyncTimers
         );
+        registerOperationFlusher((diagramId) =>
+            drainOnlineOperations(diagramId)
+        );
+        registerOperationDrainer((diagramId) =>
+            drainOnlineOperations(diagramId)
+        );
 
         return () => {
             setClearPendingDiagramOperationSyncTimers(null);
+            registerOperationFlusher(null);
+            registerOperationDrainer(null);
             clearPendingDiagramOperationSyncTimers();
+            setOnlineOperationActor(null);
         };
     }, []);
+
+    useEffect(() => {
+        if (
+            isLoading ||
+            !isAuthenticated ||
+            onlineDiagramId === null ||
+            user?.id === undefined
+        ) {
+            setOnlineOperationActor(null);
+            return;
+        }
+
+        const diagramId = onlineDiagramId;
+        const userId = String(user.id);
+        setOnlineOperationActor({ diagramId, userId });
+        void drainOnlineOperations(diagramId);
+
+        const heartbeat = window.setInterval(() => {
+            void drainOnlineOperations(diagramId);
+        }, 5_000);
+
+        return () => {
+            window.clearInterval(heartbeat);
+            setOnlineOperationActor(null);
+        };
+    }, [isAuthenticated, isLoading, onlineDiagramId, user?.id]);
 };

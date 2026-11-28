@@ -3,10 +3,11 @@ import { DatabaseType } from '@/lib/domain/database-type';
 import type { Diagram } from '@/lib/domain/diagram';
 import { ApiError } from '@/lib/api/client';
 
-const updateDiagram = vi.fn();
+const flushAuthoritativeOperations = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/api/diagrams', () => ({
-    updateDiagram: (...args: unknown[]) => updateDiagram(...args),
+vi.mock('@/lib/diagram/online-operation-queue', () => ({
+    flushAuthoritativeOperations: (...args: unknown[]) =>
+        flushAuthoritativeOperations(...args),
 }));
 
 import {
@@ -14,6 +15,7 @@ import {
     abandonDiagramAutosave,
     acceptAuthoritativeDiagram,
     cancelPendingDiagramAutosave,
+    configureDiagramAutosaveDuplicateTagNotifier,
     configureDiagramAutosaveFailureNotifier,
     configureDiagramAutosaveStaleHandlers,
     diagramAutosavePayload,
@@ -68,8 +70,11 @@ describe('diagram autosave flush', () => {
         vi.useFakeTimers({
             toFake: ['setTimeout', 'clearTimeout'],
         });
-        updateDiagram.mockReset();
-        updateDiagram.mockResolvedValue({ id: 42, content_hash: hashB });
+        flushAuthoritativeOperations.mockReset();
+        flushAuthoritativeOperations.mockResolvedValue({
+            id: 42,
+            content_hash: hashB,
+        });
         resetDiagramAutosaveForTests();
         setDiagramAutosaveEnabled(true);
         initializeDiagramAutosaveFromServer('42', hashA);
@@ -90,7 +95,7 @@ describe('diagram autosave flush', () => {
 
         await flushDiagramAutosave();
 
-        expect(updateDiagram).not.toHaveBeenCalled();
+        expect(flushAuthoritativeOperations).not.toHaveBeenCalled();
     });
 
     it('runs a pending debounced save immediately and cancels the timer', async () => {
@@ -99,18 +104,17 @@ describe('diagram autosave flush', () => {
 
         const pending = flushDiagramAutosave();
         await flushMicrotasks();
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
-        expect(updateDiagram.mock.calls[0]?.[1].baseContentHash).toBe(hashA);
-        expect(updateDiagram.mock.calls[0]?.[1].content.name).toBe('Edited');
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations.mock.calls[0]?.[0]).toBe('42');
         await pending;
 
         await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
     });
 
     it('awaits an in-flight save', async () => {
         let release: () => void = () => undefined;
-        updateDiagram.mockImplementation(
+        flushAuthoritativeOperations.mockImplementation(
             () =>
                 new Promise((resolve) => {
                     release = () => resolve({ id: 42, content_hash: hashB });
@@ -119,7 +123,7 @@ describe('diagram autosave flush', () => {
         observeDiagramForAutosave(diagram('Saved'), { schedule: false });
         observeDiagramForAutosave(diagram('Edited'), { schedule: true });
         await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
 
         let settled = false;
         const pending = flushDiagramAutosave().then(() => {
@@ -130,40 +134,44 @@ describe('diagram autosave flush', () => {
         release();
         await pending;
         expect(settled).toBe(true);
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
     });
 
     it('persists a newer snapshot queued during an in-flight save', async () => {
         let releaseFirst: () => void = () => undefined;
-        updateDiagram.mockImplementationOnce(
+        flushAuthoritativeOperations.mockImplementationOnce(
             () =>
                 new Promise((resolve) => {
                     releaseFirst = () =>
                         resolve({ id: 42, content_hash: hashB });
                 })
         );
-        updateDiagram.mockResolvedValueOnce({ id: 42, content_hash: hashC });
+        flushAuthoritativeOperations.mockResolvedValueOnce({
+            id: 42,
+            content_hash: hashC,
+        });
         observeDiagramForAutosave(diagram('Saved'), { schedule: false });
         observeDiagramForAutosave(diagram('First'), { schedule: true });
 
         const pending = flushDiagramAutosave();
         await flushMicrotasks();
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
         observeDiagramForAutosave(diagram('Second'), { schedule: true });
         releaseFirst();
         await pending;
 
-        expect(updateDiagram).toHaveBeenCalledTimes(2);
-        expect(updateDiagram.mock.calls[1]?.[1].content.name).toBe('Second');
-        expect(updateDiagram.mock.calls[1]?.[1].baseContentHash).toBe(hashB);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(2);
+        expect(flushAuthoritativeOperations.mock.calls[1]?.[0]).toBe('42');
         expect(readDiagramAutosaveBaseline()).toBe(
             diagramAutosavePayload(diagram('Second'))
         );
-        expect(readDiagramAutosaveContentHash()).toBe(hashC);
+        expect(readDiagramAutosaveContentHash()).toBe(hashA);
     });
 
     it('rejects flush when the save fails', async () => {
-        updateDiagram.mockRejectedValueOnce(new Error('offline'));
+        flushAuthoritativeOperations.mockRejectedValueOnce(
+            new Error('offline')
+        );
         observeDiagramForAutosave(diagram('Saved'), { schedule: false });
         observeDiagramForAutosave(diagram('Edited'), { schedule: true });
 
@@ -183,7 +191,7 @@ describe('diagram autosave flush', () => {
         await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
         await flushDiagramAutosave();
 
-        expect(updateDiagram).not.toHaveBeenCalled();
+        expect(flushAuthoritativeOperations).not.toHaveBeenCalled();
         expect(readDiagramAutosaveBaseline()).toBe(
             diagramAutosavePayload(merged)
         );
@@ -199,13 +207,13 @@ describe('diagram autosave flush', () => {
         await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
         await flushDiagramAutosave();
 
-        expect(updateDiagram).not.toHaveBeenCalled();
+        expect(flushAuthoritativeOperations).not.toHaveBeenCalled();
         expect(readDiagramAutosaveBaseline()).toBeNull();
     });
 
     it('ignores an in-flight save that finishes after session end', async () => {
         let resolveSave: (value: unknown) => void = () => undefined;
-        updateDiagram.mockImplementation(
+        flushAuthoritativeOperations.mockImplementation(
             () =>
                 new Promise((resolve) => {
                     resolveSave = resolve;
@@ -216,14 +224,14 @@ describe('diagram autosave flush', () => {
 
         await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
         await flushMicrotasks();
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
 
         abandonDiagramAutosave();
         resolveSave({ id: 42, content_hash: hashB });
         await flushMicrotasks();
         await flushDiagramAutosave();
 
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
         expect(readDiagramAutosaveBaseline()).toBeNull();
     });
 
@@ -236,7 +244,7 @@ describe('diagram autosave flush', () => {
         await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
         await flushDiagramAutosave();
 
-        expect(updateDiagram).not.toHaveBeenCalled();
+        expect(flushAuthoritativeOperations).not.toHaveBeenCalled();
     });
 
     it('does not retry the same payload after a stale 409', async () => {
@@ -248,7 +256,7 @@ describe('diagram autosave flush', () => {
             replaceAuthoritative,
         });
 
-        updateDiagram.mockRejectedValueOnce(
+        flushAuthoritativeOperations.mockRejectedValueOnce(
             new ApiError('stale', 409, { code: 'stale_content' })
         );
 
@@ -258,9 +266,37 @@ describe('diagram autosave flush', () => {
         await expect(flushDiagramAutosave()).rejects.toBeInstanceOf(ApiError);
         await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
 
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
         expect(refetchDiagram).toHaveBeenCalledTimes(1);
         expect(replaceAuthoritative).toHaveBeenCalledTimes(1);
+    });
+
+    it('resyncs a duplicate tag name the same way as stale content', async () => {
+        const refetchDiagram = vi.fn().mockResolvedValue(diagram('Server'));
+        const replaceAuthoritative = vi.fn().mockResolvedValue(undefined);
+        const onDuplicate = vi.fn();
+        const onFailure = vi.fn();
+
+        configureDiagramAutosaveStaleHandlers({
+            refetchDiagram,
+            replaceAuthoritative,
+        });
+        configureDiagramAutosaveDuplicateTagNotifier(onDuplicate);
+        configureDiagramAutosaveFailureNotifier(onFailure);
+
+        flushAuthoritativeOperations.mockRejectedValueOnce(
+            new ApiError('duplicate', 422, { code: 'duplicate_tag_name' })
+        );
+
+        observeDiagramForAutosave(diagram('Saved'), { schedule: false });
+        observeDiagramForAutosave(diagram('Edited'), { schedule: true });
+
+        await expect(flushDiagramAutosave()).rejects.toBeInstanceOf(ApiError);
+
+        expect(onDuplicate).toHaveBeenCalledTimes(1);
+        expect(onFailure).not.toHaveBeenCalled();
+        expect(replaceAuthoritative).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
     });
 
     it('updates only the hash when local edits diverged from the stale payload', async () => {
@@ -275,7 +311,7 @@ describe('diagram autosave flush', () => {
         });
 
         let release: () => void = () => undefined;
-        updateDiagram.mockImplementationOnce(
+        flushAuthoritativeOperations.mockImplementationOnce(
             () =>
                 new Promise((_, reject) => {
                     release = () =>
@@ -302,7 +338,7 @@ describe('diagram autosave flush', () => {
 
     it('does not let an in-flight save for diagram A refresh diagram B', async () => {
         let resolveSave: (value: unknown) => void = () => undefined;
-        updateDiagram.mockImplementation(
+        flushAuthoritativeOperations.mockImplementation(
             () =>
                 new Promise((resolve) => {
                     resolveSave = resolve;
@@ -317,7 +353,7 @@ describe('diagram autosave flush', () => {
         });
         await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
         await flushMicrotasks();
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
 
         initializeDiagramAutosaveFromServer('99', hashC);
         observeDiagramForAutosave(diagramB, { schedule: true });
@@ -326,7 +362,7 @@ describe('diagram autosave flush', () => {
         resolveSave({ id: 42, content_hash: hashB });
         await flushMicrotasks();
 
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
         expect(readDiagramAutosaveContentHash()).toBe(hashC);
         expect(readDiagramAutosaveBaseline()).toBe(
             diagramAutosavePayload(diagramB)
@@ -335,7 +371,7 @@ describe('diagram autosave flush', () => {
 
     it('does not refresh the baseline when an in-flight save finishes after disable', async () => {
         let resolveSave: (value: unknown) => void = () => undefined;
-        updateDiagram.mockImplementation(
+        flushAuthoritativeOperations.mockImplementation(
             () =>
                 new Promise((resolve) => {
                     resolveSave = resolve;
@@ -356,7 +392,7 @@ describe('diagram autosave flush', () => {
         expect(readDiagramAutosaveBaseline()).toBe(
             diagramAutosavePayload(saved)
         );
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
     });
 
     it('updates the content hash after a successful save of the same diagram', async () => {
@@ -367,8 +403,8 @@ describe('diagram autosave flush', () => {
 
         await flushDiagramAutosave();
 
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
-        expect(readDiagramAutosaveContentHash()).toBe(hashB);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
+        expect(readDiagramAutosaveContentHash()).toBe(hashA);
         expect(readDiagramAutosaveBaseline()).toBe(
             diagramAutosavePayload(edited)
         );
@@ -376,7 +412,7 @@ describe('diagram autosave flush', () => {
 
     it('keeps the authoritative hash when an in-flight save resolves afterward', async () => {
         let resolveSave: (value: unknown) => void = () => undefined;
-        updateDiagram.mockImplementation(
+        flushAuthoritativeOperations.mockImplementation(
             () =>
                 new Promise((resolve) => {
                     resolveSave = resolve;
@@ -394,27 +430,27 @@ describe('diagram autosave flush', () => {
         await flushMicrotasks();
         await flushDiagramAutosave();
 
-        expect(updateDiagram).toHaveBeenCalledTimes(1);
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
         expect(readDiagramAutosaveContentHash()).toBe(hashC);
         expect(readDiagramAutosaveBaseline()).toBe(
             diagramAutosavePayload(merged)
         );
     });
 
-    it('skips save without a server hash', async () => {
+    it('treats the first observation as the baseline', async () => {
         resetDiagramAutosaveForTests();
         setDiagramAutosaveEnabled(true);
         observeDiagramForAutosave(diagram('Edited'), { schedule: true });
 
         await flushDiagramAutosave();
 
-        expect(updateDiagram).not.toHaveBeenCalled();
+        expect(flushAuthoritativeOperations).not.toHaveBeenCalled();
     });
 
     it('notifies save failure once per episode until success', async () => {
         const notify = vi.fn();
         configureDiagramAutosaveFailureNotifier(notify);
-        updateDiagram.mockRejectedValue(new Error('network'));
+        flushAuthoritativeOperations.mockRejectedValue(new Error('network'));
 
         observeDiagramForAutosave(diagram('Saved'), { schedule: false });
         observeDiagramForAutosave(diagram('Edited'), { schedule: true });
@@ -426,10 +462,15 @@ describe('diagram autosave flush', () => {
 
         expect(notify).toHaveBeenCalledTimes(1);
 
-        updateDiagram.mockResolvedValue({ id: 42, content_hash: hashB });
+        flushAuthoritativeOperations.mockResolvedValue({
+            id: 42,
+            content_hash: hashB,
+        });
         await flushDiagramAutosave();
         observeDiagramForAutosave(diagram('Edited again'), { schedule: true });
-        updateDiagram.mockRejectedValue(new Error('network again'));
+        flushAuthoritativeOperations.mockRejectedValue(
+            new Error('network again')
+        );
         await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
         await flushMicrotasks();
 

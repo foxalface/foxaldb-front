@@ -218,6 +218,10 @@ export const EditRelationshipPopover: React.FC<
                         targetType="relationship"
                         targetId={relationshipId}
                         disabled={readonly}
+                        onDismiss={() => {
+                            setTagsOpen(false);
+                            closeRelationshipPopover();
+                        }}
                     />
                 </div>
             ) : null}

@@ -15,6 +15,7 @@ export interface DiagramApiResource {
     content?: unknown;
     content_hash?: string;
     contentHash?: string;
+    content_revision?: number;
     tables_count?: number;
     database_type?: string;
     database_edition?: string | null;
@@ -110,9 +111,72 @@ export const duplicateDiagram = async (
         method: 'POST',
     });
 
+export interface DiagramOperationBatchRequest {
+    clientOperationId: string;
+    clientId: string;
+    actions: {
+        action: string;
+        data: Record<string, unknown>;
+    }[];
+}
+
+export interface DiagramOperationAcceptance {
+    result: 'accepted';
+    clientOperationId: string;
+    acceptedRevision: number;
+    currentRevision: number;
+    currentContentHash: string;
+    replayed: boolean;
+    recovery: 'patch' | 'snapshot';
+    actions: {
+        action: string;
+        data: Record<string, unknown>;
+    }[];
+}
+
+export interface DiagramRevisionResponse {
+    revision: number;
+    contentHash: string;
+}
+
+export interface DiagramCatchUpResponse {
+    recovery: 'patch' | 'snapshot';
+    currentRevision: number;
+    contentHash: string;
+    actions: {
+        action: string;
+        data: Record<string, unknown>;
+    }[];
+}
+
 interface PostDiagramOperationResponse {
     message: string;
 }
+
+export const postDiagramOperations = async (
+    diagramId: string,
+    body: DiagramOperationBatchRequest
+): Promise<DiagramOperationAcceptance> =>
+    apiRequest<DiagramOperationAcceptance>(
+        `/diagrams/${diagramId}/operations`,
+        {
+            method: 'POST',
+            data: body,
+        }
+    );
+
+export const fetchDiagramRevision = async (
+    diagramId: string
+): Promise<DiagramRevisionResponse> =>
+    apiRequest<DiagramRevisionResponse>(`/diagrams/${diagramId}/revision`);
+
+export const fetchCommittedOperations = async (
+    diagramId: string,
+    afterRevision: number
+): Promise<DiagramCatchUpResponse> =>
+    apiRequest<DiagramCatchUpResponse>(
+        `/diagrams/${diagramId}/operations?afterRevision=${afterRevision}`
+    );
 
 export const postDiagramOperation = async (
     diagramId: string,

@@ -140,6 +140,7 @@ export const TableFieldActionsMenu: React.FC<TableFieldActionsMenuProps> = ({
                     targetType="field"
                     targetId={field.id}
                     disabled={readonly}
+                    onDismiss={closeMenu}
                 />
             </SidePanelNestedActionSub>
             {!readonly ? (

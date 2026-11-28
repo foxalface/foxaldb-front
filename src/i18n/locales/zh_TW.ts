@@ -50,6 +50,7 @@ export const zh_TW: LanguageTranslation = {
             visuals: '視覺效果',
             activities: '活動',
             share: '分享',
+            tags: '標籤',
             filters: '篩選',
         },
         menu: {
@@ -115,6 +116,7 @@ export const zh_TW: LanguageTranslation = {
 
         diagram_save: {
             failed: '無法儲存您的變更。',
+            duplicate_tag_name: '已經有相同名稱的標籤。',
         },
 
         diagram_access: {
@@ -177,15 +179,69 @@ export const zh_TW: LanguageTranslation = {
         tags: {
             title: '標籤',
             assign: '指派標籤',
-            create: '建立標籤',
-            name_placeholder: '標籤名稱',
-            empty: '還沒有標籤',
             search: '搜尋標籤',
             no_results: '沒有相符的標籤',
-            rename: '重新命名標籤',
+            create_tag: '建立標籤',
+            open_tags_panel: '開啟標籤面板',
+            empty_state: {
+                title: '沒有標籤',
+                description:
+                    '標籤可標記資料表、檢視、欄位與關聯，以便篩選圖表。',
+                search_description: '請嘗試其他搜尋字詞。',
+            },
+            create_dialog: {
+                title: '建立標籤',
+                description: '標籤名稱在圖表中必須唯一。',
+                cancel: '取消',
+                confirm_create: '建立',
+                confirm_create_and_assign: '建立並指派',
+                create_options: '更多建立選項',
+            },
         },
         side_panel: {
             view_all_options: '顯示所有選項...',
+            tags_section: {
+                title: '標籤',
+                add_tag: '新增標籤',
+                search: '搜尋標籤',
+                collapse: '全部摺疊',
+                clear: '清除篩選',
+                no_results: '沒有符合搜尋的標籤。',
+                empty_state: {
+                    title: '沒有標籤',
+                    description:
+                        '標籤用來標記資料表、檢視、欄位和關聯，以便篩選圖表。',
+                },
+                name_placeholder: '標籤名稱',
+                save_name: '儲存標籤名稱',
+                empty_name: '請輸入標籤名稱。',
+                name_too_long: '標籤名稱最多 255 個字元。',
+                duplicate_name: '已經有相同名稱的標籤。',
+                actions: '標籤動作',
+                rename: '重新命名標籤',
+                delete: '刪除標籤',
+                assignments: '指派',
+                assignment_count_one: '1 個指派',
+                assignment_count_other: '{{count}} 個指派',
+                unused: '未使用',
+                no_assignments: '沒有指派',
+                remove_assignment: '移除 {{name}} 的指派',
+                locate: '定位 {{name}}',
+                hidden: '{{name}} 已被目前的篩選隱藏。',
+                groups: {
+                    tables: '資料表',
+                    views: '檢視',
+                    fields: '欄位',
+                    relationships: '關聯',
+                },
+                delete_dialog: {
+                    title: '刪除標籤',
+                    description:
+                        '將刪除標籤「{{name}}」及其 {{count}} 個指派。使用此標籤的篩選可能會改變。資料表、檢視、欄位和關聯本身不會被刪除。',
+                    confirm: '刪除標籤',
+                    cancel: '取消',
+                },
+            },
             filters_section: {
                 title: '篩選',
                 match_label: '比對',
