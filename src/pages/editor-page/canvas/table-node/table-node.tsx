@@ -13,7 +13,11 @@ import {
     Handle,
     Position,
 } from '@xyflow/react';
-import { Button } from '@/components/button/button';
+import {
+    CANVAS_NODE_ACTION_CLUSTER_CLASS,
+    CANVAS_NODE_ACTION_CLUSTER_REVEAL_CLASS,
+    CanvasNodeIconButton,
+} from '@/pages/editor-page/canvas/canvas-node-icon-button';
 import {
     ChevronsLeftRight,
     ChevronsRightLeft,
@@ -758,19 +762,17 @@ export const TableNode: React.FC<NodeProps<TableNodeType>> = React.memo(
                         </div>
                         <div
                             className={cn(
-                                'hidden shrink-0 flex-row',
+                                CANVAS_NODE_ACTION_CLUSTER_CLASS,
                                 !visualExportCaptureActive &&
-                                    'group-focus-within:flex group-hover:flex'
+                                    CANVAS_NODE_ACTION_CLUSTER_REVEAL_CLASS
                             )}
                         >
                             {readonly ? null : (
-                                <Button
-                                    variant="ghost"
-                                    className="size-6 p-0 text-slate-500 hover:bg-primary-foreground hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                <CanvasNodeIconButton
                                     onClick={openTableInEditor}
                                 >
                                     <CircleDotDashed className="size-4" />
-                                </Button>
+                                </CanvasNodeIconButton>
                             )}
                             {conversationsAvailable &&
                             !visualExportCaptureActive ? (
@@ -780,15 +782,13 @@ export const TableNode: React.FC<NodeProps<TableNodeType>> = React.memo(
                                         targetId: table.id,
                                     }}
                                     targetName={table.name}
+                                    appearance="canvas-action"
                                     highlightWhenActive={false}
                                     showTooltip={false}
-                                    buttonClassName="p-0 text-slate-500 hover:bg-primary-foreground hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                                 />
                             ) : null}
                             {mergePreviewHighlight ? null : (
-                                <Button
-                                    variant="ghost"
-                                    className="size-6 p-0 text-slate-500 hover:bg-primary-foreground hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                <CanvasNodeIconButton
                                     onClick={
                                         table.width !== MAX_TABLE_SIZE
                                             ? expandTable
@@ -800,7 +800,7 @@ export const TableNode: React.FC<NodeProps<TableNodeType>> = React.memo(
                                     ) : (
                                         <ChevronsRightLeft className="size-4" />
                                     )}
-                                </Button>
+                                </CanvasNodeIconButton>
                             )}
                         </div>
                     </div>

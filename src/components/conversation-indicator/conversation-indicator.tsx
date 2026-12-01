@@ -12,13 +12,18 @@ import type { DiagramConversationTarget } from '@/lib/conversations/conversation
 import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/button/button-variants';
 import { LIST_ITEM_HEADER_BUTTON_CLASS } from '@/pages/editor-page/side-panel/list-item-header-button/list-item-header-button';
+import { CanvasNodeIconButton } from '@/pages/editor-page/canvas/canvas-node-icon-button';
 
-export type ConversationIndicatorAppearance = 'default' | 'list-item-header';
+export type ConversationIndicatorAppearance =
+    | 'default'
+    | 'list-item-header'
+    | 'canvas-action';
 
 export interface ConversationIndicatorProps {
     target: DiagramConversationTarget;
     targetName: string;
     className?: string;
+    /** @deprecated Use `appearance="canvas-action"` instead of overriding button classes on the canvas. */
     buttonClassName?: string;
     appearance?: ConversationIndicatorAppearance;
     highlightWhenActive?: boolean;
@@ -44,7 +49,7 @@ export const ConversationIndicator: React.FC<ConversationIndicatorProps> = ({
         openConversation,
     } = useOpenTargetConversation(target);
 
-    if (!hasActiveConversation && !canCreate) {
+    if (!hasActiveConversation && !canCreate && !isPending) {
         return null;
     }
 
@@ -65,15 +70,33 @@ export const ConversationIndicator: React.FC<ConversationIndicatorProps> = ({
         }
     };
 
+    const isCanvasActionAppearance = appearance === 'canvas-action';
     const isListItemHeaderAppearance = appearance === 'list-item-header';
+    const showPendingOnButton = isPending && !isCanvasActionAppearance;
 
-    const icon = isPending ? (
+    const icon = showPendingOnButton ? (
         <Spinner size="small" className="size-3.5" />
     ) : (
-        <SlBubbles className="size-3.5" aria-hidden="true" />
+        <SlBubbles
+            className={isCanvasActionAppearance ? 'size-4' : 'size-3.5'}
+            aria-hidden="true"
+        />
     );
 
-    const conversationButton = isListItemHeaderAppearance ? (
+    const conversationButton = isCanvasActionAppearance ? (
+        <CanvasNodeIconButton
+            type="button"
+            data-testid="conversation-indicator"
+            className={buttonClassName}
+            aria-label={t(labelKey, { name: targetName })}
+            aria-describedby={errorMessage !== null ? errorId : undefined}
+            aria-busy={isPending}
+            onClick={handleClick}
+            onKeyDown={handleKeyDown}
+        >
+            {icon}
+        </CanvasNodeIconButton>
+    ) : isListItemHeaderAppearance ? (
         <button
             type="button"
             data-testid="conversation-indicator"

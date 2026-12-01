@@ -6,12 +6,14 @@ import type { DiagramConversation } from '@/lib/conversations/conversation-types
 const {
     findOrCreateConversation,
     openConversationDetail,
+    openConversationsPanel,
     diagramIdState,
     diagramAccessState,
     conversationsState,
 } = vi.hoisted(() => ({
     findOrCreateConversation: vi.fn(),
     openConversationDetail: vi.fn(),
+    openConversationsPanel: vi.fn(),
     diagramIdState: { current: 'diagram-a' },
     diagramAccessState: { can_edit: true },
     conversationsState: {
@@ -22,6 +24,7 @@ const {
 vi.mock('@/hooks/use-layout', () => ({
     useLayout: () => ({
         openConversationDetail,
+        openConversationsPanel,
     }),
 }));
 
@@ -75,6 +78,7 @@ describe('useOpenTargetConversation', () => {
         conversationsState.activeConversations = [];
         findOrCreateConversation.mockReset();
         openConversationDetail.mockReset();
+        openConversationsPanel.mockReset();
     });
 
     it('shares pending state across hook instances for the same target', async () => {
@@ -170,6 +174,7 @@ describe('useOpenTargetConversation', () => {
 
         expect(result.current.isPending).toBe(false);
         expect(isConversationTargetPending(targetKey)).toBe(false);
+        expect(openConversationsPanel).toHaveBeenCalledTimes(1);
         expect(openConversationDetail).toHaveBeenCalledWith(8);
     });
 

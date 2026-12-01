@@ -12,6 +12,7 @@ import { TableEditModeField } from './table-edit-mode-field';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/scroll-area/scroll-area';
 import { Button } from '@/components/button/button';
+import { CanvasNodeIconButton } from '@/pages/editor-page/canvas/canvas-node-icon-button';
 import { ColorPicker } from '@/components/color-picker/color-picker';
 import { Separator } from '@/components/separator/separator';
 import { useChartDB } from '@/hooks/use-chartdb';
@@ -331,22 +332,12 @@ export const TableEditMode: React.FC<TableEditModeProps> = React.memo(
                         />
                     </div>
                     <div className="flex shrink-0 flex-row gap-1">
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="size-6 p-0 text-slate-500 hover:bg-slate-300 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200"
-                            onClick={openTableInEditor}
-                        >
+                        <CanvasNodeIconButton onClick={openTableInEditor}>
                             <CircleDotDashed className="size-4" />
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="size-6 p-0 hover:bg-slate-300 dark:hover:bg-slate-700"
-                            onClick={onClose}
-                        >
+                        </CanvasNodeIconButton>
+                        <CanvasNodeIconButton onClick={onClose}>
                             <X className="size-4" />
-                        </Button>
+                        </CanvasNodeIconButton>
                     </div>
                 </div>
                 <EntityConflictHint

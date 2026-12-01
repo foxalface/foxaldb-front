@@ -230,6 +230,56 @@ describe('ConversationIndicator', () => {
         expect(container).toBeEmptyDOMElement();
     });
 
+    it('keeps the canvas action mounted while pending', async () => {
+        const user = userEvent.setup();
+        let resolveRequest: ((value: DiagramConversation) => void) | undefined;
+        findOrCreateConversation.mockImplementation(
+            () =>
+                new Promise<DiagramConversation>((resolve) => {
+                    resolveRequest = resolve;
+                })
+        );
+
+        render(
+            <ConversationIndicator
+                target={{ targetType: 'table', targetId: 't1' }}
+                targetName="Users"
+                appearance="canvas-action"
+                showTooltip={false}
+            />,
+            { wrapper }
+        );
+
+        await user.click(screen.getByTestId('conversation-indicator'));
+
+        await waitFor(() => {
+            expect(
+                screen.getByTestId('conversation-indicator')
+            ).toBeInTheDocument();
+        });
+        const button = screen.getByTestId('conversation-indicator');
+        expect(button).not.toBeDisabled();
+        expect(button).toHaveAttribute('aria-busy', 'true');
+
+        await waitFor(() => {
+            resolveRequest?.({
+                id: 13,
+                diagramId: 42,
+                targetType: 'table',
+                targetId: 't1',
+                status: 'active',
+                archivedAt: null,
+                messageCount: 0,
+                lastMessageAt: null,
+                lastMessageBody: null,
+                lastMessageAuthor: null,
+                unreadCount: 0,
+                createdAt: '2026-01-01T10:00:00.000Z',
+                updatedAt: '2026-01-01T10:00:00.000Z',
+            });
+        });
+    });
+
     it('omits the tooltip when showTooltip is false', () => {
         render(
             <ConversationIndicator

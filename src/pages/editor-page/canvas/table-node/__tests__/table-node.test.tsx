@@ -95,12 +95,12 @@ vi.mock('@/components/conversation-indicator/conversation-indicator', () => ({
     ConversationIndicator: ({
         target,
         targetName,
-        buttonClassName,
+        appearance,
         highlightWhenActive,
     }: {
         target: { targetType: string; targetId: string };
         targetName: string;
-        buttonClassName?: string;
+        appearance?: string;
         highlightWhenActive?: boolean;
     }) => (
         <button
@@ -109,10 +109,12 @@ vi.mock('@/components/conversation-indicator/conversation-indicator', () => ({
             data-target-type={target.targetType}
             data-target-id={target.targetId}
             data-target-name={targetName}
-            data-button-class={buttonClassName ?? ''}
+            data-appearance={appearance ?? 'default'}
             data-highlight-when-active={String(highlightWhenActive ?? true)}
             aria-busy={conversationsState.isPending}
-            disabled={conversationsState.isPending}
+            disabled={
+                conversationsState.isPending && appearance !== 'canvas-action'
+            }
             onClick={(event) => {
                 event.stopPropagation();
                 openConversationMock(target);
@@ -304,10 +306,7 @@ describe('TableNode conversation indicator', () => {
             'data-highlight-when-active',
             'false'
         );
-        expect(indicator).toHaveAttribute(
-            'data-button-class',
-            'p-0 text-slate-500 hover:bg-primary-foreground hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200'
-        );
+        expect(indicator).toHaveAttribute('data-appearance', 'canvas-action');
     });
 
     it('does not leave a permanently visible duplicate beside the table name', () => {
@@ -361,12 +360,12 @@ describe('TableNode conversation indicator', () => {
         });
     });
 
-    it('disables duplicate activation while pending', () => {
+    it('keeps the canvas conversation control enabled while pending', () => {
         conversationsState.isPending = true;
         renderTableNode();
 
         const indicator = screen.getByTestId('conversation-indicator');
-        expect(indicator).toBeDisabled();
+        expect(indicator).not.toBeDisabled();
         expect(indicator).toHaveAttribute('aria-busy', 'true');
     });
 

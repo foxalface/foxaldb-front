@@ -11,7 +11,11 @@ import {
     useConnection,
     useUpdateNodeInternals,
 } from '@xyflow/react';
-import { Button } from '@/components/button/button';
+import {
+    CANVAS_NODE_ACTION_CLUSTER_CLASS,
+    CANVAS_NODE_ACTION_CLUSTER_REVEAL_CLASS,
+    CanvasNodeIconButton,
+} from '@/pages/editor-page/canvas/canvas-node-icon-button';
 import {
     KeyRound,
     MessageCircleMore,
@@ -690,9 +694,10 @@ export const TableNodeField: React.FC<TableNodeFieldProps> = React.memo(
                 {conversationsAvailable || !readonly ? (
                     <div
                         className={cn(
-                            'ml-2 hidden shrink-0 flex-row',
+                            'ml-2',
+                            CANVAS_NODE_ACTION_CLUSTER_CLASS,
                             !visualExportCaptureActive &&
-                                'group-focus-within:flex group-hover:flex'
+                                CANVAS_NODE_ACTION_CLUSTER_REVEAL_CLASS
                         )}
                     >
                         {conversationsAvailable &&
@@ -703,22 +708,20 @@ export const TableNodeField: React.FC<TableNodeFieldProps> = React.memo(
                                     targetId: field.id,
                                 }}
                                 targetName={field.name}
+                                appearance="canvas-action"
                                 highlightWhenActive={false}
                                 showTooltip={false}
-                                buttonClassName="p-0 hover:bg-primary-foreground"
                             />
                         ) : null}
                         {readonly ? null : (
-                            <Button
-                                variant="ghost"
-                                className="size-6 p-0 hover:bg-primary-foreground"
+                            <CanvasNodeIconButton
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     openEditTableOnField();
                                 }}
                             >
-                                <Pencil className="!size-3.5 text-pink-600" />
-                            </Button>
+                                <Pencil className="size-3.5 text-pink-600" />
+                            </CanvasNodeIconButton>
                         )}
                     </div>
                 ) : null}

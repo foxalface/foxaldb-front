@@ -33,7 +33,7 @@ export const useOpenTargetConversation = (
 ): UseOpenTargetConversationResult => {
     const { t } = useTranslation();
     const { diagramId } = useChartDB();
-    const { openConversationDetail } = useLayout();
+    const { openConversationDetail, openConversationsPanel } = useLayout();
     const { findOrCreateConversation } = useConversationMutations();
     const { diagramAccess } = useDiagramAccess();
     const isAvailable = useConversationsAvailability();
@@ -105,6 +105,8 @@ export const useOpenTargetConversation = (
             return;
         }
 
+        openConversationsPanel();
+
         const operationDiagramId = diagramIdRef.current;
 
         try {
@@ -132,6 +134,7 @@ export const useOpenTargetConversation = (
         findOrCreateConversation,
         isAvailable,
         openConversationDetail,
+        openConversationsPanel,
         scopedTargetKey,
         target,
     ]);
