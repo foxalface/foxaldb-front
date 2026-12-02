@@ -400,6 +400,26 @@ describe('ExportWizardDialog Laravel branch', () => {
         ).toHaveTextContent('export_wizard.laravel.options_step.error_empty');
 
         mockedExportLaravelMigrations.mockRejectedValueOnce(
+            new ApiError('too large', 422, {
+                errors: {
+                    diagram: ['Diagram payload exceeds maximum size.'],
+                },
+            })
+        );
+        await userEvent.click(screen.getByTestId('export-laravel-submit'));
+        expect(
+            await screen.findByTestId('export-laravel-error')
+        ).toHaveTextContent('export_wizard.laravel.options_step.error_invalid');
+
+        mockedExportLaravelMigrations.mockRejectedValueOnce(
+            new ApiError('Too Many Attempts.', 429, {})
+        );
+        await userEvent.click(screen.getByTestId('export-laravel-submit'));
+        expect(
+            await screen.findByTestId('export-laravel-error')
+        ).toHaveTextContent('export_wizard.laravel.options_step.error');
+
+        mockedExportLaravelMigrations.mockRejectedValueOnce(
             new ApiError('invalid', 422, { errors: { content: ['bad'] } })
         );
         await userEvent.click(screen.getByTestId('export-laravel-submit'));

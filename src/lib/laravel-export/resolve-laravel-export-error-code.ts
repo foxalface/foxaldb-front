@@ -52,5 +52,13 @@ const hasEmptyDiagramValidationError = (payload: unknown): boolean => {
 
     const diagramErrors = errors.diagram;
 
-    return Array.isArray(diagramErrors) && diagramErrors.length > 0;
+    if (!Array.isArray(diagramErrors) || diagramErrors.length === 0) {
+        return false;
+    }
+
+    return diagramErrors.every(
+        (message) =>
+            typeof message !== 'string' ||
+            !message.includes('exceeds maximum size')
+    );
 };
