@@ -2143,6 +2143,10 @@ export const te: LanguageTranslation = {
                 first_name_label: 'మొదటి పేరు',
                 last_name_label: 'చివరి పేరు',
                 email_label: 'ఇమెయిల్ చిరునామా',
+                email_change_password_hint:
+                    'ఇమెయిల్ చిరునామా మార్చడానికి ప్రస్తుత పాస్‌వర్డ్ ఇవ్వండి. కొత్త చిరునామాను ధృవీకరించాలి.',
+                email_change_success_description:
+                    'ఇమెయిల్ చిరునామా నవీకరించబడింది. ధృవీకరించిన ఇమెయిల్ కావాల్సిన సౌలభ్యాల ముందు కొత్త చిరునామాను ధృవీకరించండి.',
                 submit: 'మార్పులను సేవ్ చేయండి',
                 submitting: 'సేవ్ చేస్తోంది...',
                 success_title: 'ప్రొఫైల్ నవీకరించబడింది',

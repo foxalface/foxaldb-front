@@ -2129,6 +2129,10 @@ export const ru: LanguageTranslation = {
                 first_name_label: 'Имя',
                 last_name_label: 'Фамилия',
                 email_label: 'Электронная почта',
+                email_change_password_hint:
+                    'Чтобы сменить адрес электронной почты, введите текущий пароль. Новый адрес нужно подтвердить.',
+                email_change_success_description:
+                    'Адрес электронной почты обновлён. Подтвердите новый адрес, прежде чем пользоваться функциями, для которых нужна подтверждённая почта.',
                 submit: 'Сохранить',
                 submitting: 'Сохранение...',
                 success_title: 'Профиль обновлён',

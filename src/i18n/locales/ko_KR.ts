@@ -2119,6 +2119,10 @@ export const ko_KR: LanguageTranslation = {
                 first_name_label: '이름',
                 last_name_label: '성',
                 email_label: '이메일 주소',
+                email_change_password_hint:
+                    '이메일 주소를 변경하려면 현재 비밀번호를 입력하세요. 새 주소는 인증해야 합니다.',
+                email_change_success_description:
+                    '이메일 주소가 업데이트되었습니다. 인증된 이메일이 필요한 기능을 사용하기 전에 새 주소를 인증하세요.',
                 submit: '변경 사항 저장',
                 submitting: '저장 중...',
                 success_title: '프로필이 업데이트되었습니다',

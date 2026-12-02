@@ -2126,6 +2126,10 @@ export const ne: LanguageTranslation = {
                 first_name_label: 'नाम',
                 last_name_label: 'थर',
                 email_label: 'इमेल ठेगाना',
+                email_change_password_hint:
+                    'इमेल ठेगाना बदल्न हालको पासवर्ड लेख्नुहोस्। नयाँ ठेगाना प्रमाणित गर्नुपर्छ।',
+                email_change_success_description:
+                    'इमेल ठेगाना अद्यावधिक भयो। प्रमाणित इमेल चाहिने सुविधा प्रयोग गर्नुअघि नयाँ ठेगाना प्रमाणित गर्नुहोस्।',
                 submit: 'परिवर्तन सुरक्षित गर्नुहोस्',
                 submitting: 'सुरक्षित गर्दै...',
                 success_title: 'प्रोफाइल अद्यावधिक भयो',

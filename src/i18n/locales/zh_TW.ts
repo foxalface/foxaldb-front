@@ -1969,6 +1969,10 @@ export const zh_TW: LanguageTranslation = {
                 first_name_label: '名字',
                 last_name_label: '姓氏',
                 email_label: '電子郵件地址',
+                email_change_password_hint:
+                    '變更電子郵件地址需要輸入目前的密碼。新地址必須完成驗證。',
+                email_change_success_description:
+                    '電子郵件地址已更新。使用需要已驗證電子郵件的功能前，請先驗證新地址。',
                 submit: '儲存變更',
                 submitting: '儲存中...',
                 success_title: '個人資料已更新',

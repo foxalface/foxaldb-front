@@ -1,6 +1,9 @@
 import type { AppApiError } from '@/lib/api/normalize-api-error';
 import type { FormFieldIssue } from '@/lib/forms/collect-form-validity';
 
+export const currentPasswordInvalidMessageKey =
+    'auth.settings.danger_zone.current_password_invalid';
+
 export const fieldRuleMessageKey = (ruleCode: string | null): string => {
     switch (ruleCode) {
         case 'required':
@@ -14,6 +17,8 @@ export const fieldRuleMessageKey = (ruleCode: string | null): string => {
             return 'validation.password_confirmation';
         case 'unique':
             return 'validation.already_used';
+        case 'current_password':
+            return currentPasswordInvalidMessageKey;
         case 'min':
             return 'validation.too_short';
         case 'max':
@@ -45,9 +50,6 @@ export const nonFieldErrorMessageKey = (code: string): string => {
             return 'errors.generic';
     }
 };
-
-export const currentPasswordInvalidMessageKey =
-    'auth.settings.danger_zone.current_password_invalid';
 
 export const messagesForIssues = (
     issues: FormFieldIssue[],

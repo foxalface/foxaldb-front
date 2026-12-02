@@ -2154,6 +2154,10 @@ export const pt_BR: LanguageTranslation = {
                 first_name_label: 'Nome',
                 last_name_label: 'Sobrenome',
                 email_label: 'Endereço de e-mail',
+                email_change_password_hint:
+                    'Informe sua senha atual para alterar o e-mail. Você precisará verificar o novo endereço.',
+                email_change_success_description:
+                    'Seu e-mail foi atualizado. Verifique o novo endereço antes de usar os recursos que exigem um e-mail verificado.',
                 submit: 'Salvar alterações',
                 submitting: 'Salvando...',
                 success_title: 'Perfil atualizado',

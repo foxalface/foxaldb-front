@@ -2119,6 +2119,10 @@ export const en = {
                 first_name_label: 'First name',
                 last_name_label: 'Last name',
                 email_label: 'Email',
+                email_change_password_hint:
+                    'Enter your current password to change your email address. You will need to verify the new address.',
+                email_change_success_description:
+                    'Your email address was updated. Verify the new address before using features that require a verified email.',
                 submit: 'Save changes',
                 submitting: 'Saving...',
                 success_title: 'Profile updated',

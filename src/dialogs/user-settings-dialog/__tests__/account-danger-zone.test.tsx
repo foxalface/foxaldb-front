@@ -384,4 +384,178 @@ describe('settings profile and password validation', () => {
         ).not.toBeInTheDocument();
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
+
+    it('does not ask for the current password when the email is unchanged', async () => {
+        const actor = userEvent.setup();
+        render(<UserSettingsDialog dialog={{ open: true }} />);
+
+        await actor.clear(
+            screen.getByLabelText(en.translation.auth.settings.first_name_label)
+        );
+        await actor.type(
+            screen.getByLabelText(
+                en.translation.auth.settings.first_name_label
+            ),
+            'Élodie'
+        );
+        await actor.click(
+            screen.getByRole('button', {
+                name: en.translation.auth.settings.submit,
+            })
+        );
+
+        expect(updateProfileMock).toHaveBeenCalledWith({
+            first_name: 'Élodie',
+            last_name: 'Renart',
+            email: 'alexis@example.com',
+        });
+        expect(
+            screen.queryByText(
+                en.translation.auth.settings.email_change_password_hint
+            )
+        ).not.toBeInTheDocument();
+        expect(localStorage.getItem('current_password')).toBeNull();
+    });
+
+    it('requires the current password when the email changes and reuses it for a password change', async () => {
+        const actor = userEvent.setup();
+        render(<UserSettingsDialog dialog={{ open: true }} />);
+
+        const email = screen.getByLabelText(
+            en.translation.auth.settings.email_label
+        );
+        await actor.clear(email);
+        await actor.type(email, 'next@example.com');
+
+        expect(
+            screen.getByText(
+                en.translation.auth.settings.email_change_password_hint
+            )
+        ).toBeInTheDocument();
+        expect(
+            screen.getByLabelText(
+                en.translation.auth.settings.current_password_label
+            )
+        ).toBeRequired();
+        expect(
+            screen.getByLabelText(
+                en.translation.auth.settings.new_password_label
+            )
+        ).not.toBeRequired();
+
+        await actor.click(
+            screen.getByRole('button', {
+                name: en.translation.auth.settings.submit,
+            })
+        );
+
+        expect(updateProfileMock).not.toHaveBeenCalled();
+        expect(
+            screen.getByLabelText(
+                en.translation.auth.settings.current_password_label
+            )
+        ).toHaveAttribute('aria-invalid', 'true');
+
+        await actor.type(
+            screen.getByLabelText(
+                en.translation.auth.settings.current_password_label
+            ),
+            'current-secret'
+        );
+        await actor.type(
+            screen.getByLabelText(
+                en.translation.auth.settings.new_password_label
+            ),
+            'next-secret-1A'
+        );
+        await actor.type(
+            screen.getByLabelText(
+                en.translation.auth.settings.password_confirmation_label
+            ),
+            'next-secret-1A'
+        );
+        await actor.click(
+            screen.getByRole('button', {
+                name: en.translation.auth.settings.submit,
+            })
+        );
+
+        expect(updateProfileMock).toHaveBeenCalledWith({
+            first_name: 'Alexis',
+            last_name: 'Renart',
+            email: 'next@example.com',
+            current_password: 'current-secret',
+            password: 'next-secret-1A',
+            password_confirmation: 'next-secret-1A',
+        });
+        expect(localStorage.getItem('current-secret')).toBeNull();
+        expect(sessionStorage.getItem('current-secret')).toBeNull();
+        expect(
+            screen.getByLabelText(
+                en.translation.auth.settings.current_password_label
+            )
+        ).toHaveValue('');
+        expect(toastMock).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                description:
+                    en.translation.auth.settings
+                        .email_change_success_description,
+                variant: 'success',
+            })
+        );
+    });
+
+    it('shows the current-password validation code from the profile API', async () => {
+        const actor = userEvent.setup();
+        updateProfileMock.mockRejectedValueOnce(
+            new ApiError('The password is incorrect.', 422, {
+                code: 'validation_failed',
+                message: 'The password is incorrect.',
+                errors: {
+                    current_password: ['The password is incorrect.'],
+                },
+                fields: {
+                    current_password: [
+                        {
+                            code: 'current_password',
+                            message: 'The password is incorrect.',
+                        },
+                    ],
+                },
+            })
+        );
+        render(<UserSettingsDialog dialog={{ open: true }} />);
+
+        const email = screen.getByLabelText(
+            en.translation.auth.settings.email_label
+        );
+        await actor.clear(email);
+        await actor.type(email, 'next@example.com');
+        await actor.type(
+            screen.getByLabelText(
+                en.translation.auth.settings.current_password_label
+            ),
+            'wrong-secret'
+        );
+        await actor.click(
+            screen.getByRole('button', {
+                name: en.translation.auth.settings.submit,
+            })
+        );
+
+        expect(
+            await screen.findByText(
+                en.translation.auth.settings.danger_zone
+                    .current_password_invalid
+            )
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText('The password is incorrect.')
+        ).not.toBeInTheDocument();
+        expect(
+            screen.getByLabelText(
+                en.translation.auth.settings.current_password_label
+            )
+        ).toHaveValue('wrong-secret');
+    });
 });

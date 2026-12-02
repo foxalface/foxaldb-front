@@ -2171,6 +2171,10 @@ export const fr: LanguageTranslation = {
                 first_name_label: 'Prénom',
                 last_name_label: 'Nom',
                 email_label: 'Adresse e-mail',
+                email_change_password_hint:
+                    'Saisissez votre mot de passe actuel pour changer votre adresse e-mail. Vous devrez confirmer la nouvelle adresse.',
+                email_change_success_description:
+                    'Votre adresse e-mail a été mise à jour. Confirmez la nouvelle adresse avant d’utiliser les fonctions qui exigent une adresse vérifiée.',
                 submit: 'Enregistrer',
                 submitting: 'Enregistrement...',
                 success_title: 'Profil mis à jour',

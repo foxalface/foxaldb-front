@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { entryFlowReducer, initialEntryFlowState } from '../entry-flow-reducer';
-import { selectEntryFlowDialog } from '../entry-flow-selectors';
+import {
+    selectEntryFlowDialog,
+    selectEntryFlowReady,
+} from '../entry-flow-selectors';
 import type {
     EntryFlowEvent,
     EntryFlowState,
@@ -861,5 +864,21 @@ describe('entryFlowReducer — authenticated remote selection', () => {
             kind: 'loadingRemoteDiagrams',
             entrySource: 'login',
         });
+    });
+
+    it('EMAIL_VERIFICATION_REQUIRED from a ready editor clears verified access', () => {
+        const state = reduce(
+            { kind: 'ready' },
+            {
+                type: 'EMAIL_VERIFICATION_REQUIRED',
+                entrySource: 'login',
+            }
+        );
+
+        expect(state).toEqual({
+            kind: 'awaitingEmailVerification',
+            entrySource: 'login',
+        });
+        expect(selectEntryFlowReady(state)).toBe(false);
     });
 });

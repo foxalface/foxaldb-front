@@ -2110,6 +2110,10 @@ export const vi: LanguageTranslation = {
                 first_name_label: 'Tên',
                 last_name_label: 'Họ',
                 email_label: 'Địa chỉ email',
+                email_change_password_hint:
+                    'Nhập mật khẩu hiện tại để đổi địa chỉ email. Bạn cần xác minh địa chỉ mới.',
+                email_change_success_description:
+                    'Địa chỉ email đã được cập nhật. Hãy xác minh địa chỉ mới trước khi dùng các tính năng yêu cầu email đã xác minh.',
                 submit: 'Lưu thay đổi',
                 submitting: 'Đang lưu...',
                 success_title: 'Đã cập nhật hồ sơ',

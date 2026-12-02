@@ -51,6 +51,35 @@ const SETTINGS_FIELDS = [...PROFILE_FIELDS, ...PASSWORD_FIELDS] as const;
 
 type ProfileFieldName = (typeof SETTINGS_FIELDS)[number];
 
+const normalizeComparableEmail = (value: string): string =>
+    value.trim().toLowerCase();
+
+const profilePasswordIntent = (
+    savedEmail: string,
+    nextEmail: string,
+    currentPassword: string,
+    nextPassword: string,
+    confirmation: string
+): {
+    emailChanged: boolean;
+    passwordChangeIntended: boolean;
+    currentPasswordRequired: boolean;
+} => {
+    const emailChanged =
+        normalizeComparableEmail(nextEmail) !==
+        normalizeComparableEmail(savedEmail);
+    const newPasswordStarted =
+        nextPassword.length > 0 || confirmation.length > 0;
+    const passwordChangeIntended =
+        newPasswordStarted || (!emailChanged && currentPassword.length > 0);
+
+    return {
+        emailChanged,
+        passwordChangeIntended,
+        currentPasswordRequired: emailChanged || passwordChangeIntended,
+    };
+};
+
 export interface UserSettingsDialogProps extends BaseDialogProps {}
 
 export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({
@@ -77,7 +106,14 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({
     ] = useState(false);
 
     useEffect(() => {
-        if (!dialog.open || !user) {
+        if (!dialog.open) {
+            setCurrentPassword('');
+            setNewPassword('');
+            setPasswordConfirmation('');
+            return;
+        }
+
+        if (!user) {
             return;
         }
 
@@ -154,10 +190,17 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({
             event.preventDefault();
 
             const form = event.currentTarget;
-            const isChangingPassword =
-                currentPassword.length > 0 ||
-                newPassword.length > 0 ||
-                passwordConfirmation.length > 0;
+            if (!user) {
+                return;
+            }
+
+            const intent = profilePasswordIntent(
+                user.email,
+                email,
+                currentPassword,
+                newPassword,
+                passwordConfirmation
+            );
             const additionalIssues: FormFieldIssue[] = [];
 
             for (const name of ['first_name', 'last_name'] as const) {
@@ -180,7 +223,7 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({
             }
 
             const validity = collectFormValidity(form, {
-                confirmation: isChangingPassword
+                confirmation: intent.passwordChangeIntended
                     ? {
                           field: 'password_confirmation',
                           matches: 'password',
@@ -214,18 +257,28 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({
                 email: email.trim(),
             };
 
-            if (isChangingPassword) {
+            if (intent.currentPasswordRequired) {
                 payload.current_password = currentPassword;
+            }
+
+            if (intent.passwordChangeIntended) {
                 payload.password = newPassword;
                 payload.password_confirmation = passwordConfirmation;
             }
 
             try {
                 await updateProfile(payload);
+                setCurrentPassword('');
+                setNewPassword('');
+                setPasswordConfirmation('');
                 toast({
                     variant: 'success',
                     title: t('auth.settings.success_title'),
-                    description: t('auth.settings.success_description'),
+                    description: t(
+                        intent.emailChanged
+                            ? 'auth.settings.email_change_success_description'
+                            : 'auth.settings.success_description'
+                    ),
                 });
                 closeDialog();
             } catch (error: unknown) {
@@ -297,6 +350,7 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({
             t,
             toast,
             updateProfile,
+            user,
         ]
     );
 
@@ -304,10 +358,13 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({
         return null;
     }
 
-    const changingPassword =
-        currentPassword.length > 0 ||
-        newPassword.length > 0 ||
-        passwordConfirmation.length > 0;
+    const intent = profilePasswordIntent(
+        user.email,
+        email,
+        currentPassword,
+        newPassword,
+        passwordConfirmation
+    );
 
     return (
         <Dialog
@@ -424,6 +481,11 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({
                                 value={email}
                             />
                         </FormField>
+                        {intent.emailChanged ? (
+                            <p className="text-sm text-muted-foreground">
+                                {t('auth.settings.email_change_password_hint')}
+                            </p>
+                        ) : null}
 
                         <Separator className="my-1" />
 
@@ -571,7 +633,7 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({
                                         setCurrentPassword(event.target.value);
                                         clearField('current_password');
                                     }}
-                                    required={changingPassword}
+                                    required={intent.currentPasswordRequired}
                                     value={currentPassword}
                                 />
                             </FormField>
@@ -599,7 +661,7 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({
                                         setNewPassword(event.target.value);
                                         clearField('password');
                                     }}
-                                    required={changingPassword}
+                                    required={intent.passwordChangeIntended}
                                     value={newPassword}
                                 />
                             </FormField>
@@ -641,7 +703,7 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({
                                         );
                                         clearField('password_confirmation');
                                     }}
-                                    required={changingPassword}
+                                    required={intent.passwordChangeIntended}
                                     value={passwordConfirmation}
                                 />
                             </FormField>

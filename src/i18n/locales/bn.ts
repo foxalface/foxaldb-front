@@ -2118,6 +2118,10 @@ export const bn: LanguageTranslation = {
                 first_name_label: 'নামের প্রথম অংশ',
                 last_name_label: 'পদবি',
                 email_label: 'ইমেল ঠিকানা',
+                email_change_password_hint:
+                    'ইমেল ঠিকানা বদলাতে বর্তমান পাসওয়ার্ড দিন। নতুন ঠিকানা যাচাই করতে হবে।',
+                email_change_success_description:
+                    'ইমেল ঠিকানা আপডেট হয়েছে। যাচাই করা ইমেল লাগে এমন সুবিধা ব্যবহারের আগে নতুন ঠিকানা যাচাই করুন।',
                 submit: 'পরিবর্তন সংরক্ষণ করুন',
                 submitting: 'সংরক্ষণ করা হচ্ছে...',
                 success_title: 'প্রোফাইল আপডেট হয়েছে',

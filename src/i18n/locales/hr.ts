@@ -2126,6 +2126,10 @@ export const hr: LanguageTranslation = {
                 first_name_label: 'Ime',
                 last_name_label: 'Prezime',
                 email_label: 'E-mail adresa',
+                email_change_password_hint:
+                    'Unesite trenutačnu lozinku da biste promijenili e-mail adresu. Novu adresu treba potvrditi.',
+                email_change_success_description:
+                    'E-mail adresa je ažurirana. Potvrdite novu adresu prije korištenja značajki koje traže potvrđenu adresu.',
                 submit: 'Spremi',
                 submitting: 'Spremanje...',
                 success_title: 'Profil ažuriran',

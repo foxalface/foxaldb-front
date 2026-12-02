@@ -2190,6 +2190,10 @@ export const de: LanguageTranslation = {
                 first_name_label: 'Vorname',
                 last_name_label: 'Nachname',
                 email_label: 'E-Mail-Adresse',
+                email_change_password_hint:
+                    'Geben Sie Ihr aktuelles Passwort ein, um Ihre E-Mail-Adresse zu ändern. Die neue Adresse muss bestätigt werden.',
+                email_change_success_description:
+                    'Ihre E-Mail-Adresse wurde aktualisiert. Bestätigen Sie die neue Adresse, bevor Sie Funktionen nutzen, die eine bestätigte E-Mail erfordern.',
                 submit: 'Speichern',
                 submitting: 'Speichern...',
                 success_title: 'Profil aktualisiert',

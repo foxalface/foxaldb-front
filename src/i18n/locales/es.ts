@@ -2163,6 +2163,10 @@ export const es: LanguageTranslation = {
                 first_name_label: 'Nombre',
                 last_name_label: 'Apellido',
                 email_label: 'Correo electrónico',
+                email_change_password_hint:
+                    'Introduce tu contraseña actual para cambiar tu correo electrónico. Tendrás que verificar la nueva dirección.',
+                email_change_success_description:
+                    'Tu correo electrónico se ha actualizado. Verifica la nueva dirección antes de usar las funciones que requieren un correo verificado.',
                 submit: 'Guardar cambios',
                 submitting: 'Guardando...',
                 success_title: 'Perfil actualizado',

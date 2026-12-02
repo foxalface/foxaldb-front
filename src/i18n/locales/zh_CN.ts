@@ -1970,6 +1970,10 @@ export const zh_CN: LanguageTranslation = {
                 first_name_label: '名',
                 last_name_label: '姓',
                 email_label: '电子邮箱',
+                email_change_password_hint:
+                    '更改电子邮箱需要输入当前密码。新地址需要验证后才能使用。',
+                email_change_success_description:
+                    '电子邮箱已更新。在使用需要已验证邮箱的功能之前，请先验证新地址。',
                 submit: '保存更改',
                 submitting: '保存中...',
                 success_title: '个人资料已更新',

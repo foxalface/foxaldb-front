@@ -2130,6 +2130,10 @@ export const id_ID: LanguageTranslation = {
                 first_name_label: 'Nama depan',
                 last_name_label: 'Nama belakang',
                 email_label: 'Alamat email',
+                email_change_password_hint:
+                    'Masukkan kata sandi saat ini untuk mengubah alamat email. Alamat baru harus diverifikasi.',
+                email_change_success_description:
+                    'Alamat email telah diperbarui. Verifikasi alamat baru sebelum memakai fitur yang memerlukan email terverifikasi.',
                 submit: 'Simpan perubahan',
                 submitting: 'Menyimpan...',
                 success_title: 'Profil diperbarui',

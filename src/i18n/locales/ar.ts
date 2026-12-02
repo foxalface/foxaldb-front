@@ -2091,6 +2091,10 @@ export const ar: LanguageTranslation = {
                 first_name_label: 'الاسم الأول',
                 last_name_label: 'اسم العائلة',
                 email_label: 'عنوان البريد الإلكتروني',
+                email_change_password_hint:
+                    'أدخل كلمة المرور الحالية لتغيير عنوان البريد الإلكتروني. يجب التحقق من العنوان الجديد.',
+                email_change_success_description:
+                    'تم تحديث عنوان البريد الإلكتروني. تحقق من العنوان الجديد قبل استخدام الميزات التي تتطلب بريدًا مُحققًا.',
                 submit: 'حفظ التغييرات',
                 submitting: 'جارٍ الحفظ...',
                 success_title: 'تم تحديث الملف الشخصي',

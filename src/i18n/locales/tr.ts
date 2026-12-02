@@ -2109,6 +2109,10 @@ export const tr: LanguageTranslation = {
                 first_name_label: 'Ad',
                 last_name_label: 'Soyad',
                 email_label: 'E-posta adresi',
+                email_change_password_hint:
+                    'E-posta adresini değiştirmek için geçerli parolayı girin. Yeni adresi doğrulamanız gerekir.',
+                email_change_success_description:
+                    'E-posta adresiniz güncellendi. Doğrulanmış e-posta gerektiren özellikleri kullanmadan önce yeni adresi doğrulayın.',
                 submit: 'Kaydet',
                 submitting: 'Kaydediliyor...',
                 success_title: 'Profil güncellendi',

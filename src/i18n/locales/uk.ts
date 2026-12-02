@@ -2128,6 +2128,10 @@ export const uk: LanguageTranslation = {
                 first_name_label: "Ім'я",
                 last_name_label: 'Прізвище',
                 email_label: 'Електронна пошта',
+                email_change_password_hint:
+                    'Щоб змінити адресу електронної пошти, введіть поточний пароль. Нову адресу потрібно підтвердити.',
+                email_change_success_description:
+                    'Адресу електронної пошти оновлено. Підтвердьте нову адресу, перш ніж користуватися функціями, для яких потрібна підтверджена пошта.',
                 submit: 'Зберегти',
                 submitting: 'Збереження...',
                 success_title: 'Профіль оновлено',

@@ -2101,6 +2101,10 @@ export const gu: LanguageTranslation = {
                 first_name_label: 'પ્રથમ નામ',
                 last_name_label: 'અટક',
                 email_label: 'ઇમેઇલ સરનામું',
+                email_change_password_hint:
+                    'ઇમેઇલ સરનામું બદલવા વર્તમાન પાસવર્ડ દાખલ કરો. નવા સરનામાની ચકાસણી કરવી પડશે.',
+                email_change_success_description:
+                    'ઇમેઇલ સરનામું અપડેટ થયું. ચકાસેલ ઇમેઇલ જરૂરી હોય તેવી સુવિધાઓ પહેલાં નવું સરનામું ચકાસો.',
                 submit: 'ફેરફારો સાચવો',
                 submitting: 'સાચવી રહ્યા છીએ...',
                 success_title: 'પ્રોફાઇલ અપડેટ થઈ',

@@ -2167,6 +2167,10 @@ export const ja: LanguageTranslation = {
                 first_name_label: '名',
                 last_name_label: '姓',
                 email_label: 'メールアドレス',
+                email_change_password_hint:
+                    'メールアドレスを変更するには、現在のパスワードを入力してください。新しいアドレスの確認が必要です。',
+                email_change_success_description:
+                    'メールアドレスを更新しました。確認が必要な機能を使う前に、新しいアドレスを確認してください。',
                 submit: '変更を保存',
                 submitting: '保存中...',
                 success_title: 'プロフィールを更新しました',

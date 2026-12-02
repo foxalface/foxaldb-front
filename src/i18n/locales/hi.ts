@@ -2122,6 +2122,10 @@ export const hi: LanguageTranslation = {
                 first_name_label: 'पहला नाम',
                 last_name_label: 'उपनाम',
                 email_label: 'ईमेल पता',
+                email_change_password_hint:
+                    'ईमेल पता बदलने के लिए वर्तमान पासवर्ड दर्ज करें। नए पते की पुष्टि करनी होगी।',
+                email_change_success_description:
+                    'आपका ईमेल पता अपडेट हो गया है। सत्यापित ईमेल वाली सुविधाओं का उपयोग करने से पहले नए पते की पुष्टि करें।',
                 submit: 'परिवर्तन सहेजें',
                 submitting: 'सहेजा जा रहा है...',
                 success_title: 'प्रोफ़ाइल अपडेट की गई',

@@ -2118,6 +2118,10 @@ export const mr: LanguageTranslation = {
                 first_name_label: 'पहिले नाव',
                 last_name_label: 'आडनाव',
                 email_label: 'ईमेल पत्ता',
+                email_change_password_hint:
+                    'ईमेल पत्ता बदलण्यासाठी सध्याचा पासवर्ड टाका. नवीन पत्त्याची पडताळणी करावी लागेल.',
+                email_change_success_description:
+                    'ईमेल पत्ता अद्ययावत झाला. पडताळलेला ईमेल लागणाऱ्या सुविधा वापरण्यापूर्वी नवीन पत्ता पडताळा.',
                 submit: 'बदल जतन करा',
                 submitting: 'जतन करत आहे...',
                 success_title: 'प्रोफाइल अद्यतनित केले',
