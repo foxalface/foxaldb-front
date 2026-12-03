@@ -99,6 +99,7 @@ vi.mock('@/hooks/use-layout', () => ({
         selectSidebarSection: vi.fn(),
         openRelationshipFromSidebar: vi.fn(),
         openConversationDetail: vi.fn(),
+        openConversationsPanel: vi.fn(),
     }),
 }));
 
