@@ -206,6 +206,7 @@ export const ru: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'Просмотреть все варианты...',
+            search_placeholder: 'Поиск...',
             tags_section: {
                 title: 'Теги',
                 add_tag: 'Добавить тег',
@@ -295,7 +296,7 @@ export const ru: LanguageTranslation = {
                     delete_group: 'Удалить группу',
                     remove: 'Удалить',
                     status_active: 'Активное условие',
-                    status_incomplete: 'Неполное условие — не применяется',
+                    status_incomplete: 'Неполное условие не применяется',
                     collapse_group: 'Свернуть группу',
                     expand_group: 'Развернуть группу',
                     group_incomplete_warning:

@@ -10,6 +10,11 @@ import {
 } from '@/lib/diagram/online-operation-queue';
 import { historyActionToBatch } from '@/lib/diagram/history-operation-batch';
 import {
+    beginOnlineEnqueue,
+    finishOnlineEnqueue,
+    markOnlineQueueUndurable,
+} from '@/lib/diagram/diagram-write-pending';
+import {
     subscribeHistoryOperationSettlement,
     trackHistoryOperation,
 } from '@/lib/diagram/history-operation-settlement';
@@ -523,20 +528,34 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
         const batch = historyActionToBatch(direction, entry);
 
         if (!actor || !table || batch.length === 0) {
+            if (actor && !table && batch.length > 0) {
+                markOnlineQueueUndurable();
+            }
+
             return;
         }
 
-        const record = await enqueueOnlineOperation(table, {
-            diagramId: actor.diagramId,
-            userId: actor.userId,
-            ownerId: getClientId(),
-            coalesceKey: null,
-            actions: batch.map((item) => ({
-                action: item.action,
-                data: item.data,
-            })),
-            now: Date.now(),
-        });
+        beginOnlineEnqueue();
+        let record;
+
+        try {
+            record = await enqueueOnlineOperation(table, {
+                diagramId: actor.diagramId,
+                userId: actor.userId,
+                ownerId: getClientId(),
+                coalesceKey: null,
+                actions: batch.map((item) => ({
+                    action: item.action,
+                    data: item.data,
+                })),
+                now: Date.now(),
+            });
+        } catch (error: unknown) {
+            finishOnlineEnqueue(false);
+            throw error;
+        }
+
+        finishOnlineEnqueue(true);
         trackHistoryOperation(record.clientOperationId, {
             direction,
             action: entry,

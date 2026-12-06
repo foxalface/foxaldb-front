@@ -1,8 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DBRelationship } from '@/lib/domain/db-relationship';
+import {
+    canvasContext,
+    type CanvasContext,
+} from '@/context/canvas-context/canvas-context';
+import { createGraph } from '@/lib/graph';
+import { emptyFn } from '@/lib/utils';
+import { EventEmitter } from 'ahooks/lib/useEventEmitter';
 import { EditRelationshipPopover } from '../edit-relationship-popover';
 
 const {
@@ -105,11 +112,50 @@ vi.mock('@/hooks/use-open-target-conversation', () => ({
     },
 }));
 
-vi.mock('@/hooks/use-canvas', () => ({
-    useCanvas: () => ({
-        closeRelationshipPopover,
-    }),
-}));
+const baseCanvasContext: CanvasContext = {
+    reorderTables: emptyFn,
+    fitView: emptyFn,
+    setOverlapGraph: emptyFn,
+    overlapGraph: createGraph(),
+    editTableModeTable: null,
+    setEditTableModeTable: emptyFn,
+    openRelationshipPopover: emptyFn,
+    closeRelationshipPopover,
+    editRelationshipPopover: null,
+    tempFloatingEdge: null,
+    setTempFloatingEdge: emptyFn,
+    startFloatingEdgeCreation: emptyFn,
+    endFloatingEdgeCreation: emptyFn,
+    hoveringTableId: null,
+    setHoveringTableId: emptyFn,
+    showCreateRelationshipNode: emptyFn,
+    hideCreateRelationshipNode: emptyFn,
+    events: new EventEmitter(),
+    visualExportCaptureActive: false,
+    setVisualExportCaptureActive: emptyFn,
+    activeCanvasTagSelector: null,
+    setActiveCanvasTagSelector: emptyFn,
+};
+
+const CanvasHarness: React.FC<{ children: React.ReactNode }> = ({
+    children,
+}) => {
+    const [activeCanvasTagSelector, setActiveCanvasTagSelector] = useState<
+        string | null
+    >(null);
+
+    return (
+        <canvasContext.Provider
+            value={{
+                ...baseCanvasContext,
+                activeCanvasTagSelector,
+                setActiveCanvasTagSelector,
+            }}
+        >
+            {children}
+        </canvasContext.Provider>
+    );
+};
 
 vi.mock('@/hooks/use-layout', () => ({
     useLayout: () => ({
@@ -124,15 +170,17 @@ vi.mock('react-use', () => ({
 
 const renderPopover = () =>
     render(
-        <EditRelationshipPopover
-            anchorPosition={{ x: 100, y: 200 }}
-            relationshipId="rel-1"
-            sourceCardinality="one"
-            targetCardinality="many"
-            onCardinalityChange={onCardinalityChange}
-            onSwitch={onSwitch}
-            onDelete={onDelete}
-        />
+        <CanvasHarness>
+            <EditRelationshipPopover
+                anchorPosition={{ x: 100, y: 200 }}
+                relationshipId="rel-1"
+                sourceCardinality="one"
+                targetCardinality="many"
+                onCardinalityChange={onCardinalityChange}
+                onSwitch={onSwitch}
+                onDelete={onDelete}
+            />
+        </CanvasHarness>
     );
 
 const getActionButtons = () => {

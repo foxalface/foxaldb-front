@@ -207,6 +207,7 @@ export const bn: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'সমস্ত বিকল্প দেখুন...',
+            search_placeholder: 'অনুসন্ধান...',
             tags_section: {
                 title: 'ট্যাগ',
                 add_tag: 'ট্যাগ যোগ করুন',
@@ -294,7 +295,7 @@ export const bn: LanguageTranslation = {
                     delete_group: 'গ্রুপ মুছুন',
                     remove: 'সরান',
                     status_active: 'সক্রিয় শর্ত',
-                    status_incomplete: 'অসম্পূর্ণ শর্ত — প্রয়োগ হয় না',
+                    status_incomplete: 'অসম্পূর্ণ শর্ত প্রয়োগ হয় না',
                     collapse_group: 'গ্রুপ সংকুচিত করুন',
                     expand_group: 'গ্রুপ প্রসারিত করুন',
                     group_incomplete_warning: 'এই গ্রুপে অসম্পূর্ণ শর্ত রয়েছে',

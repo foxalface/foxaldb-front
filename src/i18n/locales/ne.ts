@@ -206,6 +206,7 @@ export const ne: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'सबै विकल्पहरू हेर्नुहोस्',
+            search_placeholder: 'खोज्नुहोस्...',
             tags_section: {
                 title: 'ट्याग',
                 add_tag: 'ट्याग थप्नुहोस्',
@@ -293,7 +294,7 @@ export const ne: LanguageTranslation = {
                     delete_group: 'समूह हटाउनुहोस्',
                     remove: 'हटाउनुहोस्',
                     status_active: 'सक्रिय सर्त',
-                    status_incomplete: 'अपूर्ण सर्त — लागू हुँदैन',
+                    status_incomplete: 'अपूर्ण सर्त लागू छैन',
                     collapse_group: 'समूह संक्षिप्त गर्नुहोस्',
                     expand_group: 'समूह विस्तार गर्नुहोस्',
                     group_incomplete_warning: 'यो समूहमा अपूर्ण सर्तहरू छन्',

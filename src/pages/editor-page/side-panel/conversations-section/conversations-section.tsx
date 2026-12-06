@@ -209,9 +209,7 @@ export const ConversationsSection: React.FC<ConversationsSectionProps> = () => {
                             <Input
                                 ref={filterInputRef}
                                 type="text"
-                                placeholder={t(
-                                    'side_panel.conversations_section.filter'
-                                )}
+                                placeholder={t('side_panel.search_placeholder')}
                                 className="h-8 w-full focus-visible:ring-0"
                                 value={filterText}
                                 onChange={(event) =>

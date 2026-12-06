@@ -144,7 +144,7 @@ export const TablesSection: React.FC<TablesSectionProps> = () => {
                     <Input
                         ref={filterInputRef}
                         type="text"
-                        placeholder={t('side_panel.tables_section.filter')}
+                        placeholder={t('side_panel.search_placeholder')}
                         className="h-8 w-full focus-visible:ring-0"
                         value={filterText}
                         onChange={(e) => setFilterText(e.target.value)}

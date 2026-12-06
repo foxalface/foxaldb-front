@@ -40,14 +40,12 @@ export const CustomTypesSection: React.FC<CustomTypesSectionProps> = () => {
             className="flex flex-1 flex-col overflow-hidden px-2"
             data-vaul-no-drag
         >
-            <div className="flex items-center justify-between gap-4 py-1">
+            <div className="flex items-center gap-2 py-1">
                 <div className="flex-1">
                     <Input
                         ref={filterInputRef}
                         type="text"
-                        placeholder={t(
-                            'side_panel.custom_types_section.filter'
-                        )}
+                        placeholder={t('side_panel.search_placeholder')}
                         className="h-8 w-full focus-visible:ring-0"
                         value={filterText}
                         onChange={(e) => setFilterText(e.target.value)}

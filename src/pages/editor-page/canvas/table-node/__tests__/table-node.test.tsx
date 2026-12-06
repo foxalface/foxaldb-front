@@ -83,6 +83,8 @@ const {
             showCreateRelationshipNode,
             tempFloatingEdge: null as null,
             visualExportCaptureActive: false,
+            activeCanvasTagSelector: null as string | null,
+            setActiveCanvasTagSelector: vi.fn(),
         },
     };
 });

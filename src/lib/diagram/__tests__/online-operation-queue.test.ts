@@ -2,9 +2,12 @@ import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
     adoptStaleOnlineOperations,
+    bindOnlineOperationQueue,
     enqueueOnlineOperation,
+    hasPendingAuthoritativeOperations,
     listOnlineOperations,
     openOnlineOperationDatabase,
+    registerOperationFlusher,
     type OnlineOperationTable,
 } from '../online-operation-queue';
 
@@ -180,6 +183,26 @@ describe('online operation queue', () => {
                     });
                 }
             }
+        }
+    });
+
+    it('does not treat an unreadable queue as empty', async () => {
+        registerOperationFlusher(async () => undefined);
+        bindOnlineOperationQueue({
+            where: () => {
+                throw Object.assign(new Error('IndexedDB API missing'), {
+                    name: 'MissingAPIError',
+                });
+            },
+        } as unknown as OnlineOperationTable);
+
+        try {
+            await expect(hasPendingAuthoritativeOperations('42')).resolves.toBe(
+                true
+            );
+        } finally {
+            bindOnlineOperationQueue(null);
+            registerOperationFlusher(null);
         }
     });
 });

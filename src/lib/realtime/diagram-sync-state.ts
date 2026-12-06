@@ -5,6 +5,7 @@ export const remoteSyncDepthRef = { current: 0 };
 export const outboundReplayDepthRef = { current: 0 };
 
 let clearPendingDiagramOperationSyncTimersCallback: (() => void) | null = null;
+let remoteSyncSettledCallback: (() => void) | null = null;
 
 export const setClearPendingDiagramOperationSyncTimers = (
     callback: (() => void) | null
@@ -14,6 +15,12 @@ export const setClearPendingDiagramOperationSyncTimers = (
 
 export const clearPendingDiagramOperationSyncTimers = (): void => {
     clearPendingDiagramOperationSyncTimersCallback?.();
+};
+
+export const setRemoteSyncSettledHandler = (
+    callback: (() => void) | null
+): void => {
+    remoteSyncSettledCallback = callback;
 };
 
 export const isRemoteSyncActive = (): boolean => remoteSyncDepthRef.current > 0;
@@ -37,5 +44,10 @@ export const runWithoutOutboundReplay = async <T>(
 };
 
 export const syncRemoteApplyState = (): void => {
-    isApplyingRemoteRef.current = remoteSyncDepthRef.current > 0;
+    const active = remoteSyncDepthRef.current > 0;
+    isApplyingRemoteRef.current = active;
+
+    if (!active) {
+        remoteSyncSettledCallback?.();
+    }
 };

@@ -76,7 +76,7 @@ export const ActivitiesSection: React.FC<ActivitiesSectionProps> = () => {
                     <Input
                         ref={filterInputRef}
                         type="text"
-                        placeholder={t('side_panel.activities_section.filter')}
+                        placeholder={t('side_panel.search_placeholder')}
                         className="h-8 w-full focus-visible:ring-0"
                         value={filterText}
                         onChange={(event) => setFilterText(event.target.value)}

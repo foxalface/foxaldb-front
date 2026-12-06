@@ -200,8 +200,8 @@ export const TagsSection: React.FC = () => {
                 <div className="flex-1">
                     <Input
                         type="text"
-                        placeholder={t('side_panel.tags_section.search')}
-                        aria-label={t('side_panel.tags_section.search')}
+                        placeholder={t('side_panel.search_placeholder')}
+                        aria-label={t('side_panel.search_placeholder')}
                         className="h-8 w-full focus-visible:ring-0"
                         value={filterText}
                         onChange={(event) => setFilterText(event.target.value)}

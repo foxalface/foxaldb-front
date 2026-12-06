@@ -207,6 +207,7 @@ export const ar: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: '...عرض جميع الخيارات',
+            search_placeholder: 'بحث...',
             tags_section: {
                 title: 'الوسوم',
                 add_tag: 'إضافة وسم',
@@ -294,7 +295,7 @@ export const ar: LanguageTranslation = {
                     delete_group: 'حذف المجموعة',
                     remove: 'حذف',
                     status_active: 'شرط نشط',
-                    status_incomplete: 'شرط غير مكتمل — لا يُطبَّق',
+                    status_incomplete: 'شرط غير مكتمل غير مطبّق',
                     collapse_group: 'طي المجموعة',
                     expand_group: 'توسيع المجموعة',
                     group_incomplete_warning:

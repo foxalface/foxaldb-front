@@ -225,6 +225,8 @@ const retryInFlight = async (
             if (operationErrorCode(error) === 'duplicate_tag_name') {
                 notifyDuplicateTagNameConflict();
             }
+
+            await publishQueue(diagramId, 'rejected');
         }
     }
 

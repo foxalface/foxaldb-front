@@ -3,7 +3,10 @@ import { EventEmitter } from 'ahooks/lib/useEventEmitter';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChartDBEvent } from '@/context/chartdb-context/chartdb-context';
-import { remoteSyncDepthRef } from '@/lib/realtime/diagram-sync-state';
+import {
+    outboundReplayDepthRef,
+    remoteSyncDepthRef,
+} from '@/lib/realtime/diagram-sync-state';
 import type { DiagramTag } from '@/lib/domain/diagram-tag';
 
 const harness = vi.hoisted(() => ({
@@ -80,6 +83,7 @@ describe('useDiagramOperationSync tags', () => {
         });
         harness.notifyDuplicateTagNameConflict.mockReset();
         remoteSyncDepthRef.current = 0;
+        outboundReplayDepthRef.current = 0;
         clearPendingDiagramOperationSyncTimers();
         bindOnlineOperationQueue(
             openOnlineOperationDatabase(`foxaldb-sync-${crypto.randomUUID()}`)
@@ -100,7 +104,7 @@ describe('useDiagramOperationSync tags', () => {
         expect(harness.postDiagramOperations).not.toHaveBeenCalled();
     });
 
-    it('does not post while a remote operation is being applied', () => {
+    it('posts a user mutation while a remote operation is being applied', async () => {
         remoteSyncDepthRef.current = 1;
         renderHook(() => useDiagramOperationSync());
 
@@ -111,7 +115,83 @@ describe('useDiagramOperationSync tags', () => {
             });
         });
 
+        await waitFor(() => {
+            expect(harness.postDiagramOperations).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    it('posts add_field while a remote operation is being applied', async () => {
+        remoteSyncDepthRef.current = 1;
+        renderHook(() => useDiagramOperationSync());
+
+        act(() => {
+            for (let index = 0; index < 5; index += 1) {
+                events.emit({
+                    action: 'add_field',
+                    data: {
+                        tableId: 'table-1',
+                        field: {
+                            id: `field-${index}`,
+                            name: `field_${index}`,
+                            type: { id: 'text', name: 'text' },
+                            primaryKey: false,
+                            unique: false,
+                            nullable: true,
+                            createdAt: index,
+                        },
+                        fields: [],
+                    },
+                });
+            }
+        });
+
+        await waitFor(() => {
+            expect(harness.postDiagramOperations).toHaveBeenCalledTimes(5);
+        });
+
+        const postedIds = harness.postDiagramOperations.mock.calls.map(
+            (call) => {
+                const body = call[1] as {
+                    actions: { data: { field: { id: string } } }[];
+                };
+                return body.actions[0]?.data.field.id;
+            }
+        );
+        expect(postedIds).toEqual([
+            'field-0',
+            'field-1',
+            'field-2',
+            'field-3',
+            'field-4',
+        ]);
+    });
+
+    it('does not post add_field during outbound undo replay', async () => {
+        outboundReplayDepthRef.current = 1;
+        renderHook(() => useDiagramOperationSync());
+
+        act(() => {
+            events.emit({
+                action: 'add_field',
+                data: {
+                    tableId: 'table-1',
+                    field: {
+                        id: 'field-undo',
+                        name: 'field_undo',
+                        type: { id: 'text', name: 'text' },
+                        primaryKey: false,
+                        unique: false,
+                        nullable: true,
+                        createdAt: 1,
+                    },
+                    fields: [],
+                },
+            });
+        });
+
+        await Promise.resolve();
         expect(harness.postDiagramOperations).not.toHaveBeenCalled();
+        outboundReplayDepthRef.current = 0;
     });
 
     it('posts update_tag with the name only', async () => {

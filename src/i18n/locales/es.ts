@@ -209,6 +209,7 @@ export const es: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'Ver todas las opciones...',
+            search_placeholder: 'Buscar...',
             tags_section: {
                 title: 'Etiquetas',
                 add_tag: 'Añadir una etiqueta',
@@ -298,7 +299,7 @@ export const es: LanguageTranslation = {
                     delete_group: 'Eliminar grupo',
                     remove: 'Eliminar',
                     status_active: 'Condición activa',
-                    status_incomplete: 'Condición incompleta — no se aplica',
+                    status_incomplete: 'Condición incompleta no aplicada',
                     collapse_group: 'Contraer grupo',
                     expand_group: 'Expandir grupo',
                     group_incomplete_warning:

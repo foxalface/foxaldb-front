@@ -2,12 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DatabaseType } from '@/lib/domain/database-type';
 import type { Diagram } from '@/lib/domain/diagram';
 import { ApiError } from '@/lib/api/client';
+import { markOnlineQueueUndurable } from '@/lib/diagram/diagram-write-pending';
 
 const flushAuthoritativeOperations = vi.hoisted(() => vi.fn());
+const hasPendingAuthoritativeOperations = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/diagram/online-operation-queue', () => ({
     flushAuthoritativeOperations: (...args: unknown[]) =>
         flushAuthoritativeOperations(...args),
+    hasPendingAuthoritativeOperations: (...args: unknown[]) =>
+        hasPendingAuthoritativeOperations(...args),
 }));
 
 import {
@@ -22,6 +26,7 @@ import {
     flushDiagramAutosave,
     initializeDiagramAutosaveFromServer,
     observeDiagramForAutosave,
+    resumeScheduledDiagramAutosave,
     readDiagramAutosaveBaseline,
     readDiagramAutosaveContentHash,
     resetDiagramAutosaveForTests,
@@ -75,6 +80,8 @@ describe('diagram autosave flush', () => {
             id: 42,
             content_hash: hashB,
         });
+        hasPendingAuthoritativeOperations.mockReset();
+        hasPendingAuthoritativeOperations.mockResolvedValue(false);
         resetDiagramAutosaveForTests();
         setDiagramAutosaveEnabled(true);
         initializeDiagramAutosaveFromServer('42', hashA);
@@ -445,6 +452,51 @@ describe('diagram autosave flush', () => {
         await flushDiagramAutosave();
 
         expect(flushAuthoritativeOperations).not.toHaveBeenCalled();
+    });
+
+    it('does not mark a snapshot saved while operations are still pending', async () => {
+        const notify = vi.fn();
+        configureDiagramAutosaveFailureNotifier(notify);
+        hasPendingAuthoritativeOperations.mockResolvedValue(true);
+        observeDiagramForAutosave(diagram('Saved'), { schedule: false });
+        observeDiagramForAutosave(diagram('Edited'), { schedule: true });
+
+        await flushDiagramAutosave();
+
+        expect(readDiagramAutosaveBaseline()).toBe(
+            diagramAutosavePayload(diagram('Saved'))
+        );
+        expect(notify).toHaveBeenCalledTimes(1);
+        expect(hasPendingAuthoritativeOperations).toHaveBeenCalledWith('42');
+    });
+
+    it('does not mark a snapshot saved when the queue write was not durable', async () => {
+        const notify = vi.fn();
+        configureDiagramAutosaveFailureNotifier(notify);
+        hasPendingAuthoritativeOperations.mockResolvedValue(false);
+        observeDiagramForAutosave(diagram('Saved'), { schedule: false });
+        markOnlineQueueUndurable();
+        observeDiagramForAutosave(diagram('Edited'), { schedule: true });
+
+        await flushDiagramAutosave();
+
+        expect(readDiagramAutosaveBaseline()).toBe(
+            diagramAutosavePayload(diagram('Saved'))
+        );
+        expect(notify).toHaveBeenCalledTimes(1);
+    });
+
+    it('resumes a suppressed autosave after remote sync without another edit', async () => {
+        observeDiagramForAutosave(diagram('Saved'), { schedule: false });
+        observeDiagramForAutosave(diagram('Edited'), { schedule: false });
+
+        resumeScheduledDiagramAutosave();
+        await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+
+        expect(flushAuthoritativeOperations).toHaveBeenCalledTimes(1);
+        expect(readDiagramAutosaveBaseline()).toBe(
+            diagramAutosavePayload(diagram('Edited'))
+        );
     });
 
     it('notifies save failure once per episode until success', async () => {

@@ -247,6 +247,27 @@ export const flushAuthoritativeOperations = (
     diagramId: string
 ): Promise<void> => operationFlusher?.(diagramId) ?? Promise.resolve();
 
+export const hasPendingAuthoritativeOperations = async (
+    diagramId: string
+): Promise<boolean> => {
+    // A bound table without a flusher is not this session's queue. Querying it
+    // would also touch IndexedDB after the editor hook has already unmounted.
+    if (!boundTable || operationFlusher === null) {
+        return false;
+    }
+
+    try {
+        const rows = await listOnlineOperations(boundTable, diagramId);
+
+        return rows.some(
+            (row) => row.status === 'queued' || row.status === 'inflight'
+        );
+    } catch {
+        // A failed queue read is not proof that nothing is pending.
+        return true;
+    }
+};
+
 export const bindOnlineOperationQueue = (
     table: OnlineOperationTable | null
 ): void => {

@@ -200,6 +200,7 @@ export const zh_TW: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: '顯示所有選項...',
+            search_placeholder: '搜尋...',
             tags_section: {
                 title: '標籤',
                 add_tag: '新增標籤',
@@ -287,7 +288,7 @@ export const zh_TW: LanguageTranslation = {
                     delete_group: '刪除群組',
                     remove: '移除',
                     status_active: '有效條件',
-                    status_incomplete: '不完整條件 — 不會套用',
+                    status_incomplete: '不完整條件未套用',
                     collapse_group: '折疊群組',
                     expand_group: '展開群組',
                     group_incomplete_warning: '此群組包含不完整條件',

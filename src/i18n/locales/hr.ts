@@ -207,6 +207,7 @@ export const hr: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'Prikaži sve opcije...',
+            search_placeholder: 'Pretraži...',
             tags_section: {
                 title: 'Oznake',
                 add_tag: 'Dodaj oznaku',
@@ -294,7 +295,7 @@ export const hr: LanguageTranslation = {
                     delete_group: 'Obriši grupu',
                     remove: 'Ukloni',
                     status_active: 'Aktivni uvjet',
-                    status_incomplete: 'Nepotpun uvjet — ne primjenjuje se',
+                    status_incomplete: 'Nepotpun uvjet nije primijenjen',
                     collapse_group: 'Sažmi grupu',
                     expand_group: 'Proširi grupu',
                     group_incomplete_warning:

@@ -2,7 +2,14 @@ import type { Diagram } from '@/lib/domain/diagram';
 import { canonicalizeTagAssignments } from '@/lib/domain/diagram-tag';
 import type { DatabaseEdition } from '@/lib/domain/database-edition';
 import type { DatabaseType } from '@/lib/domain/database-type';
-import { flushAuthoritativeOperations } from '@/lib/diagram/online-operation-queue';
+import {
+    clearOnlineQueueDurabilityFailure,
+    isOnlineQueueUndurable,
+} from '@/lib/diagram/diagram-write-pending';
+import {
+    flushAuthoritativeOperations,
+    hasPendingAuthoritativeOperations,
+} from '@/lib/diagram/online-operation-queue';
 import { isValidBackendDiagramId } from '@/lib/realtime/diagram-id';
 import {
     isDuplicateTagNameError,
@@ -200,6 +207,7 @@ class DiagramAutosaveController {
         if (this.activeDiagramId !== diagramId) {
             this.activeDiagramId = diagramId;
             this.lastSavedPayload = payload;
+            clearOnlineQueueDurabilityFailure();
 
             if (this.serverInitializedDiagramId !== diagramId) {
                 this.authoritativeContentHash = null;
@@ -275,11 +283,13 @@ class DiagramAutosaveController {
         this.latest = null;
         this.lastSavedPayload = null;
         this.discardPayload = null;
+        clearOnlineQueueDurabilityFailure();
     }
 
     acceptAuthoritative(diagram: Diagram, contentHash?: string): void {
         this.invalidateInFlight();
         this.discardPayload = null;
+        clearOnlineQueueDurabilityFailure();
         const diagramId = String(diagram.id);
         const payload = diagramAutosavePayload(diagram);
         this.activeDiagramId = diagramId;
@@ -293,6 +303,13 @@ class DiagramAutosaveController {
 
     baseline(): string | null {
         return this.lastSavedPayload;
+    }
+
+    isDirty(): boolean {
+        return (
+            this.latest !== null &&
+            this.latest.payload !== this.lastSavedPayload
+        );
     }
 
     async flush(): Promise<void> {
@@ -321,6 +338,19 @@ class DiagramAutosaveController {
         this.discardPayload = null;
         this.latest = null;
         this.staleHandlers = null;
+        clearOnlineQueueDurabilityFailure();
+    }
+
+    resumeSchedule(): void {
+        if (!this.enabled || this.latest === null) {
+            return;
+        }
+
+        if (this.latest.payload === this.lastSavedPayload) {
+            return;
+        }
+
+        this.scheduleRetry();
     }
 
     private enqueue(task: () => Promise<void>): Promise<void> {
@@ -336,6 +366,29 @@ class DiagramAutosaveController {
         );
 
         return run;
+    }
+
+    private scheduleRetry(): void {
+        if (!this.enabled || this.timer !== null) {
+            return;
+        }
+
+        this.timer = setTimeout(() => {
+            this.timer = null;
+            void this.enqueue(() => this.saveLatestIfDirty()).catch(
+                (error: unknown) => {
+                    if (
+                        isStaleDiagramContentError(error) ||
+                        isDuplicateTagNameError(error)
+                    ) {
+                        return;
+                    }
+
+                    this.notifySaveFailure();
+                    console.error('Failed to autosave diagram', error);
+                }
+            );
+        }, AUTOSAVE_DEBOUNCE_MS);
     }
 
     private async handleStaleSave(
@@ -389,6 +442,17 @@ class DiagramAutosaveController {
                 }
 
                 if (state.diagramId !== this.activeDiagramId) {
+                    return;
+                }
+
+                const queueUndurable = isOnlineQueueUndurable();
+                const queuePending = await hasPendingAuthoritativeOperations(
+                    state.diagramId
+                );
+
+                if (queueUndurable || queuePending) {
+                    this.notifySaveFailure();
+                    this.scheduleRetry();
                     return;
                 }
 
@@ -502,8 +566,14 @@ export const acceptAuthoritativeDiagram = (
 
 export const flushDiagramAutosave = (): Promise<void> => controller.flush();
 
+export const resumeScheduledDiagramAutosave = (): void => {
+    controller.resumeSchedule();
+};
+
 export const readDiagramAutosaveBaseline = (): string | null =>
     controller.baseline();
+
+export const isDiagramAutosaveDirty = (): boolean => controller.isDirty();
 
 export const resetDiagramAutosaveForTests = (): void => {
     controller.reset();

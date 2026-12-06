@@ -209,6 +209,7 @@ export const mr: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'सर्व पर्याय पहा...',
+            search_placeholder: 'शोधा...',
             tags_section: {
                 title: 'टॅग',
                 add_tag: 'टॅग जोडा',
@@ -296,7 +297,7 @@ export const mr: LanguageTranslation = {
                     delete_group: 'गट हटवा',
                     remove: 'काढा',
                     status_active: 'सक्रिय अट',
-                    status_incomplete: 'अपूर्ण अट — लागू होत नाही',
+                    status_incomplete: 'अपूर्ण अट लागू नाही',
                     collapse_group: 'गट कोलॅप्स करा',
                     expand_group: 'गट विस्तार करा',
                     group_incomplete_warning: 'या गटात अपूर्ण अट आहेत',

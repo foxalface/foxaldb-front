@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { Trash2, ArrowLeftRight, CircleDotDashed, Tags } from 'lucide-react';
 import { TagSelector } from '@/components/tag-selector/tag-selector';
 import { SlBubbles } from 'react-icons/sl';
@@ -13,6 +13,7 @@ import { useLayout } from '@/hooks/use-layout';
 import { useChartDB } from '@/hooks/use-chartdb';
 import { useConversationsAvailability } from '@/hooks/use-conversations-availability';
 import { useOpenTargetConversation } from '@/hooks/use-open-target-conversation';
+import { useCanvasTagSelectorTarget } from '@/pages/editor-page/canvas/canvas-tag-selector-state';
 
 export interface EditRelationshipPopoverProps {
     anchorPosition: { x: number; y: number };
@@ -53,7 +54,11 @@ export const EditRelationshipPopover: React.FC<
     const { closeRelationshipPopover } = useCanvas();
     const { selectSidebarSection, openRelationshipFromSidebar } = useLayout();
     const { relationships, readonly } = useChartDB();
-    const [tagsOpen, setTagsOpen] = useState(false);
+    const {
+        open: tagsOpen,
+        toggle: toggleTags,
+        setOpen: setTagsOpen,
+    } = useCanvasTagSelectorTarget('relationship', relationshipId);
     const { t } = useTranslation();
     const conversationsAvailable = useConversationsAvailability();
     const relationshipName = useMemo(
@@ -197,7 +202,7 @@ export const EditRelationshipPopover: React.FC<
                     onClick={(event) => {
                         event.preventDefault();
                         event.stopPropagation();
-                        setTagsOpen((open) => !open);
+                        toggleTags();
                     }}
                 >
                     <Tags className="!size-3.5" />

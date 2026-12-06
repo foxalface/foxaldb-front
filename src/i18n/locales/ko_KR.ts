@@ -205,6 +205,7 @@ export const ko_KR: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: '전체 옵션 보기...',
+            search_placeholder: '검색...',
             tags_section: {
                 title: '태그',
                 add_tag: '태그 추가',
@@ -292,7 +293,7 @@ export const ko_KR: LanguageTranslation = {
                     delete_group: '그룹 삭제',
                     remove: '제거',
                     status_active: '활성 조건',
-                    status_incomplete: '불완전한 조건 — 적용되지 않음',
+                    status_incomplete: '불완전한 조건 미적용',
                     collapse_group: '그룹 접기',
                     expand_group: '그룹 펼치기',
                     group_incomplete_warning:

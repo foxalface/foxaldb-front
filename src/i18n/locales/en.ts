@@ -205,6 +205,7 @@ export const en = {
         },
         side_panel: {
             view_all_options: 'View all Options...',
+            search_placeholder: 'Search...',
             tags_section: {
                 title: 'Tags',
                 add_tag: 'Add tag',
@@ -293,8 +294,7 @@ export const en = {
                     delete_group: 'Delete group',
                     remove: 'Remove',
                     status_active: 'Active condition',
-                    status_incomplete:
-                        'Incomplete condition — it is not applied',
+                    status_incomplete: 'Incomplete condition not applied',
                     collapse_group: 'Collapse group',
                     expand_group: 'Expand group',
                     group_incomplete_warning:

@@ -50,7 +50,11 @@ import {
     flushStagedOperationBatch,
     stageOperationActions,
 } from '@/lib/realtime/emit-table-position-sync';
-import { outboundReplayDepthRef } from '@/lib/realtime/diagram-sync-state';
+import {
+    isRemoteSyncActive,
+    outboundReplayDepthRef,
+} from '@/lib/realtime/diagram-sync-state';
+import { queueableOperationIds } from './canvas-operation-echo';
 import {
     areaToAreaNode,
     dependencyEdgesFromDiagram,
@@ -185,6 +189,8 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
     const [selectedRelationshipIds, setSelectedRelationshipIds] = useState<
         string[]
     >([]);
+    const userEditedNodeIdsRef = useRef(new Set<string>());
+    const pendingParentAreaIdsRef = useRef(new Set<string>());
     const { toast } = useToast();
     const { t } = useTranslation();
     const { isLostInCanvas } = useIsLostInCanvas();
@@ -674,21 +680,42 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
             });
 
             if (needsUpdate.length > 0) {
-                events.emit({
-                    action: 'apply_operation_batch',
-                    data: {
-                        coalesceKey: null,
-                        actions: needsUpdate.map((update) => ({
-                            action: 'update_table',
-                            data: {
-                                id: update.id,
-                                table: {
-                                    parentAreaId: update.parentAreaId,
+                const editedIds = new Set([
+                    ...userEditedNodeIdsRef.current,
+                    ...pendingParentAreaIdsRef.current,
+                ]);
+                const queueableIds = new Set(
+                    queueableOperationIds(
+                        needsUpdate.map((update) => update.id),
+                        editedIds,
+                        isRemoteSyncActive()
+                    )
+                );
+
+                for (const id of queueableIds) {
+                    pendingParentAreaIdsRef.current.delete(id);
+                }
+                const queueableUpdates = needsUpdate.filter((update) =>
+                    queueableIds.has(update.id)
+                );
+
+                if (queueableUpdates.length > 0) {
+                    events.emit({
+                        action: 'apply_operation_batch',
+                        data: {
+                            coalesceKey: null,
+                            actions: queueableUpdates.map((update) => ({
+                                action: 'update_table',
+                                data: {
+                                    id: update.id,
+                                    table: {
+                                        parentAreaId: update.parentAreaId,
+                                    },
                                 },
-                            },
-                        })),
-                    },
-                });
+                            })),
+                        },
+                    });
+                }
                 updateTablesState(
                     (currentTables) =>
                         currentTables.map((table) => {
@@ -966,6 +993,32 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
 
             let changesToApply = changes;
 
+            for (const change of changes) {
+                if (change.type === 'position' && change.dragging === true) {
+                    const node = getNode(change.id);
+
+                    if (node?.type === 'table' || node?.type === 'area') {
+                        userEditedNodeIdsRef.current.add(change.id);
+
+                        if (node.type === 'area') {
+                            for (const table of tables) {
+                                if (table.parentAreaId === change.id) {
+                                    userEditedNodeIdsRef.current.add(table.id);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (change.type === 'dimensions' && change.resizing === true) {
+                    const node = getNode(change.id);
+
+                    if (node?.type === 'area' || node?.type === 'table') {
+                        userEditedNodeIdsRef.current.add(change.id);
+                    }
+                }
+            }
+
             // Handle area drag changes - add child table movements for visual feedback only
             const areaDragChanges = changesToApply.filter((change) => {
                 if (change.type === 'position') {
@@ -1206,7 +1259,23 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
                         });
                     }
 
-                    emitTablePositionSync(events, positionUpdates);
+                    const queueablePositions = queueableOperationIds(
+                        positionUpdates.map((update) => update.id),
+                        userEditedNodeIdsRef.current,
+                        isRemoteSyncActive()
+                    );
+                    const queueablePositionUpdates = positionUpdates.filter(
+                        (update) => queueablePositions.includes(update.id)
+                    );
+
+                    if (queueablePositionUpdates.length > 0) {
+                        emitTablePositionSync(events, queueablePositionUpdates);
+                    }
+
+                    for (const update of queueablePositionUpdates) {
+                        pendingParentAreaIdsRef.current.add(update.id);
+                        userEditedNodeIdsRef.current.delete(update.id);
+                    }
                 }
             }
 
@@ -1251,15 +1320,31 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
 
                 // Apply area updates to storage
                 if (Object.keys(areasUpdates).length > 0) {
-                    stageOperationActions(
-                        Object.entries(areasUpdates).map(([id, updates]) => ({
-                            action: 'update_area',
-                            data: {
-                                id,
-                                attributes: updates,
-                            },
-                        }))
+                    const queueableAreaIds = new Set(
+                        queueableOperationIds(
+                            Object.keys(areasUpdates),
+                            userEditedNodeIdsRef.current,
+                            isRemoteSyncActive()
+                        )
                     );
+
+                    if (queueableAreaIds.size > 0) {
+                        stageOperationActions(
+                            Object.entries(areasUpdates)
+                                .filter(([id]) => queueableAreaIds.has(id))
+                                .map(([id, updates]) => ({
+                                    action: 'update_area',
+                                    data: {
+                                        id,
+                                        attributes: updates,
+                                    },
+                                }))
+                        );
+                    }
+
+                    for (const id of queueableAreaIds) {
+                        userEditedNodeIdsRef.current.delete(id);
+                    }
                     outboundReplayDepthRef.current += 1;
                     try {
                         for (const [id, updates] of Object.entries(
@@ -1432,7 +1517,13 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
                 event.action === 'add_field' ||
                 event.action === 'remove_field'
             ) {
-                const node = getNode(event.data.tableId) as TableNodeType;
+                const node = getNode(event.data.tableId) as
+                    | TableNodeType
+                    | undefined;
+
+                if (!node) {
+                    return;
+                }
 
                 const measured = {
                     ...(node.measured ?? {}),
@@ -1478,7 +1569,13 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
         ]
     );
 
-    events.useSubscription(eventConsumer);
+    events.useSubscription((event) => {
+        try {
+            eventConsumer(event);
+        } catch (error: unknown) {
+            console.error('[Canvas] Failed to handle diagram event', error);
+        }
+    });
 
     const isLoadingDOM =
         tables.length > 0 ? !getInternalNode(tables[0].id) : false;

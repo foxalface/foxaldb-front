@@ -207,6 +207,7 @@ export const hi: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'सभी विकल्प देखें...',
+            search_placeholder: 'खोजें...',
             tags_section: {
                 title: 'टैग',
                 add_tag: 'टैग जोड़ें',
@@ -294,7 +295,7 @@ export const hi: LanguageTranslation = {
                     delete_group: 'समूह हटाएँ',
                     remove: 'हटाएँ',
                     status_active: 'सक्रिय शर्त',
-                    status_incomplete: 'अपूर्ण शर्त — लागू नहीं होती',
+                    status_incomplete: 'अपूर्ण शर्त लागू नहीं',
                     collapse_group: 'समूह समेटें',
                     expand_group: 'समूह फैलाएँ',
                     group_incomplete_warning: 'इस समूह में अपूर्ण शर्तें हैं',

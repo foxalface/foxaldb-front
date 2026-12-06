@@ -212,6 +212,7 @@ export const ja: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'すべてのオプションを表示...',
+            search_placeholder: '検索...',
             tags_section: {
                 title: 'タグ',
                 add_tag: 'タグを追加',
@@ -300,7 +301,7 @@ export const ja: LanguageTranslation = {
                     delete_group: 'グループを削除',
                     remove: '削除',
                     status_active: '有効な条件',
-                    status_incomplete: '不完全な条件 — 適用されません',
+                    status_incomplete: '不完全な条件は未適用',
                     collapse_group: 'グループを折りたたむ',
                     expand_group: 'グループを展開',
                     group_incomplete_warning:

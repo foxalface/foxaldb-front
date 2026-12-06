@@ -207,6 +207,7 @@ export const id_ID: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'Tampilkan Semua Pilihan...',
+            search_placeholder: 'Cari...',
             tags_section: {
                 title: 'Tag',
                 add_tag: 'Tambah tag',
@@ -295,8 +296,7 @@ export const id_ID: LanguageTranslation = {
                     delete_group: 'Hapus grup',
                     remove: 'Hapus',
                     status_active: 'Kondisi aktif',
-                    status_incomplete:
-                        'Kondisi tidak lengkap — tidak diterapkan',
+                    status_incomplete: 'Kondisi tidak lengkap tidak diterapkan',
                     collapse_group: 'Ciutkan grup',
                     expand_group: 'Bentangkan grup',
                     group_incomplete_warning:

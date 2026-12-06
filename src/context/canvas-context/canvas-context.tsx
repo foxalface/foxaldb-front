@@ -77,6 +77,11 @@ export interface CanvasContext {
     events: EventEmitter<CanvasEvent>;
     visualExportCaptureActive: boolean;
     setVisualExportCaptureActive: (active: boolean) => void;
+    /** `table:{id}`, `field:{id}` or `relationship:{id}` — one canvas TagSelector at a time. */
+    activeCanvasTagSelector: string | null;
+    setActiveCanvasTagSelector: React.Dispatch<
+        React.SetStateAction<string | null>
+    >;
 }
 
 export const canvasContext = createContext<CanvasContext>({
@@ -100,4 +105,6 @@ export const canvasContext = createContext<CanvasContext>({
     events: new EventEmitter(),
     visualExportCaptureActive: false,
     setVisualExportCaptureActive: emptyFn,
+    activeCanvasTagSelector: null,
+    setActiveCanvasTagSelector: emptyFn,
 });

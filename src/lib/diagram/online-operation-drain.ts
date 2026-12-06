@@ -185,13 +185,16 @@ const sendReady = async (
             !latest ||
             latest.userId !== actor.userId ||
             latest.ownerId !== getClientId() ||
-            latest.status !== 'queued' ||
+            (latest.status !== 'queued' && latest.status !== 'inflight') ||
             latest.sequence === undefined
         ) {
             continue;
         }
 
+        const retrying = latest.status === 'inflight';
+
         if (
+            !retrying &&
             !immediate &&
             latest.coalesceKey !== null &&
             Date.now() - latest.updatedAt < 150
@@ -199,19 +202,29 @@ const sendReady = async (
             continue;
         }
 
-        const claimed = await updateOwnedOnlineOperation(
-            table,
-            latest.sequence,
-            getClientId(),
-            Date.now(),
-            { status: 'inflight' }
-        );
+        if (!retrying) {
+            const claimed = await updateOwnedOnlineOperation(
+                table,
+                latest.sequence,
+                getClientId(),
+                Date.now(),
+                { status: 'inflight' }
+            );
 
-        if (!claimed) {
-            continue;
+            if (!claimed) {
+                continue;
+            }
         }
 
-        const actions = await stampReplacement(latest);
+        // An interrupted send keeps the stored payload and operation id.
+        const actions = retrying
+            ? latest.actions
+            : await stampReplacement(latest);
+
+        let serverAcceptance: {
+            acceptedRevision: number;
+            currentRevision: number;
+        } | null = null;
 
         try {
             const acceptance = await postDiagramOperations(diagramId, {
@@ -219,6 +232,7 @@ const sendReady = async (
                 clientId: getClientId(),
                 actions,
             });
+            serverAcceptance = acceptance;
 
             if (generation !== sendGeneration) {
                 return;
@@ -243,6 +257,30 @@ const sendReady = async (
                 await reconcileOnlineDocument(diagramId, actor.userId);
             }
         } catch (error: unknown) {
+            if (serverAcceptance !== null && latest.sequence !== undefined) {
+                await updateOwnedOnlineOperation(
+                    table,
+                    latest.sequence,
+                    getClientId(),
+                    Date.now(),
+                    {
+                        status: 'accepted',
+                        acceptedRevision: serverAcceptance.acceptedRevision,
+                    }
+                );
+
+                try {
+                    await reconcileOnlineDocument(diagramId, actor.userId);
+                } catch (reconcileError: unknown) {
+                    console.warn(
+                        '[DiagramOperation] Failed to reconcile an accepted operation',
+                        reconcileError
+                    );
+                }
+
+                continue;
+            }
+
             if (
                 generation !== sendGeneration ||
                 isPausedOperationError(error)
@@ -309,8 +347,13 @@ const sendReady = async (
                 'rejected'
             );
 
-            if (operationErrorCode(error) === 'stale_revision') {
+            try {
                 await reconcileOnlineDocument(diagramId, actor.userId);
+            } catch (reconcileError: unknown) {
+                console.warn(
+                    '[DiagramOperation] Failed to reconcile rejected operation',
+                    reconcileError
+                );
             }
         }
     }

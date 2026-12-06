@@ -42,6 +42,9 @@ export const CanvasProvider = ({ children }: CanvasProviderProps) => {
     const [hoveringTableId, setHoveringTableId] = useState<string | null>(null);
     const [visualExportCaptureActive, setVisualExportCaptureActive] =
         useState(false);
+    const [activeCanvasTagSelector, setActiveCanvasTagSelector] = useState<
+        string | null
+    >(null);
 
     const reorderTables = useCallback(
         (
@@ -116,11 +119,18 @@ export const CanvasProvider = ({ children }: CanvasProviderProps) => {
     const openRelationshipPopover: CanvasContext['openRelationshipPopover'] =
         useCallback(({ relationshipId, position }) => {
             setEditRelationshipPopover({ relationshipId, position });
+            setActiveCanvasTagSelector((current) => {
+                const relationshipKey = `relationship:${relationshipId}`;
+                return current === relationshipKey ? current : null;
+            });
         }, []);
 
     const closeRelationshipPopover: CanvasContext['closeRelationshipPopover'] =
         useCallback(() => {
             setEditRelationshipPopover(null);
+            setActiveCanvasTagSelector((current) =>
+                current?.startsWith('relationship:') ? null : current
+            );
         }, []);
 
     const showCreateRelationshipNode: CanvasContext['showCreateRelationshipNode'] =
@@ -185,6 +195,8 @@ export const CanvasProvider = ({ children }: CanvasProviderProps) => {
                 events,
                 visualExportCaptureActive,
                 setVisualExportCaptureActive,
+                activeCanvasTagSelector,
+                setActiveCanvasTagSelector,
             }}
         >
             {children}

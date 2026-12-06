@@ -19,6 +19,8 @@ import { SelectBox } from '@/components/select-box/select-box';
 import { cn } from '@/lib/utils';
 import { TableFieldToggle } from './table-field-toggle';
 import { requiresNotNull } from '@/lib/data/data-types/data-types';
+import { CanvasTagSelectorPopover } from '@/pages/editor-page/canvas/canvas-tag-selector-popover';
+import { useCanvas } from '@/hooks/use-canvas';
 
 export interface TableEditModeFieldProps {
     table: DBTable;
@@ -30,6 +32,7 @@ export interface TableEditModeFieldProps {
 export const TableEditModeField: React.FC<TableEditModeFieldProps> = React.memo(
     ({ table, field, focused = false, databaseType }) => {
         const { t } = useTranslation();
+        const { visualExportCaptureActive } = useCanvas();
         const { startEditing, stopEditing } = useEditingBroadcast();
         const [showHighlight, setShowHighlight] = React.useState(false);
         const [isLocallyEditing, setIsLocallyEditing] = React.useState(false);
@@ -81,7 +84,7 @@ export const TableEditModeField: React.FC<TableEditModeFieldProps> = React.memo(
             <div className="flex min-w-0 flex-1 flex-col">
                 <div
                     className={cn(
-                        'flex flex-1 flex-row justify-between gap-2 p-1 transition-colors duration-1000 ease-out',
+                        'flex flex-1 flex-row justify-between gap-2 py-1 pl-1 pr-0 transition-colors duration-1000 ease-out',
                         {
                             'bg-sky-100 dark:bg-sky-950': showHighlight,
                         }
@@ -213,6 +216,14 @@ export const TableEditModeField: React.FC<TableEditModeFieldProps> = React.memo(
                                 )}
                             </TooltipContent>
                         </Tooltip>
+
+                        {!visualExportCaptureActive ? (
+                            <CanvasTagSelectorPopover
+                                targetType="field"
+                                targetId={field.id}
+                                variant="field-row"
+                            />
+                        ) : null}
 
                         <Tooltip>
                             <TooltipTrigger asChild>

@@ -15,6 +15,7 @@ import {
     setDiagramAutosaveContentHash,
     setDiagramAutosaveEnabled,
 } from '@/lib/diagram-autosave/diagram-autosave-controller';
+import { hasNonDurableDiagramEdits } from '@/lib/diagram/diagram-write-pending';
 import { isRemoteSyncActive } from '@/lib/realtime/diagram-sync-state';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -92,6 +93,23 @@ export const useDiagramAutosave = (): void => {
             configureDiagramAutosaveStaleHandlers(null);
         };
     }, [replaceDiagram]);
+
+    useEffect(() => {
+        const warnBeforeLeaving = (event: BeforeUnloadEvent): void => {
+            if (!hasNonDurableDiagramEdits()) {
+                return;
+            }
+
+            event.preventDefault();
+            event.returnValue = '';
+        };
+
+        window.addEventListener('beforeunload', warnBeforeLeaving);
+
+        return () => {
+            window.removeEventListener('beforeunload', warnBeforeLeaving);
+        };
+    }, []);
 
     useEffect(() => {
         setDiagramAutosaveEnabled(canSave);

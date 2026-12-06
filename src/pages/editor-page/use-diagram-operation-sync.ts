@@ -7,26 +7,37 @@ import { useOnlineDiagramId } from '@/hooks/use-diagram-location';
 import {
     enqueueOnlineOperation,
     getBoundOnlineOperationTable,
+    readOnlineOperationActor,
     registerOperationDrainer,
     registerOperationFlusher,
+    requestOnlineOperationDrain,
     setOnlineOperationActor,
 } from '@/lib/diagram/online-operation-queue';
 import {
     drainOnlineOperations,
     invalidateOnlineOperationSends,
 } from '@/lib/diagram/online-operation-drain';
-import { notifyDiagramSaveFailure } from '@/lib/diagram-autosave/diagram-autosave-controller';
+import {
+    notifyDiagramSaveFailure,
+    resumeScheduledDiagramAutosave,
+} from '@/lib/diagram-autosave/diagram-autosave-controller';
+import {
+    beginOnlineEnqueue,
+    finishOnlineEnqueue,
+    markOnlineQueueUndurable,
+} from '@/lib/diagram/diagram-write-pending';
 import { getClientId } from '@/lib/realtime/client-id';
 import type { DiagramOperationRequest } from '@/lib/realtime/diagram-operations';
 import {
     isOutboundReplayActive,
-    isRemoteSyncActive,
     setClearPendingDiagramOperationSyncTimers,
+    setRemoteSyncSettledHandler,
 } from '@/lib/realtime/diagram-sync-state';
 import { useCallback, useEffect } from 'react';
 
-const shouldSkipOutboundSync = (): boolean =>
-    isRemoteSyncActive() || isOutboundReplayActive();
+// Remote apply must not drop a real edit. Undo/redo still replays through
+// its own history batch, so those local events stay suppressed.
+const shouldSkipOutboundSync = (): boolean => isOutboundReplayActive();
 
 const UPDATE_DIAGRAM_NAME_DEBOUNCE_MS = 150;
 const UPDATE_TABLE_DEBOUNCE_MS = 120;
@@ -176,6 +187,7 @@ export const useDiagramOperationSync = (): void => {
                 const actorId = user?.id;
 
                 if (!table || actorId === undefined) {
+                    markOnlineQueueUndurable();
                     notifyDiagramSaveFailure();
                     console.error(
                         '[DiagramOperation] Refusing to send without a durable queue'
@@ -183,6 +195,7 @@ export const useDiagramOperationSync = (): void => {
                     return;
                 }
 
+                beginOnlineEnqueue();
                 const prepared = enqueueTail.then(() =>
                     enqueueOnlineOperation(table, {
                         diagramId,
@@ -194,8 +207,11 @@ export const useDiagramOperationSync = (): void => {
                     })
                 );
                 enqueueTail = prepared.then(
-                    () => undefined,
+                    () => {
+                        finishOnlineEnqueue(true);
+                    },
                     (error: unknown) => {
+                        finishOnlineEnqueue(false);
                         notifyDiagramSaveFailure();
                         console.error(
                             '[DiagramOperation] Queue write failed',
@@ -498,9 +514,19 @@ export const useDiagramOperationSync = (): void => {
         registerOperationDrainer((diagramId) =>
             drainOnlineOperations(diagramId)
         );
+        setRemoteSyncSettledHandler(() => {
+            const actor = readOnlineOperationActor();
+
+            if (actor !== null) {
+                void requestOnlineOperationDrain(actor.diagramId);
+            }
+
+            resumeScheduledDiagramAutosave();
+        });
 
         return () => {
             setClearPendingDiagramOperationSyncTimers(null);
+            setRemoteSyncSettledHandler(null);
             registerOperationFlusher(null);
             registerOperationDrainer(null);
             clearPendingDiagramOperationSyncTimers();

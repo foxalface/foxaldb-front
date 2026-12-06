@@ -207,6 +207,7 @@ export const uk: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'Переглянути всі параметри…',
+            search_placeholder: 'Пошук...',
             tags_section: {
                 title: 'Теги',
                 add_tag: 'Додати тег',
@@ -295,7 +296,7 @@ export const uk: LanguageTranslation = {
                     delete_group: 'Видалити групу',
                     remove: 'Видалити',
                     status_active: 'Активна умова',
-                    status_incomplete: 'Неповна умова — не застосовується',
+                    status_incomplete: 'Неповна умова не застосовується',
                     collapse_group: 'Згорнути групу',
                     expand_group: 'Розгорнути групу',
                     group_incomplete_warning: 'Ця група містить неповні умови',

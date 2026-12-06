@@ -126,9 +126,7 @@ export const ShareMemberList: React.FC<ShareMemberListProps> = ({
                 <div className="flex-1">
                     <Input
                         type="text"
-                        placeholder={t(
-                            'side_panel.share_section.collaborators.filter'
-                        )}
+                        placeholder={t('side_panel.search_placeholder')}
                         className="h-8 w-full focus-visible:ring-0"
                         value={filterText}
                         onChange={(event) => setFilterText(event.target.value)}

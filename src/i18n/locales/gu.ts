@@ -208,6 +208,7 @@ export const gu: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'બધા વિકલ્પો જુઓ...',
+            search_placeholder: 'શોધો...',
             tags_section: {
                 title: 'ટૅગ',
                 add_tag: 'ટૅગ ઉમેરો',
@@ -295,7 +296,7 @@ export const gu: LanguageTranslation = {
                     delete_group: 'જૂથ હટાવો',
                     remove: 'દૂર કરો',
                     status_active: 'સક્રિય શરત',
-                    status_incomplete: 'અધૂરી શરત — લાગુ થતી નથી',
+                    status_incomplete: 'અધૂરી શરત લાગુ નથી',
                     collapse_group: 'જૂથ સંકુચિત કરો',
                     expand_group: 'જૂથ વિસ્તૃત કરો',
                     group_incomplete_warning: 'આ જૂથમાં અધૂરી શરતો છે',

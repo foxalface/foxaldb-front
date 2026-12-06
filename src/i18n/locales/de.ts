@@ -214,6 +214,7 @@ export const de: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'Alle Optionen anzeigen...',
+            search_placeholder: 'Suchen...',
             tags_section: {
                 title: 'Tags',
                 add_tag: 'Tag hinzufügen',
@@ -305,7 +306,7 @@ export const de: LanguageTranslation = {
                     remove: 'Löschen',
                     status_active: 'Aktive Bedingung',
                     status_incomplete:
-                        'Unvollständige Bedingung — wird nicht angewendet',
+                        'Unvollständige Bedingung nicht angewendet',
                     collapse_group: 'Gruppe einklappen',
                     expand_group: 'Gruppe ausklappen',
                     group_incomplete_warning:

@@ -207,6 +207,7 @@ export const te: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'అన్ని ఎంపికలను చూడండి...',
+            search_placeholder: 'శోధించండి...',
             tags_section: {
                 title: 'ట్యాగ్‌లు',
                 add_tag: 'ట్యాగ్ జోడించండి',
@@ -295,7 +296,7 @@ export const te: LanguageTranslation = {
                     delete_group: 'సమూహాన్ని తొలగించండి',
                     remove: 'తొలగించండి',
                     status_active: 'సక్రియ షరతు',
-                    status_incomplete: 'అసంపూర్ణ షరతు — వర్తించదు',
+                    status_incomplete: 'అసంపూర్ణ షరతు వర్తింపబడదు',
                     collapse_group: 'సమూహాన్ని ముడుచు',
                     expand_group: 'సమూహాన్ని విస్తరించు',
                     group_incomplete_warning:

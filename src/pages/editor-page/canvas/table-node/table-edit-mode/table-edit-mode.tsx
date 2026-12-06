@@ -32,6 +32,8 @@ import {
 } from '@/lib/domain/db-schema';
 import type { DBSchema } from '@/lib/domain/db-schema';
 import { defaultSchemas } from '@/lib/data/default-schemas';
+import { CanvasTagSelectorPopover } from '@/pages/editor-page/canvas/canvas-tag-selector-popover';
+import { useCanvas } from '@/hooks/use-canvas';
 
 export interface TableEditModeProps {
     table: DBTable;
@@ -76,6 +78,7 @@ export const TableEditMode: React.FC<TableEditModeProps> = React.memo(
         );
         const description = useEditingConflictExplanation(hasConflict);
         const { t } = useTranslation();
+        const { visualExportCaptureActive } = useCanvas();
         const { openTableFromSidebar, selectSidebarSection } = useLayout();
         const { tableName, handleTableNameChange } = useUpdateTable(table);
         const [focusFieldId, setFocusFieldId] = useState<string | undefined>(
@@ -332,6 +335,13 @@ export const TableEditMode: React.FC<TableEditModeProps> = React.memo(
                         />
                     </div>
                     <div className="flex shrink-0 flex-row gap-1">
+                        {!visualExportCaptureActive ? (
+                            <CanvasTagSelectorPopover
+                                targetType="table"
+                                targetId={table.id}
+                                variant="header"
+                            />
+                        ) : null}
                         <CanvasNodeIconButton onClick={openTableInEditor}>
                             <CircleDotDashed className="size-4" />
                         </CanvasNodeIconButton>
@@ -346,7 +356,11 @@ export const TableEditMode: React.FC<TableEditModeProps> = React.memo(
                     description={description}
                 />
 
-                <ScrollArea ref={scrollAreaRef} className="nodrag flex-1 p-2">
+                <ScrollArea
+                    ref={scrollAreaRef}
+                    className="nodrag flex-1 py-2 pl-2 pr-0"
+                    viewportClassName="[&>div]:pr-2"
+                >
                     {visibleFields.map((field) => (
                         <div key={field.id} ref={setFieldRef(field.id)}>
                             <TableEditModeField

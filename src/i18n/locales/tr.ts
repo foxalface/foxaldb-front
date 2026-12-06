@@ -205,6 +205,7 @@ export const tr: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'Tüm Seçenekleri Gör...',
+            search_placeholder: 'Ara...',
             tags_section: {
                 title: 'Etiketler',
                 add_tag: 'Etiket ekle',
@@ -293,7 +294,7 @@ export const tr: LanguageTranslation = {
                     delete_group: 'Grubu sil',
                     remove: 'Kaldır',
                     status_active: 'Etkin koşul',
-                    status_incomplete: 'Eksik koşul — uygulanmaz',
+                    status_incomplete: 'Eksik koşul uygulanmaz',
                     collapse_group: 'Grubu daralt',
                     expand_group: 'Grubu genişlet',
                     group_incomplete_warning: 'Bu grup eksik koşullar içeriyor',

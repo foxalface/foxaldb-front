@@ -206,6 +206,7 @@ export const vi: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: 'Xem tất cả tùy chọn...',
+            search_placeholder: 'Tìm kiếm...',
             tags_section: {
                 title: 'Thẻ',
                 add_tag: 'Thêm thẻ',
@@ -293,8 +294,7 @@ export const vi: LanguageTranslation = {
                     delete_group: 'Xóa nhóm',
                     remove: 'Xóa',
                     status_active: 'Điều kiện hoạt động',
-                    status_incomplete:
-                        'Điều kiện chưa đầy đủ — không được áp dụng',
+                    status_incomplete: 'Điều kiện chưa đầy đủ không áp dụng',
                     collapse_group: 'Thu gọn nhóm',
                     expand_group: 'Mở rộng nhóm',
                     group_incomplete_warning:

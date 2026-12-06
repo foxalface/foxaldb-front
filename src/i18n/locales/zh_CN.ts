@@ -199,6 +199,7 @@ export const zh_CN: LanguageTranslation = {
         },
         side_panel: {
             view_all_options: '查看所有选项...',
+            search_placeholder: '搜索...',
             tags_section: {
                 title: '标签',
                 add_tag: '添加标签',
@@ -286,7 +287,7 @@ export const zh_CN: LanguageTranslation = {
                     delete_group: '删除分组',
                     remove: '删除',
                     status_active: '有效条件',
-                    status_incomplete: '不完整条件 — 不会应用',
+                    status_incomplete: '不完整条件未应用',
                     collapse_group: '折叠分组',
                     expand_group: '展开分组',
                     group_incomplete_warning: '此分组包含不完整条件',

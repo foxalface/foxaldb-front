@@ -16,6 +16,7 @@ import { useStorage } from '@/hooks/use-storage';
 import { useDiagramLocation } from '@/hooks/use-diagram-location';
 import { isOnlineDiagramLocation } from '@/lib/diagram/diagram-location';
 import { withDiagramLocationPersistence } from '@/lib/diagram/diagram-persistence-gate';
+import { trackDiagramWrite } from '@/lib/diagram/diagram-write-pending';
 import { useRedoUndoStack } from '@/hooks/use-redo-undo-stack';
 import type { Diagram } from '@/lib/domain/diagram';
 import type { DatabaseEdition } from '@/lib/domain/database-edition';
@@ -180,6 +181,48 @@ export const ChartDBProvider: React.FC<
                       () => diagramIdRef.current
                   ),
         [storageDB, readonly]
+    );
+
+    const tableWriteTailRef = useRef(new Map<string, Promise<void>>());
+
+    const enqueueTableTask = useCallback(
+        (tableId: string, task: () => Promise<unknown>): Promise<void> => {
+            const tails = tableWriteTailRef.current;
+            const previous = tails.get(tableId) ?? Promise.resolve();
+            const run = previous.then(
+                () => trackDiagramWrite(task),
+                () => trackDiagramWrite(task)
+            );
+            tails.set(
+                tableId,
+                run.then(
+                    () => undefined,
+                    () => undefined
+                )
+            );
+
+            return run.then(() => undefined);
+        },
+        []
+    );
+
+    const persistLatestTable = useCallback(
+        (tableId: string): Promise<void> =>
+            enqueueTableTask(tableId, async () => {
+                const latest = tablesRef.current.find(
+                    (table) => table.id === tableId
+                );
+
+                if (!latest) {
+                    return;
+                }
+
+                await db.updateTable({
+                    id: tableId,
+                    attributes: latest,
+                });
+            }),
+        [db, enqueueTableTask]
     );
 
     const currentDiagram: Diagram = useMemo(
@@ -467,8 +510,9 @@ export const ChartDBProvider: React.FC<
     );
 
     const getTable: ChartDBContext['getTable'] = useCallback(
-        (id: string) => tables.find((table) => table.id === id) ?? null,
-        [tables]
+        (id: string) =>
+            tablesRef.current.find((table) => table.id === id) ?? null,
+        []
     );
 
     const removeTables: ChartDBContext['removeTables'] = useCallback(
@@ -608,9 +652,10 @@ export const ChartDBProvider: React.FC<
             options = { updateHistory: true }
         ) => {
             const prevTable = getTable(id);
-            setTables((tables) =>
-                tables.map((t) => (t.id === id ? { ...t, ...table } : t))
+            tablesRef.current = tablesRef.current.map((item) =>
+                item.id === id ? { ...item, ...table } : item
             );
+            setTables(tablesRef.current);
 
             events.emit({
                 action: 'update_table',
@@ -621,7 +666,9 @@ export const ChartDBProvider: React.FC<
             setDiagramUpdatedAt(updatedAt);
             await Promise.all([
                 db.updateDiagram({ id: diagramId, attributes: { updatedAt } }),
-                db.updateTable({ id, attributes: table }),
+                enqueueTableTask(id, () =>
+                    db.updateTable({ id, attributes: table })
+                ),
             ]);
 
             if (!!prevTable && options.updateHistory) {
@@ -641,6 +688,7 @@ export const ChartDBProvider: React.FC<
             getTable,
             diagramId,
             events,
+            enqueueTableTask,
         ]
     );
 
@@ -669,8 +717,9 @@ export const ChartDBProvider: React.FC<
                     );
             };
 
-            const prevTables = deepCopy(tables);
-            const updatedTables = updateTables(tables);
+            const prevTables = deepCopy(tablesRef.current);
+            const updatedTables = updateTables(tablesRef.current);
+            tablesRef.current = updatedTables;
 
             const tablesToDelete = prevTables.filter(
                 (table) => !updatedTables.some((t) => t.id === table.id)
@@ -710,7 +759,7 @@ export const ChartDBProvider: React.FC<
                 )
             );
 
-            setTables(updateTables);
+            setTables(updatedTables);
 
             const tableIdsToRemove = tablesToDelete.map((table) => table.id);
             if (tableIdsToRemove.length > 0) {
@@ -727,9 +776,16 @@ export const ChartDBProvider: React.FC<
             const promises = [];
             for (const updatedTable of updatedTables) {
                 promises.push(
-                    db.putTable({
-                        diagramId,
-                        table: updatedTable,
+                    enqueueTableTask(updatedTable.id, async () => {
+                        const latest =
+                            tablesRef.current.find(
+                                (table) => table.id === updatedTable.id
+                            ) ?? updatedTable;
+
+                        await db.putTable({
+                            diagramId,
+                            table: latest,
+                        });
                     })
                 );
             }
@@ -773,7 +829,6 @@ export const ChartDBProvider: React.FC<
         },
         [
             db,
-            tables,
             setTables,
             diagramId,
             addUndoAction,
@@ -781,6 +836,7 @@ export const ChartDBProvider: React.FC<
             relationships,
             events,
             dependencies,
+            enqueueTableTask,
         ]
     );
 
@@ -800,6 +856,16 @@ export const ChartDBProvider: React.FC<
             options = { updateHistory: true }
         ) => {
             const prevField = getField(tableId, fieldId);
+            const currentTable = tablesRef.current.find(
+                (table) => table.id === tableId
+            );
+
+            if (
+                !currentTable ||
+                !currentTable.fields.some((item) => item.id === fieldId)
+            ) {
+                return;
+            }
 
             const updateTableFn = (table: DBTable) => {
                 const updatedTable: DBTable = {
@@ -816,36 +882,22 @@ export const ChartDBProvider: React.FC<
                 return updatedTable;
             };
 
-            setTables((tables) =>
-                tables.map((table) => {
-                    if (table.id === tableId) {
-                        return updateTableFn(table);
-                    }
-
-                    return table;
-                })
+            const nextTable = updateTableFn(currentTable);
+            tablesRef.current = tablesRef.current.map((table) =>
+                table.id === tableId ? nextTable : table
             );
+            setTables(tablesRef.current);
 
             events.emit({
                 action: 'update_field',
                 data: { tableId, fieldId, field },
             });
 
-            const table = await db.getTable({ diagramId, id: tableId });
-            if (!table) {
-                return;
-            }
-
             const updatedAt = new Date();
             setDiagramUpdatedAt(updatedAt);
             await Promise.all([
                 db.updateDiagram({ id: diagramId, attributes: { updatedAt } }),
-                db.updateTable({
-                    id: tableId,
-                    attributes: {
-                        ...updateTableFn(table),
-                    },
-                }),
+                persistLatestTable(tableId),
             ]);
 
             if (!!prevField && options.updateHistory) {
@@ -878,6 +930,7 @@ export const ChartDBProvider: React.FC<
             resetRedoStack,
             getField,
             events,
+            persistLatestTable,
         ]
     );
 
@@ -900,24 +953,25 @@ export const ChartDBProvider: React.FC<
                 return updatedTable;
             };
 
-            const fields = getTable(tableId)?.fields ?? [];
+            const currentTable = getTable(tableId);
             const prevField = getField(tableId, fieldId);
-            setTables((tables) =>
-                tables.map((table) => {
-                    if (table.id === tableId) {
-                        return updateTableFn(table);
-                    }
 
-                    return table;
-                })
+            if (!currentTable) {
+                return;
+            }
+
+            const nextTable = updateTableFn(currentTable);
+            tablesRef.current = tablesRef.current.map((table) =>
+                table.id === tableId ? nextTable : table
             );
+            setTables(tablesRef.current);
 
             events.emit({
                 action: 'remove_field',
                 data: {
                     tableId: tableId,
                     fieldId,
-                    fields: fields.filter((f) => f.id !== fieldId),
+                    fields: nextTable.fields,
                 },
             });
 
@@ -964,7 +1018,6 @@ export const ChartDBProvider: React.FC<
 
             const updatedAt = new Date();
             setDiagramUpdatedAt(updatedAt);
-            const table = await db.getTable({ diagramId, id: tableId });
 
             await Promise.all([
                 db.updateDiagram({ id: diagramId, attributes: { updatedAt } }),
@@ -980,16 +1033,7 @@ export const ChartDBProvider: React.FC<
                         id: assignment.id,
                     })
                 ),
-                ...(table
-                    ? [
-                          db.updateTable({
-                              id: tableId,
-                              attributes: {
-                                  ...updateTableFn(table),
-                              },
-                          }),
-                      ]
-                    : []),
+                persistLatestTable(tableId),
             ]);
 
             if (!!prevField && options.updateHistory) {
@@ -1018,6 +1062,7 @@ export const ChartDBProvider: React.FC<
             relationships,
             setRelationships,
             setTagAssignments,
+            persistLatestTable,
         ]
     );
 
@@ -1027,44 +1072,40 @@ export const ChartDBProvider: React.FC<
             field: DBField,
             options = { updateHistory: true }
         ) => {
-            const fields = getTable(tableId)?.fields ?? [];
-            setTables((tables) => {
-                return tables.map((table) => {
-                    if (table.id === tableId) {
-                        db.updateTable({
-                            id: tableId,
-                            attributes: {
-                                ...table,
-                                fields: [...table.fields, field],
-                            },
-                        });
+            const currentTable = tablesRef.current.find(
+                (table) => table.id === tableId
+            );
 
-                        return { ...table, fields: [...table.fields, field] };
-                    }
+            if (
+                !currentTable ||
+                currentTable.fields.some((item) => item.id === field.id)
+            ) {
+                return;
+            }
 
-                    return table;
-                });
-            });
+            const nextTable: DBTable = {
+                ...currentTable,
+                fields: [...currentTable.fields, field],
+            };
+            tablesRef.current = tablesRef.current.map((table) =>
+                table.id === tableId ? nextTable : table
+            );
+            setTables(tablesRef.current);
 
             events.emit({
                 action: 'add_field',
                 data: {
                     tableId: tableId,
                     field,
-                    fields: [...fields, field],
+                    fields: nextTable.fields,
                 },
             });
-
-            const table = await db.getTable({ diagramId, id: tableId });
-
-            if (!table) {
-                return;
-            }
 
             const updatedAt = new Date();
             setDiagramUpdatedAt(updatedAt);
             await Promise.all([
                 db.updateDiagram({ id: diagramId, attributes: { updatedAt } }),
+                persistLatestTable(tableId),
             ]);
 
             if (options.updateHistory) {
@@ -1083,7 +1124,7 @@ export const ChartDBProvider: React.FC<
             addUndoAction,
             resetRedoStack,
             events,
-            getTable,
+            persistLatestTable,
         ]
     );
 
@@ -2360,11 +2401,13 @@ export const ChartDBProvider: React.FC<
 
     const assignDiagramState = useCallback(
         (diagram: Diagram, resetHistory: boolean) => {
+            const loadedTables = diagram.tables ?? [];
+            tablesRef.current = loadedTables;
             setDiagramId(diagram.id);
             setDiagramName(diagram.name);
             setDatabaseType(diagram.databaseType);
             setDatabaseEdition(diagram.databaseEdition);
-            setTables(diagram.tables ?? []);
+            setTables(loadedTables);
             setRelationships(diagram.relationships ?? []);
             setDependencies(diagram.dependencies ?? []);
             setAreas(diagram.areas ?? []);
