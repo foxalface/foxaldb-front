@@ -682,3 +682,106 @@ export const filterNormalizationScopeFromDiagram = (
 export const cloneFilterExpression = <T extends FilterExpression>(
     expression: T
 ): T => structuredClone(expression);
+
+export interface MissingFilterReference {
+    readonly conditionId: string;
+    readonly property: 'tag' | 'area' | 'schema';
+    readonly id: string;
+}
+
+const referenceIds = (
+    condition: FilterCondition,
+    scope: FilterNormalizationScope
+): readonly string[] | null => {
+    switch (condition.property) {
+        case 'tag':
+            return [...scope.tagIds];
+        case 'area':
+            return [...scope.areaIds];
+        case 'schema':
+            return [...scope.schemaIds];
+        case 'name':
+            return null;
+        default: {
+            const exhaustive: never = condition;
+            return exhaustive;
+        }
+    }
+};
+
+/** Ids that are present on the condition and absent from the diagram. */
+export const listMissingFilterReferences = (
+    expression: FilterExpression,
+    scope: FilterNormalizationScope
+): MissingFilterReference[] => {
+    const missing: MissingFilterReference[] = [];
+
+    const walk = (node: FilterExpression): void => {
+        if (node.kind === 'group') {
+            node.children.forEach(walk);
+            return;
+        }
+
+        if (node.property === 'name') {
+            return;
+        }
+
+        const live = referenceIds(node, scope);
+
+        if (!live) {
+            return;
+        }
+
+        const liveSet = new Set(live);
+
+        for (const id of node.value) {
+            if (!liveSet.has(id)) {
+                missing.push({
+                    conditionId: node.id,
+                    property: node.property,
+                    id,
+                });
+            }
+        }
+    };
+
+    walk(expression);
+
+    return missing;
+};
+
+export const filterExpressionsSemanticallyEqual = (
+    left: FilterExpression,
+    right: FilterExpression
+): boolean => semanticFilterKey(left) === semanticFilterKey(right);
+
+const semanticFilterKey = (expression: FilterExpression): string => {
+    if (expression.kind === 'group') {
+        return JSON.stringify({
+            kind: 'group',
+            operator: expression.operator,
+            children: expression.children.map((child) =>
+                JSON.parse(semanticFilterKey(child))
+            ),
+        });
+    }
+
+    return JSON.stringify({
+        kind: 'condition',
+        target: expression.target,
+        property: expression.property,
+        operator: expression.operator,
+        value: expression.value,
+    });
+};
+
+export const countFilterConditions = (expression: FilterExpression): number => {
+    if (expression.kind === 'condition') {
+        return 1;
+    }
+
+    return expression.children.reduce(
+        (total, child) => total + countFilterConditions(child),
+        0
+    );
+};

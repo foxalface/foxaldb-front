@@ -9,24 +9,17 @@ import {
     DropdownMenuTrigger,
 } from '@/components/dropdown-menu/dropdown-menu';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/select/select';
-import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
 } from '@/components/tooltip/tooltip';
+import { FilterQueryGroupOperator } from './filter-query-group-operator';
 import type { Area } from '@/lib/domain/area';
 import type { EditorSchemaOption } from '@/lib/domain/editor-filter-eligibility';
 import type { DiagramTag } from '@/lib/domain/diagram-tag';
 import type {
     FilterExpression,
     FilterGroup,
-    FilterGroupOperator,
 } from '@/lib/domain/filter-expression';
 import { FilterQueryEmptyState } from './filter-query-empty-state';
 import {
@@ -55,6 +48,7 @@ export const FilterQueryGroup: React.FC<{
     areas: readonly Area[];
     schemas: readonly EditorSchemaOption[];
     readOnly?: boolean;
+    missingConditionIds?: ReadonlySet<string>;
     onChange: (expression: FilterGroup) => void;
 }> = ({
     root,
@@ -64,6 +58,7 @@ export const FilterQueryGroup: React.FC<{
     areas,
     schemas,
     readOnly = false,
+    missingConditionIds,
     onChange,
 }) => {
     const { t } = useTranslation();
@@ -132,41 +127,16 @@ export const FilterQueryGroup: React.FC<{
                         />
                     ) : null}
                     {showGroupOperator ? (
-                        <Select
+                        <FilterQueryGroupOperator
+                            groupId={group.id}
                             value={group.operator}
                             disabled={readOnly}
-                            onValueChange={(value) =>
+                            onChange={(value) =>
                                 onChange(
-                                    setGroupOperator(
-                                        root,
-                                        group.id,
-                                        value as FilterGroupOperator
-                                    )
+                                    setGroupOperator(root, group.id, value)
                                 )
                             }
-                        >
-                            <SelectTrigger
-                                className="h-8 w-24 shrink-0 text-xs"
-                                aria-label={t(
-                                    'side_panel.filters_section.query.group_operator'
-                                )}
-                                data-testid={`filter-query-group-operator-${group.id}`}
-                            >
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="and">
-                                    {t(
-                                        'side_panel.filters_section.query.operator_group.and'
-                                    )}
-                                </SelectItem>
-                                <SelectItem value="or">
-                                    {t(
-                                        'side_panel.filters_section.query.operator_group.or'
-                                    )}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
+                        />
                     ) : null}
                     {showGroupIncompleteWarning ? (
                         <Tooltip>
@@ -331,6 +301,7 @@ export const FilterQueryGroup: React.FC<{
                                     areas={areas}
                                     schemas={schemas}
                                     readOnly={readOnly}
+                                    missingConditionIds={missingConditionIds}
                                     onChange={onChange}
                                 />
                             ))}
@@ -350,8 +321,19 @@ const FilterQueryNode: React.FC<{
     areas: readonly Area[];
     schemas: readonly EditorSchemaOption[];
     readOnly?: boolean;
+    missingConditionIds?: ReadonlySet<string>;
     onChange: (expression: FilterGroup) => void;
-}> = ({ root, node, depth, tags, areas, schemas, readOnly, onChange }) => {
+}> = ({
+    root,
+    node,
+    depth,
+    tags,
+    areas,
+    schemas,
+    readOnly,
+    missingConditionIds,
+    onChange,
+}) => {
     if (node.kind === 'group') {
         return (
             <FilterQueryGroup
@@ -362,6 +344,7 @@ const FilterQueryNode: React.FC<{
                 areas={areas}
                 schemas={schemas}
                 readOnly={readOnly}
+                missingConditionIds={missingConditionIds}
                 onChange={onChange}
             />
         );
@@ -374,6 +357,7 @@ const FilterQueryNode: React.FC<{
             areas={areas}
             schemas={schemas}
             readOnly={readOnly}
+            missingReference={missingConditionIds?.has(node.id) ?? false}
             onChange={(condition) =>
                 onChange(replaceFilterCondition(root, node.id, condition))
             }

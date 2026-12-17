@@ -125,6 +125,11 @@ export const ja: LanguageTranslation = {
         diagram_save: {
             failed: '変更を保存できませんでした。',
             duplicate_tag_name: 'この名前のタグは既に存在します。',
+            duplicate_saved_filter_name:
+                '同じ名前の保存済みフィルターが既にあります。',
+            stale_saved_filter:
+                'この保存済みフィルターは他の人によって変更されました。',
+            invalid_saved_filter: 'この保存済みフィルターは無効です。',
         },
 
         diagram_access: {
@@ -354,6 +359,60 @@ export const ja: LanguageTranslation = {
                         selected: '{{count}} 件選択',
                         empty_options: '選択肢がありません',
                     },
+                },
+                saved: {
+                    tab_editor: 'エディター',
+                    tab_saved: '保存済み',
+                    custom_filter: 'カスタムフィルター',
+                    new_filter: '新しいフィルター',
+                    save: '保存',
+                    save_as: '名前を付けて保存',
+                    save_menu: 'その他の保存操作',
+                    saved_state: '保存済み',
+                    unsaved_changes: '未保存の変更',
+                    invalid: '無効なフィルター',
+                    invalid_tooltip:
+                        'この保存済みフィルターは、存在しないものを参照しています。',
+                    missing_reference:
+                        'この条件は、存在しないものを参照しています。',
+                    definition_changed:
+                        '共有の保存済みフィルターが変更されました。',
+                    detached:
+                        'この保存済みフィルターは削除されました。新しいフィルターとして保存できます。',
+                    reload: '再読み込み',
+                    search_placeholder: 'フィルターを検索...',
+                    empty_title: '保存済みフィルターはありません',
+                    empty_description:
+                        'フィルターを保存すると、この図で再利用できます。',
+                    no_results:
+                        '検索に一致する保存済みフィルターはありません。',
+                    clear_search: 'クリア',
+                    active: '適用中のフィルター',
+                    actions: '{{name}} の操作',
+                    apply: '適用',
+                    edit: '編集',
+                    rename: '名前を変更',
+                    duplicate: '複製',
+                    delete: '削除',
+                    delete_title: '保存済みフィルターを削除',
+                    delete_description:
+                        '保存済みフィルター「{{name}}」を削除します。',
+                    cancel: 'キャンセル',
+                    name_label: 'フィルター名',
+                    name_description:
+                        'この保存済みフィルターの名前を入力します。',
+                    create_title: 'フィルターを保存',
+                    save_as_title: '名前を付けて保存',
+                    rename_title: '保存済みフィルターの名前を変更',
+                    empty_name: '名前を入力してください。',
+                    duplicate_name:
+                        '同じ名前の保存済みフィルターが既にあります。',
+                    name_too_long: '255文字以内にしてください。',
+                    unsaved_title: '未保存の変更',
+                    unsaved_description:
+                        '現在のフィルターには、まだ保存されていない変更があります。',
+                    unsaved_confirm: '続行',
+                    unsaved_cancel: 'キャンセル',
                 },
             },
             tables_section: {
@@ -1407,6 +1466,13 @@ export const ja: LanguageTranslation = {
                 current_hint:
                     'エディタのフィルタを使います。エクスポートでは変更しません。',
                 custom_hint: 'このエクスポートだけに適用します。',
+                saved: '保存済みフィルター',
+                saved_hint:
+                    '保存済みフィルターを使います。キャンバスのフィルターは変わりません。',
+                saved_missing: 'この保存済みフィルターはもうありません。',
+                saved_invalid:
+                    'この保存済みフィルターは無効なため、エクスポートできません。',
+                saved_placeholder: '保存済みフィルターを選択',
             },
             title: 'エクスポート',
             description: 'ダイアグラムのエクスポート形式を選択してください。',

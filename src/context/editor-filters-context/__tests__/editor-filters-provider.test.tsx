@@ -26,6 +26,12 @@ const { chartDBState } = vi.hoisted(() => ({
     },
 }));
 
+vi.mock('react-i18next', () => ({
+    useTranslation: () => ({
+        t: (key: string) => key,
+    }),
+}));
+
 vi.mock('@/hooks/use-chartdb', () => ({
     useChartDB: () => ({
         diagramId: chartDBState.diagramId,

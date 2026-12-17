@@ -1,0 +1,203 @@
+{
+    "cases": [
+        {
+            "id": "simple",
+            "expectedSha256": "600ae8b62498b4e7817c080836472041332bfca416a1604b63003ea5caece96a",
+            "definition": {
+                "name": "Orders",
+                "expression": {
+                    "operator": "and",
+                    "id": "root",
+                    "kind": "group",
+                    "children": [
+                        {
+                            "value": "users",
+                            "operator": "is",
+                            "property": "name",
+                            "target": "table",
+                            "kind": "condition",
+                            "id": "cond"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "simple_reordered_keys",
+            "expectedSha256": "600ae8b62498b4e7817c080836472041332bfca416a1604b63003ea5caece96a",
+            "definition": {
+                "expression": {
+                    "children": [
+                        {
+                            "id": "cond",
+                            "kind": "condition",
+                            "target": "table",
+                            "property": "name",
+                            "operator": "is",
+                            "value": "users"
+                        }
+                    ],
+                    "kind": "group",
+                    "id": "root",
+                    "operator": "and"
+                },
+                "name": "Orders"
+            }
+        },
+        {
+            "id": "nested_groups",
+            "expectedSha256": "2c0e1c87294ec01c7fe29fd047d1cbe43f0fae7abcdb014b51a26548f515b904",
+            "definition": {
+                "name": "Nested",
+                "expression": {
+                    "kind": "group",
+                    "id": "root",
+                    "operator": "or",
+                    "children": [
+                        {
+                            "kind": "group",
+                            "id": "left",
+                            "operator": "and",
+                            "children": [
+                                {
+                                    "kind": "condition",
+                                    "id": "by-name",
+                                    "target": "table",
+                                    "property": "name",
+                                    "operator": "contains",
+                                    "value": "order"
+                                },
+                                {
+                                    "kind": "condition",
+                                    "id": "by-tag",
+                                    "target": "table",
+                                    "property": "tag",
+                                    "operator": "is_any_of",
+                                    "value": ["tag-a"]
+                                }
+                            ]
+                        },
+                        {
+                            "kind": "condition",
+                            "id": "by-area",
+                            "target": "table",
+                            "property": "area",
+                            "operator": "is_none_of",
+                            "value": ["area-1"]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "multiple_values",
+            "expectedSha256": "9c606562a1b9068670b0a11e146a06f3e46517179869fd335f9882a629c6708a",
+            "definition": {
+                "name": "Tags",
+                "expression": {
+                    "kind": "group",
+                    "id": "root",
+                    "operator": "and",
+                    "children": [
+                        {
+                            "kind": "condition",
+                            "id": "tags",
+                            "target": "table",
+                            "property": "tag",
+                            "operator": "is_all_of",
+                            "value": ["tag-b", "tag-a", "tag-c"]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "multiple_values_reversed",
+            "expectedSha256": "d99033b2f0f655f7205522530c0969d27539f03ca6c727c3d7d62ebc999874c6",
+            "definition": {
+                "name": "Tags",
+                "expression": {
+                    "kind": "group",
+                    "id": "root",
+                    "operator": "and",
+                    "children": [
+                        {
+                            "kind": "condition",
+                            "id": "tags",
+                            "target": "table",
+                            "property": "tag",
+                            "operator": "is_all_of",
+                            "value": ["tag-c", "tag-a", "tag-b"]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "accented_name",
+            "expectedSha256": "6916d089119dfc1f2e3070f1ca2f2710c26b9ddb74e8aa90612c0714f945be26",
+            "definition": {
+                "name": "Café résumé",
+                "expression": {
+                    "kind": "group",
+                    "id": "root",
+                    "operator": "and",
+                    "children": [
+                        {
+                            "kind": "condition",
+                            "id": "cond",
+                            "target": "table",
+                            "property": "name",
+                            "operator": "is",
+                            "value": "naïve"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "supplementary_plane",
+            "expectedSha256": "b923b2f650bd8487ad78e40702e48b6b2e04a83bac80e428008b9acfb5cc8810",
+            "definition": {
+                "name": "Orders 😀 𠮷",
+                "expression": {
+                    "kind": "group",
+                    "id": "root",
+                    "operator": "and",
+                    "children": [
+                        {
+                            "kind": "condition",
+                            "id": "cond",
+                            "target": "table",
+                            "property": "name",
+                            "operator": "starts_with",
+                            "value": "𐍈"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "escaped_characters",
+            "expectedSha256": "1ad093ffa79e0271d93998370d74f71ab154f8fcea229da00f77fcd2952194c6",
+            "definition": {
+                "name": "line\n\"quote\"\\slash/path\u2028\u2029sep",
+                "expression": {
+                    "kind": "group",
+                    "id": "root",
+                    "operator": "and",
+                    "children": [
+                        {
+                            "kind": "condition",
+                            "id": "cond",
+                            "target": "table",
+                            "property": "name",
+                            "operator": "is",
+                            "value": "a/b\\c\"d"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

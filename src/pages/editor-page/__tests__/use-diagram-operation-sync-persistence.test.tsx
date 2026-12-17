@@ -59,6 +59,7 @@ vi.mock('@/lib/api/diagrams', () => ({
 vi.mock('@/lib/diagram-autosave/diagram-autosave-controller', () => ({
     notifyDiagramSaveFailure: vi.fn(),
     notifyDuplicateTagNameConflict: vi.fn(),
+    notifySavedFilterConflict: vi.fn(),
 }));
 
 harness.postDiagramOperations.mockResolvedValue({

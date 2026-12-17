@@ -20,6 +20,10 @@ import {
 } from '@/lib/diagram/history-operation-settlement';
 import { getClientId } from '@/lib/realtime/client-id';
 import { runWithoutOutboundReplay } from '@/lib/realtime/diagram-sync-state';
+import {
+    isSavedFilterMutationError,
+    SavedFilterMutationError,
+} from '@/lib/domain/diagram-saved-filter';
 import type {
     RedoUndoAction,
     RedoUndoActionHandlers,
@@ -72,6 +76,9 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
         addTagAssignments,
         removeTagAssignments,
         createTagAndAssign,
+        addSavedFilters,
+        updateSavedFilter,
+        removeSavedFilters,
         replaceDiagram,
     } = useChartDB();
 
@@ -230,6 +237,45 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
                     authoritative: false,
                 });
             },
+            addSavedFilters: async ({ redoData: { filters } }) => {
+                const saved = await addSavedFilters(filters, {
+                    updateHistory: false,
+                });
+
+                if (!saved) {
+                    throw new SavedFilterMutationError('invalid');
+                }
+            },
+            updateSavedFilter: async ({ redoData }) => {
+                const result = await updateSavedFilter(
+                    redoData.filter,
+                    redoData.baseDefinition,
+                    redoData.baseDefinitionHash,
+                    { updateHistory: false }
+                );
+
+                if (result !== 'ok') {
+                    throw new SavedFilterMutationError(
+                        result === 'stale'
+                            ? 'stale'
+                            : result === 'duplicate'
+                              ? 'duplicate'
+                              : 'invalid'
+                    );
+                }
+            },
+            removeSavedFilters: async ({ redoData: { removals } }) => {
+                const removed = await removeSavedFilters(
+                    removals.map((item) => item.id),
+                    { updateHistory: false, baselines: removals }
+                );
+
+                if (removed !== 'ok') {
+                    throw new SavedFilterMutationError(
+                        removed === 'stale' ? 'stale' : 'invalid'
+                    );
+                }
+            },
         }),
         [
             addTables,
@@ -267,6 +313,9 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
             addTagAssignments,
             removeTagAssignments,
             createTagAndAssign,
+            addSavedFilters,
+            updateSavedFilter,
+            removeSavedFilters,
             replaceDiagram,
         ]
     );
@@ -479,6 +528,45 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
                     authoritative: false,
                 });
             },
+            addSavedFilters: async ({ undoData: { removals } }) => {
+                const removed = await removeSavedFilters(
+                    removals.map((item) => item.id),
+                    { updateHistory: false, baselines: removals }
+                );
+
+                if (removed !== 'ok') {
+                    throw new SavedFilterMutationError(
+                        removed === 'stale' ? 'stale' : 'invalid'
+                    );
+                }
+            },
+            updateSavedFilter: async ({ undoData }) => {
+                const result = await updateSavedFilter(
+                    undoData.filter,
+                    undoData.baseDefinition,
+                    undoData.baseDefinitionHash,
+                    { updateHistory: false }
+                );
+
+                if (result !== 'ok') {
+                    throw new SavedFilterMutationError(
+                        result === 'stale'
+                            ? 'stale'
+                            : result === 'duplicate'
+                              ? 'duplicate'
+                              : 'invalid'
+                    );
+                }
+            },
+            removeSavedFilters: async ({ undoData: { filters } }) => {
+                const restored = await addSavedFilters(filters, {
+                    updateHistory: false,
+                });
+
+                if (!restored) {
+                    throw new SavedFilterMutationError('invalid');
+                }
+            },
         }),
         [
             addTables,
@@ -515,6 +603,9 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
             updateTag,
             addTagAssignments,
             removeTagAssignments,
+            addSavedFilters,
+            updateSavedFilter,
+            removeSavedFilters,
             replaceDiagram,
         ]
     );
@@ -606,38 +697,58 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
     ]);
 
     const undo = async () => {
-        const action = undoStack.pop();
+        const action = undoStack[undoStack.length - 1];
         if (!action) {
             return;
         }
 
         const handler = undoActionHandlers[action.action];
-        addRedoAction(action);
 
-        await runWithoutOutboundReplay(() =>
-            handler?.({
-                undoData: action.undoData,
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            } as any)
-        );
+        try {
+            await runWithoutOutboundReplay(() =>
+                handler?.({
+                    undoData: action.undoData,
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                } as any)
+            );
+        } catch (error: unknown) {
+            if (isSavedFilterMutationError(error)) {
+                return;
+            }
+
+            throw error;
+        }
+
+        undoStack.pop();
+        addRedoAction(action);
         await enqueueHistoryOperation('undo', action);
     };
 
     const redo = async () => {
-        const action = redoStack.pop();
+        const action = redoStack[redoStack.length - 1];
         if (!action) {
             return;
         }
 
         const handler = redoActionHandlers[action.action];
-        addUndoAction(action);
 
-        await runWithoutOutboundReplay(() =>
-            handler?.({
-                redoData: action.redoData,
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            } as any)
-        );
+        try {
+            await runWithoutOutboundReplay(() =>
+                handler?.({
+                    redoData: action.redoData,
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                } as any)
+            );
+        } catch (error: unknown) {
+            if (isSavedFilterMutationError(error)) {
+                return;
+            }
+
+            throw error;
+        }
+
+        redoStack.pop();
+        addUndoAction(action);
         await enqueueHistoryOperation('redo', action);
     };
 

@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 export interface SplitButtonMenuItem {
     label: string;
     onSelect: () => void;
+    disabled?: boolean;
 }
 
 export interface SplitButtonProps {
@@ -21,6 +22,7 @@ export interface SplitButtonProps {
     menuItems: SplitButtonMenuItem[];
     menuAriaLabel: string;
     disabled?: boolean;
+    primaryDisabled?: boolean;
     variant?: ButtonProps['variant'];
     size?: ButtonProps['size'];
     className?: string;
@@ -33,6 +35,7 @@ export const SplitButton: React.FC<SplitButtonProps> = ({
     menuItems,
     menuAriaLabel,
     disabled = false,
+    primaryDisabled = false,
     variant = 'default',
     size = 'default',
     className,
@@ -114,7 +117,7 @@ export const SplitButton: React.FC<SplitButtonProps> = ({
                     type="button"
                     variant={variant}
                     size={size}
-                    disabled={disabled}
+                    disabled={disabled || primaryDisabled}
                     className={cn(
                         sharedButtonClass,
                         'min-w-0 flex-1 rounded-l-md rounded-r-none',
@@ -178,7 +181,7 @@ export const SplitButton: React.FC<SplitButtonProps> = ({
                 {menuItems.map((item) => (
                     <DropdownMenuItem
                         key={item.label}
-                        disabled={disabled}
+                        disabled={disabled || item.disabled === true}
                         className="justify-center rounded-none py-2 text-center"
                         style={
                             chevronColumnWidth > 0

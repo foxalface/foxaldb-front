@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TooltipProvider } from '@/components/tooltip/tooltip';
 import type { Area } from '@/lib/domain/area';
 import type { EditorSchemaOption } from '@/lib/domain/editor-filter-eligibility';
 import type { DiagramTag } from '@/lib/domain/diagram-tag';
-import type { FilterGroup } from '@/lib/domain/filter-expression';
+import {
+    listMissingFilterReferences,
+    type FilterGroup,
+} from '@/lib/domain/filter-expression';
 import { isFilterExpressionSupported } from '@/lib/domain/filter-evaluation';
 import { FilterQueryFoldoutProvider } from './filter-query-foldout-context';
 import { FilterQueryGroup } from './filter-query-group';
@@ -16,6 +19,7 @@ export interface FilterQueryBuilderProps {
     areas: readonly Area[];
     schemas: readonly EditorSchemaOption[];
     readOnly?: boolean;
+    highlightMissingReferences?: boolean;
 }
 
 export const FilterQueryBuilder: React.FC<FilterQueryBuilderProps> = ({
@@ -25,8 +29,22 @@ export const FilterQueryBuilder: React.FC<FilterQueryBuilderProps> = ({
     areas,
     schemas,
     readOnly = false,
+    highlightMissingReferences = false,
 }) => {
     const { t } = useTranslation();
+    const missingConditionIds = useMemo(() => {
+        if (!highlightMissingReferences) {
+            return undefined;
+        }
+
+        const references = listMissingFilterReferences(expression, {
+            tagIds: new Set(tags.map((tag) => tag.id)),
+            areaIds: new Set(areas.map((area) => area.id)),
+            schemaIds: new Set(schemas.map((schema) => schema.id)),
+        });
+
+        return new Set(references.map((reference) => reference.conditionId));
+    }, [areas, expression, highlightMissingReferences, schemas, tags]);
     const [changeRejected, setChangeRejected] = useState(false);
     const expressionTooComplex = !isFilterExpressionSupported(expression);
     const applyChange = (next: FilterGroup) => {
@@ -62,6 +80,7 @@ export const FilterQueryBuilder: React.FC<FilterQueryBuilderProps> = ({
                         areas={areas}
                         schemas={schemas}
                         readOnly={readOnly}
+                        missingConditionIds={missingConditionIds}
                         onChange={applyChange}
                     />
                 </div>

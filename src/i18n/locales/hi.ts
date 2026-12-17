@@ -121,6 +121,9 @@ export const hi: LanguageTranslation = {
         diagram_save: {
             failed: 'आपके बदलाव सहेजे नहीं जा सके।',
             duplicate_tag_name: 'इस नाम का टैग पहले से मौजूद है।',
+            duplicate_saved_filter_name: 'इस नाम का सहेजा फ़िल्टर पहले से है।',
+            stale_saved_filter: 'किसी और ने यह सहेजा फ़िल्टर बदल दिया।',
+            invalid_saved_filter: 'यह सहेजा फ़िल्टर अमान्य है।',
         },
 
         diagram_access: {
@@ -347,6 +350,56 @@ export const hi: LanguageTranslation = {
                         selected: '{{count}} चुने गए',
                         empty_options: 'चुनने के लिए कुछ नहीं',
                     },
+                },
+                saved: {
+                    tab_editor: 'संपादक',
+                    tab_saved: 'सहेजे गए',
+                    custom_filter: 'कस्टम फ़िल्टर',
+                    new_filter: 'नया फ़िल्टर',
+                    save: 'सहेजें',
+                    save_as: 'इस रूप में सहेजें',
+                    save_menu: 'और सहेजने के विकल्प',
+                    saved_state: 'सहेजा गया',
+                    unsaved_changes: 'बिना सहेजे बदलाव',
+                    invalid: 'अमान्य फ़िल्टर',
+                    invalid_tooltip:
+                        'यह सहेजा फ़िल्टर किसी ऐसी चीज़ को संदर्भित करता है जो अब मौजूद नहीं है।',
+                    missing_reference:
+                        'यह शर्त किसी ऐसी चीज़ को संदर्भित करती है जो अब मौजूद नहीं है।',
+                    definition_changed: 'साझा सहेजा फ़िल्टर बदल गया है।',
+                    detached:
+                        'यह सहेजा फ़िल्टर हटा दिया गया था। इसे नए फ़िल्टर के रूप में सहेजें।',
+                    reload: 'फिर लोड करें',
+                    search_placeholder: 'फ़िल्टर खोजें...',
+                    empty_title: 'कोई सहेजा फ़िल्टर नहीं',
+                    empty_description:
+                        'इस आरेख पर दोबारा इस्तेमाल करने के लिए फ़िल्टर सहेजें।',
+                    no_results: 'इस खोज से कोई सहेजा फ़िल्टर मेल नहीं खाता।',
+                    clear_search: 'साफ़ करें',
+                    active: 'सक्रिय फ़िल्टर',
+                    actions: '{{name}} की क्रियाएँ',
+                    apply: 'लागू करें',
+                    edit: 'संपादित करें',
+                    rename: 'नाम बदलें',
+                    duplicate: 'डुप्लिकेट',
+                    delete: 'हटाएँ',
+                    delete_title: 'सहेजा फ़िल्टर हटाएँ',
+                    delete_description:
+                        'सहेजा फ़िल्टर "{{name}}" हटा दिया जाएगा।',
+                    cancel: 'रद्द करें',
+                    name_label: 'फ़िल्टर का नाम',
+                    name_description: 'इस सहेजे फ़िल्टर के लिए नाम चुनें।',
+                    create_title: 'फ़िल्टर सहेजें',
+                    save_as_title: 'इस रूप में सहेजें',
+                    rename_title: 'सहेजे फ़िल्टर का नाम बदलें',
+                    empty_name: 'नाम दर्ज करें।',
+                    duplicate_name: 'इस नाम का सहेजा फ़िल्टर पहले से है।',
+                    name_too_long: 'अधिकतम 255 अक्षर लिखें।',
+                    unsaved_title: 'बिना सहेजे बदलाव',
+                    unsaved_description:
+                        'वर्तमान फ़िल्टर में ऐसे बदलाव हैं जो सहेजे नहीं गए।',
+                    unsaved_confirm: 'जारी रखें',
+                    unsaved_cancel: 'रद्द करें',
                 },
             },
             tables_section: {
@@ -1378,6 +1431,13 @@ export const hi: LanguageTranslation = {
                 current_hint:
                     'संपादक फ़िल्टर का उपयोग करता है। निर्यात उसे नहीं बदलता।',
                 custom_hint: 'केवल इस निर्यात पर लागू होता है।',
+                saved: 'सहेजा फ़िल्टर',
+                saved_hint:
+                    'सहेजे फ़िल्टर का उपयोग करता है। कैनवास फ़िल्टर नहीं बदलता।',
+                saved_missing: 'यह सहेजा फ़िल्टर अब उपलब्ध नहीं है।',
+                saved_invalid:
+                    'यह सहेजा फ़िल्टर अमान्य है और निर्यात नहीं हो सकता।',
+                saved_placeholder: 'सहेजा फ़िल्टर चुनें',
             },
             title: 'निर्यात',
             description: 'अपना डायग्राम निर्यात करने के लिए एक प्रारूप चुनें।',

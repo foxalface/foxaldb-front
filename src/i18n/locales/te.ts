@@ -122,6 +122,10 @@ export const te: LanguageTranslation = {
         diagram_save: {
             failed: 'మీ మార్పులను సేవ్ చేయలేకపోయాం.',
             duplicate_tag_name: 'ఈ పేరుతో ట్యాగ్ ఇప్పటికే ఉంది.',
+            duplicate_saved_filter_name:
+                'ఈ పేరుతో సేవ్ చేసిన ఫిల్టర్ ఇప్పటికే ఉంది.',
+            stale_saved_filter: 'వేరొకరు ఈ సేవ్ చేసిన ఫిల్టర్‌ను మార్చారు.',
+            invalid_saved_filter: 'ఈ సేవ్ చేసిన ఫిల్టర్ చెల్లదు.',
         },
 
         diagram_access: {
@@ -349,6 +353,57 @@ export const te: LanguageTranslation = {
                         selected: '{{count}} ఎంచుకున్నారు',
                         empty_options: 'ఎంచుకోవడానికి ఏమీ లేదు',
                     },
+                },
+                saved: {
+                    tab_editor: 'ఎడిటర్',
+                    tab_saved: 'సేవ్ చేసినవి',
+                    custom_filter: 'అనుకూల ఫిల్టర్',
+                    new_filter: 'కొత్త ఫిల్టర్',
+                    save: 'సేవ్ చేయి',
+                    save_as: 'ఇలా సేవ్ చేయి',
+                    save_menu: 'మరిన్ని సేవ్ చర్యలు',
+                    saved_state: 'సేవ్ అయింది',
+                    unsaved_changes: 'సేవ్ కాని మార్పులు',
+                    invalid: 'చెల్లని ఫిల్టర్',
+                    invalid_tooltip:
+                        'ఈ సేవ్ చేసిన ఫిల్టర్ ఇప్పుడు లేని దానిని సూచిస్తోంది.',
+                    missing_reference:
+                        'ఈ నిబంధన ఇప్పుడు లేని దానిని సూచిస్తోంది.',
+                    definition_changed: 'పంచుకున్న సేవ్ చేసిన ఫిల్టర్ మారింది.',
+                    detached:
+                        'ఈ సేవ్ చేసిన ఫిల్టర్ తొలగించబడింది. దీన్ని కొత్త ఫిల్టర్‌గా సేవ్ చేయండి.',
+                    reload: 'మళ్లీ లోడ్ చేయి',
+                    search_placeholder: 'ఫిల్టర్లను వెతకండి...',
+                    empty_title: 'సేవ్ చేసిన ఫిల్టర్లు లేవు',
+                    empty_description:
+                        'ఈ చిత్రంలో మళ్లీ వాడటానికి ఫిల్టర్‌ను సేవ్ చేయండి.',
+                    no_results: 'ఈ శోధనకు సరిపోయే సేవ్ చేసిన ఫిల్టర్ లేదు.',
+                    clear_search: 'తుడిచివేయి',
+                    active: 'క్రియాశీల ఫిల్టర్',
+                    actions: '{{name}} చర్యలు',
+                    apply: 'వర్తింపజేయి',
+                    edit: 'సవరించు',
+                    rename: 'పేరు మార్చు',
+                    duplicate: 'నకలు',
+                    delete: 'తొలగించు',
+                    delete_title: 'సేవ్ చేసిన ఫిల్టర్‌ను తొలగించు',
+                    delete_description:
+                        'సేవ్ చేసిన ఫిల్టర్ "{{name}}" తొలగించబడుతుంది.',
+                    cancel: 'రద్దు',
+                    name_label: 'ఫిల్టర్ పేరు',
+                    name_description: 'ఈ సేవ్ చేసిన ఫిల్టర్‌కు పేరు ఎంచుకోండి.',
+                    create_title: 'ఫిల్టర్‌ను సేవ్ చేయి',
+                    save_as_title: 'ఇలా సేవ్ చేయి',
+                    rename_title: 'సేవ్ చేసిన ఫిల్టర్ పేరు మార్చు',
+                    empty_name: 'పేరు నమోదు చేయండి.',
+                    duplicate_name:
+                        'ఈ పేరుతో సేవ్ చేసిన ఫిల్టర్ ఇప్పటికే ఉంది.',
+                    name_too_long: 'గరిష్టంగా 255 అక్షరాలు వాడండి.',
+                    unsaved_title: 'సేవ్ కాని మార్పులు',
+                    unsaved_description:
+                        'ప్రస్తుత ఫిల్టర్‌లో సేవ్ కాని మార్పులు ఉన్నాయి.',
+                    unsaved_confirm: 'కొనసాగించు',
+                    unsaved_cancel: 'రద్దు',
                 },
             },
             tables_section: {
@@ -1388,6 +1443,13 @@ export const te: LanguageTranslation = {
                 current_hint:
                     'ఎడిటర్ ఫిల్టర్‌ను ఉపయోగిస్తుంది. ఎగుమతి దాన్ని మార్చదు.',
                 custom_hint: 'ఈ ఎగుమతికి మాత్రమే వర్తిస్తుంది.',
+                saved: 'సేవ్ చేసిన ఫిల్టర్',
+                saved_hint:
+                    'సేవ్ చేసిన ఫిల్టర్‌ను వాడుతుంది. కాన్వాస్ ఫిల్టర్ మారదు.',
+                saved_missing: 'ఈ సేవ్ చేసిన ఫిల్టర్ ఇక అందుబాటులో లేదు.',
+                saved_invalid:
+                    'ఈ సేవ్ చేసిన ఫిల్టర్ చెల్లదు మరియు ఎగుమతి చేయలేం.',
+                saved_placeholder: 'సేవ్ చేసిన ఫిల్టర్‌ను ఎంచుకోండి',
             },
             title: 'ఎగుమతి',
             description:

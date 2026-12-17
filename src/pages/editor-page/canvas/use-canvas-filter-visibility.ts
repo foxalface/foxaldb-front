@@ -17,9 +17,10 @@ export const useCanvasFilterVisibility = (): CanvasFilterVisibility | null => {
         dependencies,
         tagAssignments,
         databaseType,
+        currentDiagram,
     } = useChartDB();
     const { checkIfNewTable } = useDiff();
-    const { expression, showViews } = useEditorFilters();
+    const { expression, showViews, preserveReferences } = useEditorFilters();
 
     return useMemo(() => {
         const forceShownTableIds = new Set<string>();
@@ -38,6 +39,8 @@ export const useCanvasFilterVisibility = (): CanvasFilterVisibility | null => {
             relationships,
             dependencies,
             tagAssignments,
+            tags: currentDiagram.tags,
+            areas: currentDiagram.areas,
             createdAt: new Date(0),
             updatedAt: new Date(0),
         };
@@ -47,15 +50,19 @@ export const useCanvasFilterVisibility = (): CanvasFilterVisibility | null => {
             expression,
             showViews,
             forceShownTableIds,
+            rejectMissingReferences: preserveReferences,
         });
     }, [
         tables,
         relationships,
         dependencies,
         tagAssignments,
+        currentDiagram.tags,
+        currentDiagram.areas,
         databaseType,
         expression,
         showViews,
+        preserveReferences,
         checkIfNewTable,
     ]);
 };

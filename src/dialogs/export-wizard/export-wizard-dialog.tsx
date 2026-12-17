@@ -81,6 +81,7 @@ import {
     filterNormalizationScopeFromDiagram,
     normalizeFilterExpression,
 } from '@/lib/domain/filter-expression';
+import { savedFilterCanBeApplied } from '@/lib/domain/diagram-saved-filter';
 import { projectStructuralExport } from '@/lib/domain/structural-export-projection';
 import { generateDBMLFromDiagram } from '@/lib/dbml/dbml-export/dbml-export';
 import {
@@ -228,7 +229,10 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         useState<DrizzleWizardRequestError | null>(null);
     const [isDrizzleExporting, setIsDrizzleExporting] = useState(false);
     const drizzleExportRequestIdRef = useRef(0);
-    const { expression: editorFilterExpression } = useEditorFilters();
+    const {
+        expression: editorFilterExpression,
+        preserveReferences: editorPreservesReferences,
+    } = useEditorFilters();
     const [exportFilter, setExportFilter] = useState<ExportFilterSelection>({
         kind: 'all',
     });
@@ -365,16 +369,49 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         wasDialogOpenRef.current = isOpen;
     }, [dialog.open, resetWizardState]);
 
+    const selectedSavedFilter =
+        exportFilter.kind === 'saved'
+            ? (currentDiagram.savedFilters?.find(
+                  (filter) => filter.id === exportFilter.savedFilterId
+              ) ?? null)
+            : null;
     const structuralExpression =
         exportFilter.kind === 'all'
             ? null
             : exportFilter.kind === 'current'
               ? editorFilterExpression
-              : exportFilter.expression;
+              : exportFilter.kind === 'custom'
+                ? exportFilter.expression
+                : (selectedSavedFilter?.expression ?? null);
+    const savedExportBlocked =
+        exportFilter.kind === 'saved' &&
+        (selectedSavedFilter === null ||
+            !savedFilterCanBeApplied(
+                selectedSavedFilter,
+                filterNormalizationScopeFromDiagram(currentDiagram)
+            ));
 
     const structuralProjection = useMemo(
-        () => projectStructuralExport(currentDiagram, structuralExpression),
-        [currentDiagram, structuralExpression]
+        () =>
+            savedExportBlocked
+                ? { status: 'invalid_references' as const }
+                : projectStructuralExport(
+                      currentDiagram,
+                      structuralExpression,
+                      {
+                          rejectMissingReferences:
+                              exportFilter.kind === 'saved' ||
+                              (exportFilter.kind === 'current' &&
+                                  editorPreservesReferences),
+                      }
+                  ),
+        [
+            currentDiagram,
+            editorPreservesReferences,
+            exportFilter.kind,
+            savedExportBlocked,
+            structuralExpression,
+        ]
     );
     const structuralExportDiagram =
         structuralProjection.status === 'ready'
@@ -1951,6 +1988,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                                 currentDiagram.tables,
                                 currentDiagram.databaseType
                             )}
+                            savedFilters={currentDiagram.savedFilters ?? []}
+                            diagram={currentDiagram}
                             onChange={handleExportFilterChange}
                         />
                     ) : null}

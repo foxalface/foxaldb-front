@@ -13,8 +13,21 @@ export const FilterQueryConditionStatus: React.FC<{
     condition: FilterCondition;
     activeLabel: string;
     incompleteLabel: string;
-}> = ({ condition, activeLabel, incompleteLabel }) => {
+    missingReference?: boolean;
+    missingLabel?: string;
+}> = ({
+    condition,
+    activeLabel,
+    incompleteLabel,
+    missingReference = false,
+    missingLabel = '',
+}) => {
     const complete = isFilterConditionComplete(condition);
+    const label = missingReference
+        ? missingLabel
+        : complete
+          ? activeLabel
+          : incompleteLabel;
 
     return (
         <Tooltip>
@@ -22,11 +35,12 @@ export const FilterQueryConditionStatus: React.FC<{
                 <span
                     className="flex size-7 shrink-0 items-center justify-center"
                     role="img"
-                    aria-label={complete ? activeLabel : incompleteLabel}
+                    aria-label={label}
                     data-testid={`filter-query-status-${condition.id}`}
                     data-complete={complete ? 'true' : 'false'}
+                    data-missing={missingReference ? 'true' : 'false'}
                 >
-                    {complete ? (
+                    {complete && !missingReference ? (
                         <CheckCircle2
                             className={cn(
                                 'size-3.5',
@@ -45,9 +59,7 @@ export const FilterQueryConditionStatus: React.FC<{
                     )}
                 </span>
             </TooltipTrigger>
-            <TooltipContent side="top">
-                {complete ? activeLabel : incompleteLabel}
-            </TooltipContent>
+            <TooltipContent side="top">{label}</TooltipContent>
         </Tooltip>
     );
 };

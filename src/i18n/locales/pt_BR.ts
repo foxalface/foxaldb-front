@@ -123,6 +123,10 @@ export const pt_BR: LanguageTranslation = {
         diagram_save: {
             failed: 'Não foi possível salvar suas alterações.',
             duplicate_tag_name: 'Já existe uma tag com este nome.',
+            duplicate_saved_filter_name:
+                'Já existe um filtro salvo com este nome.',
+            stale_saved_filter: 'Outra pessoa alterou este filtro salvo.',
+            invalid_saved_filter: 'Este filtro salvo é inválido.',
         },
 
         diagram_access: {
@@ -351,6 +355,56 @@ export const pt_BR: LanguageTranslation = {
                         selected: '{{count}} selecionados',
                         empty_options: 'Nada para escolher',
                     },
+                },
+                saved: {
+                    tab_editor: 'Editor',
+                    tab_saved: 'Salvos',
+                    custom_filter: 'Filtro personalizado',
+                    new_filter: 'Novo filtro',
+                    save: 'Salvar',
+                    save_as: 'Salvar como',
+                    save_menu: 'Mais ações de salvamento',
+                    saved_state: 'Salvo',
+                    unsaved_changes: 'Alterações não salvas',
+                    invalid: 'Filtro inválido',
+                    invalid_tooltip:
+                        'Este filtro salvo referencia algo que não existe mais.',
+                    missing_reference:
+                        'Esta condição referencia algo que não existe mais.',
+                    definition_changed: 'O filtro salvo compartilhado mudou.',
+                    detached:
+                        'Este filtro salvo foi excluído. Salve-o como um novo filtro.',
+                    reload: 'Recarregar',
+                    search_placeholder: 'Pesquisar filtros...',
+                    empty_title: 'Nenhum filtro salvo',
+                    empty_description:
+                        'Salve um filtro para reutilizá-lo neste diagrama.',
+                    no_results: 'Nenhum filtro salvo corresponde à pesquisa.',
+                    clear_search: 'Limpar',
+                    active: 'Filtro ativo',
+                    actions: 'Ações para {{name}}',
+                    apply: 'Aplicar',
+                    edit: 'Editar',
+                    rename: 'Renomear',
+                    duplicate: 'Duplicar',
+                    delete: 'Excluir',
+                    delete_title: 'Excluir filtro salvo',
+                    delete_description:
+                        'O filtro salvo "{{name}}" será excluído.',
+                    cancel: 'Cancelar',
+                    name_label: 'Nome do filtro',
+                    name_description: 'Escolha um nome para este filtro salvo.',
+                    create_title: 'Salvar filtro',
+                    save_as_title: 'Salvar como',
+                    rename_title: 'Renomear filtro salvo',
+                    empty_name: 'Informe um nome.',
+                    duplicate_name: 'Já existe um filtro salvo com este nome.',
+                    name_too_long: 'Use no máximo 255 caracteres.',
+                    unsaved_title: 'Alterações não salvas',
+                    unsaved_description:
+                        'O filtro atual tem alterações que não foram salvas.',
+                    unsaved_confirm: 'Continuar',
+                    unsaved_cancel: 'Cancelar',
                 },
             },
             tables_section: {
@@ -1400,6 +1454,12 @@ export const pt_BR: LanguageTranslation = {
                 current_hint:
                     'Usa o filtro do editor. A exportação não o altera.',
                 custom_hint: 'Vale apenas para esta exportação.',
+                saved: 'Filtro salvo',
+                saved_hint: 'Usa um filtro salvo. O filtro da tela não muda.',
+                saved_missing: 'Este filtro salvo não está mais disponível.',
+                saved_invalid:
+                    'Este filtro salvo é inválido e não pode ser exportado.',
+                saved_placeholder: 'Escolha um filtro salvo',
             },
             title: 'Exportar',
             description: 'Escolha um formato para exportar seu diagrama.',

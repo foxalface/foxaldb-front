@@ -127,6 +127,11 @@ export const de: LanguageTranslation = {
             failed: 'Änderungen konnten nicht gespeichert werden.',
             duplicate_tag_name:
                 'Ein Tag mit diesem Namen ist bereits vorhanden.',
+            duplicate_saved_filter_name:
+                'Ein gespeicherter Filter mit diesem Namen existiert bereits.',
+            stale_saved_filter:
+                'Jemand anders hat diesen gespeicherten Filter geändert.',
+            invalid_saved_filter: 'Dieser gespeicherte Filter ist ungültig.',
         },
 
         diagram_access: {
@@ -359,6 +364,60 @@ export const de: LanguageTranslation = {
                         selected: '{{count}} ausgewählt',
                         empty_options: 'Nichts auswählbar',
                     },
+                },
+                saved: {
+                    tab_editor: 'Editor',
+                    tab_saved: 'Gespeichert',
+                    custom_filter: 'Benutzerdefinierter Filter',
+                    new_filter: 'Neuer Filter',
+                    save: 'Speichern',
+                    save_as: 'Speichern unter',
+                    save_menu: 'Weitere Speicheraktionen',
+                    saved_state: 'Gespeichert',
+                    unsaved_changes: 'Nicht gespeicherte Änderungen',
+                    invalid: 'Ungültiger Filter',
+                    invalid_tooltip:
+                        'Dieser gespeicherte Filter verweist auf etwas, das nicht mehr existiert.',
+                    missing_reference:
+                        'Diese Bedingung verweist auf etwas, das nicht mehr existiert.',
+                    definition_changed:
+                        'Der gemeinsame gespeicherte Filter wurde geändert.',
+                    detached:
+                        'Dieser gespeicherte Filter wurde gelöscht. Speichere ihn als neuen Filter.',
+                    reload: 'Neu laden',
+                    search_placeholder: 'Filter suchen...',
+                    empty_title: 'Keine gespeicherten Filter',
+                    empty_description:
+                        'Speichere einen Filter, um ihn in diesem Diagramm wiederzuverwenden.',
+                    no_results:
+                        'Kein gespeicherter Filter entspricht der Suche.',
+                    clear_search: 'Zurücksetzen',
+                    active: 'Aktiver Filter',
+                    actions: 'Aktionen für {{name}}',
+                    apply: 'Anwenden',
+                    edit: 'Bearbeiten',
+                    rename: 'Umbenennen',
+                    duplicate: 'Duplizieren',
+                    delete: 'Löschen',
+                    delete_title: 'Gespeicherten Filter löschen',
+                    delete_description:
+                        'Der gespeicherte Filter „{{name}}“ wird gelöscht.',
+                    cancel: 'Abbrechen',
+                    name_label: 'Filtername',
+                    name_description:
+                        'Wähle einen Namen für diesen gespeicherten Filter.',
+                    create_title: 'Filter speichern',
+                    save_as_title: 'Speichern unter',
+                    rename_title: 'Gespeicherten Filter umbenennen',
+                    empty_name: 'Gib einen Namen ein.',
+                    duplicate_name:
+                        'Ein gespeicherter Filter mit diesem Namen existiert bereits.',
+                    name_too_long: 'Verwende höchstens 255 Zeichen.',
+                    unsaved_title: 'Nicht gespeicherte Änderungen',
+                    unsaved_description:
+                        'Der aktuelle Filter enthält Änderungen, die nicht gespeichert wurden.',
+                    unsaved_confirm: 'Fortfahren',
+                    unsaved_cancel: 'Abbrechen',
                 },
             },
             tables_section: {
@@ -1426,6 +1485,14 @@ export const de: LanguageTranslation = {
                 current_hint:
                     'Verwendet den Editorfilter. Der Export ändert ihn nicht.',
                 custom_hint: 'Gilt nur für diesen Export.',
+                saved: 'Gespeicherter Filter',
+                saved_hint:
+                    'Verwendet einen gespeicherten Filter. Der Canvas-Filter bleibt unverändert.',
+                saved_missing:
+                    'Dieser gespeicherte Filter ist nicht mehr verfügbar.',
+                saved_invalid:
+                    'Dieser gespeicherte Filter ist ungültig und kann nicht exportiert werden.',
+                saved_placeholder: 'Gespeicherten Filter wählen',
             },
             title: 'Exportieren',
             description:

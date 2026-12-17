@@ -20,6 +20,12 @@ import type {
 import { canonicalizeTagAssignments } from '@/lib/domain/diagram-tag';
 import { tagNameComparisonKey } from '@/lib/domain/tag-name';
 import {
+    canonicalSavedFilterDefinition,
+    parseSavedFilter,
+    validateSavedFilterName,
+    type DiagramSavedFilter,
+} from '@/lib/domain/diagram-saved-filter';
+import {
     attachStoredTags,
     tagAssignmentFromRow,
     tagFromRow,
@@ -805,6 +811,153 @@ export const StorageProvider: React.FC<
             [db]
         );
 
+    const savedFilterStorageError = (code: string): Error => {
+        const error = new Error(code);
+        error.name = 'SavedFilterStorageError';
+
+        return error;
+    };
+
+    const addSavedFilters: StorageContext['addSavedFilters'] = useCallback(
+        async ({ diagramId, filters, updatedAt }) => {
+            await db.transaction('rw', db.diagrams, async () => {
+                const diagram = await db.diagrams.get(diagramId);
+
+                if (!diagram) {
+                    throw savedFilterStorageError('missing_diagram');
+                }
+
+                const next: DiagramSavedFilter[] = [
+                    ...(diagram.savedFilters ?? []),
+                ];
+
+                for (const filter of filters) {
+                    const parsed = parseSavedFilter(filter, next);
+
+                    if (!parsed) {
+                        const name = validateSavedFilterName(filter.name, next);
+
+                        throw savedFilterStorageError(
+                            next.some((item) => item.id === filter.id)
+                                ? 'conflicting_entity'
+                                : name.status === 'duplicate'
+                                  ? 'duplicate_saved_filter_name'
+                                  : 'invalid_saved_filter'
+                        );
+                    }
+
+                    next.push(parsed);
+                }
+
+                await db.diagrams.update(diagramId, {
+                    savedFilters: next,
+                    updatedAt,
+                });
+            });
+        },
+        [db]
+    );
+
+    const updateSavedFilter: StorageContext['updateSavedFilter'] = useCallback(
+        async ({ diagramId, filter, baseDefinition, updatedAt }) => {
+            await db.transaction('rw', db.diagrams, async () => {
+                const diagram = await db.diagrams.get(diagramId);
+
+                if (!diagram) {
+                    throw savedFilterStorageError('missing_diagram');
+                }
+
+                const current = diagram.savedFilters ?? [];
+                const existing = current.find((item) => item.id === filter.id);
+
+                if (!existing) {
+                    throw savedFilterStorageError('missing_saved_filter');
+                }
+
+                if (
+                    canonicalSavedFilterDefinition(existing) !== baseDefinition
+                ) {
+                    if (
+                        canonicalSavedFilterDefinition(existing) ===
+                        canonicalSavedFilterDefinition(filter)
+                    ) {
+                        return;
+                    }
+
+                    throw savedFilterStorageError('stale_saved_filter');
+                }
+
+                const others = current.filter((item) => item.id !== filter.id);
+                const parsed = parseSavedFilter(filter, others);
+
+                if (!parsed) {
+                    const name = validateSavedFilterName(filter.name, others);
+
+                    throw savedFilterStorageError(
+                        name.status === 'duplicate'
+                            ? 'duplicate_saved_filter_name'
+                            : 'invalid_saved_filter'
+                    );
+                }
+
+                await db.diagrams.update(diagramId, {
+                    savedFilters: [...others, parsed],
+                    updatedAt,
+                });
+            });
+        },
+        [db]
+    );
+
+    const removeSavedFilters: StorageContext['removeSavedFilters'] =
+        useCallback(
+            async ({
+                diagramId,
+                savedFilterIds,
+                baseDefinitions,
+                updatedAt,
+            }) => {
+                await db.transaction('rw', db.diagrams, async () => {
+                    const diagram = await db.diagrams.get(diagramId);
+
+                    if (!diagram) {
+                        throw savedFilterStorageError('missing_diagram');
+                    }
+
+                    const current = diagram.savedFilters ?? [];
+                    const idSet = new Set(savedFilterIds);
+                    let matched = 0;
+
+                    for (const item of current) {
+                        if (!idSet.has(item.id)) {
+                            continue;
+                        }
+
+                        if (
+                            baseDefinitions[item.id] !==
+                            canonicalSavedFilterDefinition(item)
+                        ) {
+                            throw savedFilterStorageError('stale_saved_filter');
+                        }
+
+                        matched += 1;
+                    }
+
+                    if (matched !== savedFilterIds.length) {
+                        throw savedFilterStorageError('missing_saved_filter');
+                    }
+
+                    await db.diagrams.update(diagramId, {
+                        savedFilters: current.filter(
+                            (item) => !idSet.has(item.id)
+                        ),
+                        updatedAt,
+                    });
+                });
+            },
+            [db]
+        );
+
     const deleteDiagramTagAssignments: StorageContext['deleteDiagramTagAssignments'] =
         useCallback(
             async (diagramId) => {
@@ -828,6 +981,7 @@ export const StorageProvider: React.FC<
                     databaseEdition: diagram.databaseEdition,
                     createdAt: diagram.createdAt,
                     updatedAt: diagram.updatedAt,
+                    savedFilters: diagram.savedFilters ?? [],
                 })
             );
 
@@ -1030,6 +1184,7 @@ export const StorageProvider: React.FC<
             });
             diagram.tags = attached.tags;
             diagram.tagAssignments = attached.tagAssignments;
+            diagram.savedFilters = diagram.savedFilters ?? [];
 
             return diagram;
         },
@@ -1162,6 +1317,9 @@ export const StorageProvider: React.FC<
                 deleteTagAssignment,
                 listTagAssignments,
                 deleteDiagramTagAssignments,
+                addSavedFilters,
+                updateSavedFilter,
+                removeSavedFilters,
             }}
         >
             {children}

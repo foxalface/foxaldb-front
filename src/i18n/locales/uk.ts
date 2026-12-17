@@ -122,6 +122,10 @@ export const uk: LanguageTranslation = {
         diagram_save: {
             failed: 'Не вдалося зберегти зміни.',
             duplicate_tag_name: 'Тег із такою назвою вже існує.',
+            duplicate_saved_filter_name:
+                'Збережений фільтр із такою назвою вже є.',
+            stale_saved_filter: 'Цей збережений фільтр змінив хтось інший.',
+            invalid_saved_filter: 'Цей збережений фільтр недійсний.',
         },
 
         diagram_access: {
@@ -348,6 +352,57 @@ export const uk: LanguageTranslation = {
                         selected: 'Вибрано: {{count}}',
                         empty_options: 'Нічого вибирати',
                     },
+                },
+                saved: {
+                    tab_editor: 'Редактор',
+                    tab_saved: 'Збережені',
+                    custom_filter: 'Користувацький фільтр',
+                    new_filter: 'Новий фільтр',
+                    save: 'Зберегти',
+                    save_as: 'Зберегти як',
+                    save_menu: 'Інші дії збереження',
+                    saved_state: 'Збережено',
+                    unsaved_changes: 'Незбережені зміни',
+                    invalid: 'Недійсний фільтр',
+                    invalid_tooltip:
+                        'Цей збережений фільтр посилається на те, чого більше немає.',
+                    missing_reference:
+                        'Ця умова посилається на те, чого більше немає.',
+                    definition_changed: 'Спільний збережений фільтр змінено.',
+                    detached:
+                        'Цей збережений фільтр видалено. Збережіть його як новий.',
+                    reload: 'Оновити',
+                    search_placeholder: 'Пошук фільтрів...',
+                    empty_title: 'Немає збережених фільтрів',
+                    empty_description:
+                        'Збережіть фільтр, щоб використати його на цій діаграмі.',
+                    no_results: 'Жоден збережений фільтр не відповідає пошуку.',
+                    clear_search: 'Очистити',
+                    active: 'Активний фільтр',
+                    actions: 'Дії для {{name}}',
+                    apply: 'Застосувати',
+                    edit: 'Змінити',
+                    rename: 'Перейменувати',
+                    duplicate: 'Дублювати',
+                    delete: 'Видалити',
+                    delete_title: 'Видалити збережений фільтр',
+                    delete_description:
+                        'Збережений фільтр «{{name}}» буде видалено.',
+                    cancel: 'Скасувати',
+                    name_label: 'Назва фільтра',
+                    name_description:
+                        'Виберіть назву для цього збереженого фільтра.',
+                    create_title: 'Зберегти фільтр',
+                    save_as_title: 'Зберегти як',
+                    rename_title: 'Перейменувати збережений фільтр',
+                    empty_name: 'Введіть назву.',
+                    duplicate_name: 'Збережений фільтр із такою назвою вже є.',
+                    name_too_long: 'Не більше ніж 255 символів.',
+                    unsaved_title: 'Незбережені зміни',
+                    unsaved_description:
+                        'У поточному фільтрі є незбережені зміни.',
+                    unsaved_confirm: 'Продовжити',
+                    unsaved_cancel: 'Скасувати',
                 },
             },
             tables_section: {
@@ -1387,6 +1442,13 @@ export const uk: LanguageTranslation = {
                 current_hint:
                     'Використовує фільтр редактора. Експорт його не змінює.',
                 custom_hint: 'Діє лише для цього експорту.',
+                saved: 'Збережений фільтр',
+                saved_hint:
+                    'Використовує збережений фільтр. Фільтр полотна не змінюється.',
+                saved_missing: 'Цей збережений фільтр більше недоступний.',
+                saved_invalid:
+                    'Цей збережений фільтр недійсний і не може бути експортований.',
+                saved_placeholder: 'Виберіть збережений фільтр',
             },
             title: 'Експорт',
             description: 'Виберіть формат для експорту діаграми.',

@@ -1,7 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import { generateClientOperationId } from '@/lib/utils';
 import { bumpRecoveryEpoch } from './online-confirmed-document';
-
 export type OnlineOperationStatus =
     | 'queued'
     | 'inflight'

@@ -123,6 +123,10 @@ export const es: LanguageTranslation = {
         diagram_save: {
             failed: 'No se pudieron guardar los cambios.',
             duplicate_tag_name: 'Ya existe una etiqueta con este nombre.',
+            duplicate_saved_filter_name:
+                'Ya existe un filtro guardado con este nombre.',
+            stale_saved_filter: 'Otra persona cambió este filtro guardado.',
+            invalid_saved_filter: 'Este filtro guardado no es válido.',
         },
 
         diagram_access: {
@@ -352,6 +356,60 @@ export const es: LanguageTranslation = {
                         selected: '{{count}} seleccionados',
                         empty_options: 'Nada que elegir',
                     },
+                },
+                saved: {
+                    tab_editor: 'Editor',
+                    tab_saved: 'Guardados',
+                    custom_filter: 'Filtro personalizado',
+                    new_filter: 'Nuevo filtro',
+                    save: 'Guardar',
+                    save_as: 'Guardar como',
+                    save_menu: 'Más acciones de guardado',
+                    saved_state: 'Guardado',
+                    unsaved_changes: 'Cambios sin guardar',
+                    invalid: 'Filtro no válido',
+                    invalid_tooltip:
+                        'Este filtro guardado hace referencia a algo que ya no existe.',
+                    missing_reference:
+                        'Esta condición hace referencia a algo que ya no existe.',
+                    definition_changed:
+                        'El filtro guardado compartido ha cambiado.',
+                    detached:
+                        'Este filtro guardado se eliminó. Guárdalo como un filtro nuevo.',
+                    reload: 'Recargar',
+                    search_placeholder: 'Buscar filtros...',
+                    empty_title: 'No hay filtros guardados',
+                    empty_description:
+                        'Guarda un filtro para reutilizarlo en este diagrama.',
+                    no_results:
+                        'Ningún filtro guardado coincide con la búsqueda.',
+                    clear_search: 'Borrar',
+                    active: 'Filtro activo',
+                    actions: 'Acciones para {{name}}',
+                    apply: 'Aplicar',
+                    edit: 'Editar',
+                    rename: 'Renombrar',
+                    duplicate: 'Duplicar',
+                    delete: 'Eliminar',
+                    delete_title: 'Eliminar filtro guardado',
+                    delete_description:
+                        'Se eliminará el filtro guardado «{{name}}».',
+                    cancel: 'Cancelar',
+                    name_label: 'Nombre del filtro',
+                    name_description:
+                        'Elige un nombre para este filtro guardado.',
+                    create_title: 'Guardar filtro',
+                    save_as_title: 'Guardar como',
+                    rename_title: 'Renombrar filtro guardado',
+                    empty_name: 'Escribe un nombre.',
+                    duplicate_name:
+                        'Ya existe un filtro guardado con este nombre.',
+                    name_too_long: 'Usa 255 caracteres como máximo.',
+                    unsaved_title: 'Cambios sin guardar',
+                    unsaved_description:
+                        'El filtro actual tiene cambios que no se han guardado.',
+                    unsaved_confirm: 'Continuar',
+                    unsaved_cancel: 'Cancelar',
                 },
             },
             tables_section: {
@@ -1405,6 +1463,13 @@ export const es: LanguageTranslation = {
                 current_hint:
                     'Usa el filtro del editor. La exportación no lo cambia.',
                 custom_hint: 'Se aplica solo a esta exportación.',
+                saved: 'Filtro guardado',
+                saved_hint:
+                    'Usa un filtro guardado. El filtro del lienzo no cambia.',
+                saved_missing: 'Este filtro guardado ya no está disponible.',
+                saved_invalid:
+                    'Este filtro guardado no es válido y no se puede exportar.',
+                saved_placeholder: 'Elige un filtro guardado',
             },
             title: 'Exportar',
             description: 'Elija un formato para exportar su diagrama.',

@@ -5,6 +5,7 @@ import type { DBField } from './domain/db-field';
 import type { DBIndex } from './domain/db-index';
 import type { DBRelationship } from './domain/db-relationship';
 import type { DBTable } from './domain/db-table';
+import { remapSavedFilter } from './domain/diagram-saved-filter';
 import { canonicalizeTagAssignments } from './domain/diagram-tag';
 import type { DiagramTag, DiagramTagAssignment } from './domain/diagram-tag';
 import type { Diagram } from './domain/diagram';
@@ -62,6 +63,10 @@ const generateIdsMapFromDiagram = (
 
     diagram.tags?.forEach((tag) => {
         idsMap.set(tag.id, generateId());
+    });
+
+    diagram.savedFilters?.forEach((filter) => {
+        idsMap.set(filter.id, generateId());
     });
 
     diagram.tagAssignments?.forEach((assignment) => {
@@ -315,9 +320,15 @@ export const cloneDiagram = (
                     assignment !== null
             ) ?? [];
 
+    const savedFilters =
+        diagram.savedFilters?.map((filter) =>
+            remapSavedFilter(filter, idsMap, generateId)
+        ) ?? [];
+
     const clonedDiagram = canonicalizeTagAssignments({
         ...diagram,
         id: diagramId,
+        savedFilters,
         dependencies,
         relationships,
         tables,

@@ -151,6 +151,22 @@ const shouldPostDiagramSyncEvent = (event: ChartDBEvent): boolean => {
             return event.data.assignments.length > 0;
         case 'remove_tag_assignments':
             return event.data.assignmentIds.length > 0;
+        case 'add_saved_filters':
+            return event.data.filters.length > 0;
+        case 'remove_saved_filters':
+            return (
+                event.data.savedFilterIds.length > 0 &&
+                event.data.savedFilterIds.every(
+                    (id) =>
+                        event.data.baseDefinitionHashes[id]?.length === 64 &&
+                        event.data.baseDefinitions[id]?.length > 0
+                )
+            );
+        case 'update_saved_filter':
+            return (
+                event.data.id.length > 0 &&
+                event.data.baseDefinitionHash.length > 0
+            );
         case 'apply_operation_batch':
             return event.data.actions.length > 0;
         case 'load_diagram':
@@ -497,6 +513,19 @@ export const useDiagramOperationSync = (): void => {
                     UPDATE_TAG_DEBOUNCE_MS,
                     `tag:${event.data.id}`
                 );
+                return;
+            }
+
+            if (
+                event.action === 'add_saved_filters' ||
+                event.action === 'remove_saved_filters' ||
+                event.action === 'update_saved_filter'
+            ) {
+                postOperation({
+                    action: event.action,
+                    data: event.data,
+                    clientId: getClientId(),
+                });
             }
         },
         [onlineDiagramId, diagramAccess, isAuthenticated, isLoading, user]

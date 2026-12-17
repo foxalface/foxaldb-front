@@ -18,6 +18,10 @@ import type {
     DiagramTag,
     DiagramTagAssignment,
 } from '@/lib/domain/diagram-tag';
+import type {
+    DiagramSavedFilter,
+    SavedFilterDefinitionBaseline,
+} from '@/lib/domain/diagram-saved-filter';
 
 export type ChartDBEventType =
     | 'update_diagram_name'
@@ -44,6 +48,9 @@ export type ChartDBEventType =
     | 'remove_tags'
     | 'add_tag_assignments'
     | 'remove_tag_assignments'
+    | 'add_saved_filters'
+    | 'update_saved_filter'
+    | 'remove_saved_filters'
     | 'apply_operation_batch'
     | 'load_diagram';
 
@@ -162,6 +169,29 @@ export type RemoveTagAssignmentsEvent = ChartDBEventBase<
     { assignmentIds: string[] }
 >;
 
+export type AddSavedFiltersEvent = ChartDBEventBase<
+    'add_saved_filters',
+    { filters: DiagramSavedFilter[] }
+>;
+
+export type UpdateSavedFilterEvent = ChartDBEventBase<
+    'update_saved_filter',
+    {
+        id: string;
+        filter: DiagramSavedFilter;
+        baseDefinitionHash: string;
+    }
+>;
+
+export type RemoveSavedFiltersEvent = ChartDBEventBase<
+    'remove_saved_filters',
+    {
+        savedFilterIds: string[];
+        baseDefinitionHashes: Record<string, string>;
+        baseDefinitions: Record<string, string>;
+    }
+>;
+
 export type ApplyOperationBatchEvent = ChartDBEventBase<
     'apply_operation_batch',
     {
@@ -206,6 +236,9 @@ export type ChartDBEvent =
     | RemoveTagsEvent
     | AddTagAssignmentsEvent
     | RemoveTagAssignmentsEvent
+    | AddSavedFiltersEvent
+    | UpdateSavedFilterEvent
+    | RemoveSavedFiltersEvent
     | ApplyOperationBatchEvent
     | LoadDiagramEvent;
 
@@ -487,6 +520,23 @@ export interface ChartDBContext {
         },
         options?: { updateHistory: boolean }
     ) => Promise<boolean>;
+    addSavedFilters: (
+        filters: DiagramSavedFilter[],
+        options?: { updateHistory: boolean }
+    ) => Promise<boolean>;
+    updateSavedFilter: (
+        filter: DiagramSavedFilter,
+        baseDefinition: string,
+        baseDefinitionHash: string,
+        options?: { updateHistory: boolean }
+    ) => Promise<'ok' | 'stale' | 'duplicate' | 'invalid'>;
+    removeSavedFilters: (
+        savedFilterIds: string[],
+        options?: {
+            updateHistory?: boolean;
+            baselines?: readonly SavedFilterDefinitionBaseline[];
+        }
+    ) => Promise<'ok' | 'stale' | 'invalid'>;
 
     // Custom type operations
     createCustomType: (
@@ -624,6 +674,9 @@ export const chartDBContext = createContext<ChartDBContext>({
     addTagAssignments: emptyFn,
     removeTagAssignments: emptyFn,
     createTagAndAssign: emptyFn,
+    addSavedFilters: emptyFn,
+    updateSavedFilter: emptyFn,
+    removeSavedFilters: emptyFn,
 
     // Custom type operations
     createCustomType: emptyFn,

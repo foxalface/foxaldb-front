@@ -12,6 +12,11 @@ import type {
     DiagramTag,
     DiagramTagAssignment,
 } from '@/lib/domain/diagram-tag';
+import {
+    canonicalSavedFilterDefinition,
+    parseSavedFilter,
+    type DiagramSavedFilter,
+} from '@/lib/domain/diagram-saved-filter';
 import type { Note } from '@/lib/domain/note';
 import { DatabaseType } from '@/lib/domain/database-type';
 import { dbIndexSchema } from '@/lib/domain/db-index';
@@ -339,6 +344,109 @@ const assignmentIdsFor = (
         .filter(predicate)
         .map((assignment) => assignment.id);
 
+const readSavedFilter = (value: unknown): DiagramSavedFilter => {
+    const parsed = parseSavedFilter(value);
+
+    if (!parsed) {
+        throw new CommittedActionApplyError('invalid_saved_filter');
+    }
+
+    return parsed;
+};
+
+const addSavedFilters = (
+    diagram: Diagram,
+    data: Record<string, unknown>
+): Diagram => {
+    const incoming = records(data.filters).map((filter) =>
+        readSavedFilter(filter)
+    );
+    let next = diagram.savedFilters ?? [];
+
+    for (const filter of incoming) {
+        const existing = next.find((item) => item.id === filter.id);
+
+        if (!existing) {
+            next = [...next, filter];
+            continue;
+        }
+
+        if (
+            canonicalSavedFilterDefinition(existing) !==
+            canonicalSavedFilterDefinition(filter)
+        ) {
+            throw new CommittedActionApplyError('conflicting_entity');
+        }
+    }
+
+    return { ...diagram, savedFilters: next };
+};
+
+const updateSavedFilter = (
+    diagram: Diagram,
+    data: Record<string, unknown>
+): Diagram => {
+    const filter = readSavedFilter(data.filter);
+    const id = requireId(data.id);
+
+    if (filter.id !== id) {
+        throw new CommittedActionApplyError('invalid_saved_filter');
+    }
+
+    const current = diagram.savedFilters ?? [];
+    const existing = current.find((item) => item.id === id);
+
+    if (!existing) {
+        throw new CommittedActionApplyError('missing_operation_target');
+    }
+
+    if (
+        canonicalSavedFilterDefinition(existing) ===
+        canonicalSavedFilterDefinition(filter)
+    ) {
+        return diagram;
+    }
+
+    const baseDefinitionHash = data.baseDefinitionHash;
+
+    if (typeof baseDefinitionHash !== 'string') {
+        throw new CommittedActionApplyError('invalid_saved_filter');
+    }
+
+    return {
+        ...diagram,
+        savedFilters: current.map((item) => (item.id === id ? filter : item)),
+    };
+};
+
+const removeSavedFilters = (
+    diagram: Diagram,
+    data: Record<string, unknown>
+): Diagram => {
+    const ids = new Set(stringIds(data.savedFilterIds));
+    const bases = isRecord(data.baseDefinitions) ? data.baseDefinitions : null;
+
+    return {
+        ...diagram,
+        savedFilters: (diagram.savedFilters ?? []).filter((filter) => {
+            if (!ids.has(filter.id)) {
+                return true;
+            }
+
+            if (bases === null) {
+                return false;
+            }
+
+            const expected = bases[filter.id];
+
+            return (
+                typeof expected !== 'string' ||
+                canonicalSavedFilterDefinition(filter) !== expected
+            );
+        }),
+    };
+};
+
 /**
  * Applies the actions the server actually committed.
  * A snapshot boundary cannot be applied as a patch.
@@ -604,6 +712,12 @@ const applyOne = (diagram: Diagram, action: CommittedAction): Diagram => {
             };
         case 'remove_tag_assignments':
             return removeAssignments(diagram, stringIds(data.assignmentIds));
+        case 'add_saved_filters':
+            return addSavedFilters(diagram, data);
+        case 'update_saved_filter':
+            return updateSavedFilter(diagram, data);
+        case 'remove_saved_filters':
+            return removeSavedFilters(diagram, data);
         default:
             throw new CommittedActionApplyError(
                 `unknown_action:${action.action}`

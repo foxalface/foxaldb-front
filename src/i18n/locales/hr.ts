@@ -121,6 +121,11 @@ export const hr: LanguageTranslation = {
         diagram_save: {
             failed: 'Promjene nije moguće spremiti.',
             duplicate_tag_name: 'Oznaka s tim nazivom već postoji.',
+            duplicate_saved_filter_name:
+                'Spremljeni filtar s tim nazivom već postoji.',
+            stale_saved_filter:
+                'Netko drugi je promijenio ovaj spremljeni filtar.',
+            invalid_saved_filter: 'Ovaj spremljeni filtar nije valjan.',
         },
 
         diagram_access: {
@@ -348,6 +353,60 @@ export const hr: LanguageTranslation = {
                         selected: 'Odabrano: {{count}}',
                         empty_options: 'Nema što odabrati',
                     },
+                },
+                saved: {
+                    tab_editor: 'Uređivač',
+                    tab_saved: 'Spremljeni',
+                    custom_filter: 'Prilagođeni filtar',
+                    new_filter: 'Novi filtar',
+                    save: 'Spremi',
+                    save_as: 'Spremi kao',
+                    save_menu: 'Dodatne radnje spremanja',
+                    saved_state: 'Spremljeno',
+                    unsaved_changes: 'Nespremljene promjene',
+                    invalid: 'Nevaljani filtar',
+                    invalid_tooltip:
+                        'Ovaj spremljeni filtar upućuje na nešto što više ne postoji.',
+                    missing_reference:
+                        'Ovaj uvjet upućuje na nešto što više ne postoji.',
+                    definition_changed:
+                        'Dijeljeni spremljeni filtar je promijenjen.',
+                    detached:
+                        'Ovaj spremljeni filtar je obrisan. Spremite ga kao novi filtar.',
+                    reload: 'Učitaj ponovo',
+                    search_placeholder: 'Pretraži filtre...',
+                    empty_title: 'Nema spremljenih filtara',
+                    empty_description:
+                        'Spremite filtar da biste ga ponovo upotrijebili na ovom dijagramu.',
+                    no_results:
+                        'Nijedan spremljeni filtar ne odgovara pretrazi.',
+                    clear_search: 'Očisti',
+                    active: 'Aktivni filtar',
+                    actions: 'Radnje za {{name}}',
+                    apply: 'Primijeni',
+                    edit: 'Uredi',
+                    rename: 'Preimenuj',
+                    duplicate: 'Dupliciraj',
+                    delete: 'Izbriši',
+                    delete_title: 'Izbriši spremljeni filtar',
+                    delete_description:
+                        'Spremljeni filtar "{{name}}" bit će izbrisan.',
+                    cancel: 'Odustani',
+                    name_label: 'Naziv filtra',
+                    name_description:
+                        'Odaberite naziv za ovaj spremljeni filtar.',
+                    create_title: 'Spremi filtar',
+                    save_as_title: 'Spremi kao',
+                    rename_title: 'Preimenuj spremljeni filtar',
+                    empty_name: 'Unesite naziv.',
+                    duplicate_name:
+                        'Spremljeni filtar s tim nazivom već postoji.',
+                    name_too_long: 'Koristite najviše 255 znakova.',
+                    unsaved_title: 'Nespremljene promjene',
+                    unsaved_description:
+                        'Trenutni filtar ima promjene koje nisu spremljene.',
+                    unsaved_confirm: 'Nastavi',
+                    unsaved_cancel: 'Odustani',
                 },
             },
             tables_section: {
@@ -1387,6 +1446,13 @@ export const hr: LanguageTranslation = {
                 all_hint: 'Izvozi cijeli dijagram.',
                 current_hint: 'Koristi filtar uređivača. Izvoz ga ne mijenja.',
                 custom_hint: 'Vrijedi samo za ovaj izvoz.',
+                saved: 'Spremljeni filtar',
+                saved_hint:
+                    'Koristi spremljeni filtar. Filtar platna se ne mijenja.',
+                saved_missing: 'Ovaj spremljeni filtar više nije dostupan.',
+                saved_invalid:
+                    'Ovaj spremljeni filtar nije valjan i ne može se izvesti.',
+                saved_placeholder: 'Odaberite spremljeni filtar',
             },
             title: 'Izvoz',
             description: 'Odaberite format za izvoz dijagrama.',

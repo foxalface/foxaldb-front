@@ -13,6 +13,10 @@ import type {
     DiagramTagAssignment,
 } from '@/lib/domain/diagram-tag';
 import type { Diagram } from '@/lib/domain/diagram';
+import type {
+    DiagramSavedFilter,
+    SavedFilterDefinitionBaseline,
+} from '@/lib/domain/diagram-saved-filter';
 
 type Action = keyof ChartDBContext;
 
@@ -257,6 +261,30 @@ type RedoUndoActionRemoveTagAssignments = RedoUndoActionBase<
     { assignments: DiagramTagAssignment[] }
 >;
 
+type SavedFilterHistoryPayload = {
+    filter: DiagramSavedFilter;
+    baseDefinition: string;
+    baseDefinitionHash: string;
+};
+
+type RedoUndoActionAddSavedFilters = RedoUndoActionBase<
+    'addSavedFilters',
+    { filters: DiagramSavedFilter[] },
+    { removals: SavedFilterDefinitionBaseline[] }
+>;
+
+type RedoUndoActionUpdateSavedFilter = RedoUndoActionBase<
+    'updateSavedFilter',
+    SavedFilterHistoryPayload,
+    SavedFilterHistoryPayload
+>;
+
+type RedoUndoActionRemoveSavedFilters = RedoUndoActionBase<
+    'removeSavedFilters',
+    { removals: SavedFilterDefinitionBaseline[] },
+    { filters: DiagramSavedFilter[] }
+>;
+
 type RedoUndoActionReplaceDiagram = RedoUndoActionBase<
     'replaceDiagram',
     { diagram: Diagram },
@@ -299,6 +327,9 @@ export type RedoUndoAction =
     | RedoUndoActionAddTagAssignments
     | RedoUndoActionCreateTagAndAssign
     | RedoUndoActionRemoveTagAssignments
+    | RedoUndoActionAddSavedFilters
+    | RedoUndoActionUpdateSavedFilter
+    | RedoUndoActionRemoveSavedFilters
     | RedoUndoActionReplaceDiagram;
 
 export type RedoActionData<T extends Action> = Extract<

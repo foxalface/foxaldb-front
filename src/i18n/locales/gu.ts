@@ -123,6 +123,9 @@ export const gu: LanguageTranslation = {
         diagram_save: {
             failed: 'તમારા ફેરફારો સાચવી શકાયા નહીં.',
             duplicate_tag_name: 'આ નામનો ટૅગ પહેલેથી છે.',
+            duplicate_saved_filter_name: 'આ નામનું સાચવેલું ફિલ્ટર પહેલેથી છે.',
+            stale_saved_filter: 'બીજા કોઈએ આ સાચવેલું ફિલ્ટર બદલ્યું.',
+            invalid_saved_filter: 'આ સાચવેલું ફિલ્ટર અમાન્ય છે.',
         },
 
         diagram_access: {
@@ -348,6 +351,57 @@ export const gu: LanguageTranslation = {
                         selected: '{{count}} પસંદ',
                         empty_options: 'પસંદ કરવા માટે કંઈ નથી',
                     },
+                },
+                saved: {
+                    tab_editor: 'સંપાદક',
+                    tab_saved: 'સાચવેલા',
+                    custom_filter: 'કસ્ટમ ફિલ્ટર',
+                    new_filter: 'નવું ફિલ્ટર',
+                    save: 'સાચવો',
+                    save_as: 'આ રૂપે સાચવો',
+                    save_menu: 'વધુ સાચવવાની ક્રિયાઓ',
+                    saved_state: 'સાચવેલું',
+                    unsaved_changes: 'ન સાચવેલા ફેરફારો',
+                    invalid: 'અમાન્ય ફિલ્ટર',
+                    invalid_tooltip:
+                        'આ સાચવેલું ફિલ્ટર એવી વસ્તુનો સંદર્ભ આપે છે જે હવે નથી.',
+                    missing_reference:
+                        'આ શરત એવી વસ્તુનો સંદર્ભ આપે છે જે હવે નથી.',
+                    definition_changed:
+                        'શેર કરેલું સાચવેલું ફિલ્ટર બદલાયું છે.',
+                    detached:
+                        'આ સાચવેલું ફિલ્ટર કાઢી નાખ્યું હતું. તેને નવા ફિલ્ટર તરીકે સાચવો.',
+                    reload: 'ફરી લોડ કરો',
+                    search_placeholder: 'ફિલ્ટર શોધો...',
+                    empty_title: 'કોઈ સાચવેલું ફિલ્ટર નથી',
+                    empty_description:
+                        'આ આકૃતિમાં ફરી વાપરવા માટે ફિલ્ટર સાચવો.',
+                    no_results: 'આ શોધ સાથે કોઈ સાચવેલું ફિલ્ટર મેળ ખાતું નથી.',
+                    clear_search: 'સાફ કરો',
+                    active: 'સક્રિય ફિલ્ટર',
+                    actions: '{{name}} માટેની ક્રિયાઓ',
+                    apply: 'લાગુ કરો',
+                    edit: 'સંપાદિત કરો',
+                    rename: 'નામ બદલો',
+                    duplicate: 'નકલ',
+                    delete: 'કાઢી નાખો',
+                    delete_title: 'સાચવેલું ફિલ્ટર કાઢી નાખો',
+                    delete_description:
+                        'સાચવેલું ફિલ્ટર "{{name}}" કાઢી નાખવામાં આવશે.',
+                    cancel: 'રદ કરો',
+                    name_label: 'ફિલ્ટરનું નામ',
+                    name_description: 'આ સાચવેલા ફિલ્ટર માટે નામ પસંદ કરો.',
+                    create_title: 'ફિલ્ટર સાચવો',
+                    save_as_title: 'આ રૂપે સાચવો',
+                    rename_title: 'સાચવેલા ફિલ્ટરનું નામ બદલો',
+                    empty_name: 'નામ દાખલ કરો.',
+                    duplicate_name: 'આ નામનું સાચવેલું ફિલ્ટર પહેલેથી છે.',
+                    name_too_long: 'વધુમાં વધુ 255 અક્ષરો વાપરો.',
+                    unsaved_title: 'ન સાચવેલા ફેરફારો',
+                    unsaved_description:
+                        'વર્તમાન ફિલ્ટરમાં ન સાચવેલા ફેરફારો છે.',
+                    unsaved_confirm: 'ચાલુ રાખો',
+                    unsaved_cancel: 'રદ કરો',
                 },
             },
             tables_section: {
@@ -1362,6 +1416,13 @@ export const gu: LanguageTranslation = {
                 all_hint: 'આખો ડાયાગ્રામ નિકાસ કરે છે.',
                 current_hint: 'એડિટર ફિલ્ટર વાપરે છે. નિકાસ તેને બદલતી નથી.',
                 custom_hint: 'ફક્ત આ નિકાસને લાગુ પડે છે.',
+                saved: 'સાચવેલું ફિલ્ટર',
+                saved_hint:
+                    'સાચવેલું ફિલ્ટર વાપરે છે. કેન્વાસનું ફિલ્ટર બદલાતું નથી.',
+                saved_missing: 'આ સાચવેલું ફિલ્ટર હવે ઉપલબ્ધ નથી.',
+                saved_invalid:
+                    'આ સાચવેલું ફિલ્ટર અમાન્ય છે અને નિકાસ થઈ શકતું નથી.',
+                saved_placeholder: 'સાચવેલું ફિલ્ટર પસંદ કરો',
             },
             title: 'નિકાસ',
             description:

@@ -122,6 +122,10 @@ export const ar: LanguageTranslation = {
         diagram_save: {
             failed: 'تعذر حفظ التغييرات.',
             duplicate_tag_name: 'يوجد وسم بهذا الاسم بالفعل.',
+            duplicate_saved_filter_name:
+                'يوجد بالفعل عامل تصفية محفوظ بهذا الاسم.',
+            stale_saved_filter: 'غيّر شخص آخر عامل التصفية المحفوظ هذا.',
+            invalid_saved_filter: 'عامل التصفية المحفوظ هذا غير صالح.',
         },
 
         diagram_access: {
@@ -347,6 +351,56 @@ export const ar: LanguageTranslation = {
                         selected: 'تم تحديد {{count}}',
                         empty_options: 'لا يوجد ما يمكن اختياره',
                     },
+                },
+                saved: {
+                    tab_editor: 'المحرر',
+                    tab_saved: 'المحفوظة',
+                    custom_filter: 'عامل تصفية مخصص',
+                    new_filter: 'عامل تصفية جديد',
+                    save: 'حفظ',
+                    save_as: 'حفظ باسم',
+                    save_menu: 'مزيد من إجراءات الحفظ',
+                    saved_state: 'محفوظ',
+                    unsaved_changes: 'تغييرات غير محفوظة',
+                    invalid: 'عامل تصفية غير صالح',
+                    invalid_tooltip:
+                        'يشير عامل التصفية المحفوظ هذا إلى عنصر لم يعد موجودًا.',
+                    missing_reference:
+                        'يشير هذا الشرط إلى عنصر لم يعد موجودًا.',
+                    definition_changed: 'تغيّر عامل التصفية المحفوظ المشترك.',
+                    detached:
+                        'حُذف عامل التصفية المحفوظ هذا. يمكن حفظه كعامل تصفية جديد.',
+                    reload: 'إعادة التحميل',
+                    search_placeholder: 'البحث في عوامل التصفية...',
+                    empty_title: 'لا توجد عوامل تصفية محفوظة',
+                    empty_description:
+                        'احفظ عامل تصفية لإعادة استخدامه في هذا المخطط.',
+                    no_results: 'لا يطابق أي عامل تصفية محفوظ هذا البحث.',
+                    clear_search: 'مسح',
+                    active: 'عامل التصفية النشط',
+                    actions: 'إجراءات {{name}}',
+                    apply: 'تطبيق',
+                    edit: 'تحرير',
+                    rename: 'إعادة التسمية',
+                    duplicate: 'تكرار',
+                    delete: 'حذف',
+                    delete_title: 'حذف عامل التصفية المحفوظ',
+                    delete_description:
+                        'سيُحذف عامل التصفية المحفوظ "{{name}}".',
+                    cancel: 'إلغاء',
+                    name_label: 'اسم عامل التصفية',
+                    name_description: 'اختر اسمًا لعامل التصفية المحفوظ هذا.',
+                    create_title: 'حفظ عامل التصفية',
+                    save_as_title: 'حفظ باسم',
+                    rename_title: 'إعادة تسمية عامل التصفية المحفوظ',
+                    empty_name: 'أدخل اسمًا.',
+                    duplicate_name: 'يوجد بالفعل عامل تصفية محفوظ بهذا الاسم.',
+                    name_too_long: 'استخدم 255 حرفًا كحد أقصى.',
+                    unsaved_title: 'تغييرات غير محفوظة',
+                    unsaved_description:
+                        'يحتوي عامل التصفية الحالي على تغييرات لم تُحفظ.',
+                    unsaved_confirm: 'متابعة',
+                    unsaved_cancel: 'إلغاء',
                 },
             },
             tables_section: {
@@ -1366,6 +1420,13 @@ export const ar: LanguageTranslation = {
                 all_hint: 'يصدّر المخطط بالكامل.',
                 current_hint: 'يستخدم مرشح المحرر. لا يغيّره التصدير.',
                 custom_hint: 'ينطبق على هذا التصدير فقط.',
+                saved: 'عامل تصفية محفوظ',
+                saved_hint:
+                    'يستخدم عامل تصفية محفوظًا. لا يتغير عامل تصفية اللوحة.',
+                saved_missing: 'لم يعد عامل التصفية المحفوظ هذا متاحًا.',
+                saved_invalid:
+                    'عامل التصفية المحفوظ هذا غير صالح ولا يمكن تصديره.',
+                saved_placeholder: 'اختر عامل تصفية محفوظًا',
             },
             title: 'تصدير',
             description: 'اختر تنسيقًا لتصدير مخططك.',

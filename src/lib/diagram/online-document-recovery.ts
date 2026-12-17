@@ -35,7 +35,10 @@ import {
     operationErrorCode,
 } from './operation-errors';
 import { settleHistoryOperation } from './history-operation-settlement';
-import { notifyDuplicateTagNameConflict } from '@/lib/diagram-autosave/diagram-autosave-controller';
+import {
+    notifyDuplicateTagNameConflict,
+    notifySavedFilterConflict,
+} from '@/lib/diagram-autosave/diagram-autosave-controller';
 
 let recoveryTail: Promise<void> = Promise.resolve();
 
@@ -222,8 +225,18 @@ const retryInFlight = async (
 
             settleHistoryOperation(row.clientOperationId, 'rejected');
 
-            if (operationErrorCode(error) === 'duplicate_tag_name') {
+            const rejectionCode = operationErrorCode(error);
+
+            if (rejectionCode === 'duplicate_tag_name') {
                 notifyDuplicateTagNameConflict();
+            }
+
+            if (
+                rejectionCode === 'duplicate_saved_filter_name' ||
+                rejectionCode === 'stale_saved_filter' ||
+                rejectionCode === 'invalid_saved_filter'
+            ) {
+                notifySavedFilterConflict(rejectionCode);
             }
 
             await publishQueue(diagramId, 'rejected');

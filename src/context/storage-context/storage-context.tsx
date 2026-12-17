@@ -12,6 +12,7 @@ import type {
     DiagramTag,
     DiagramTagAssignment,
 } from '@/lib/domain/diagram-tag';
+import type { DiagramSavedFilter } from '@/lib/domain/diagram-saved-filter';
 
 export interface StorageContext {
     // Config operations
@@ -181,6 +182,24 @@ export interface StorageContext {
     }) => Promise<void>;
     listTagAssignments: (diagramId: string) => Promise<DiagramTagAssignment[]>;
     deleteDiagramTagAssignments: (diagramId: string) => Promise<void>;
+
+    addSavedFilters: (params: {
+        diagramId: string;
+        filters: DiagramSavedFilter[];
+        updatedAt: Date;
+    }) => Promise<void>;
+    updateSavedFilter: (params: {
+        diagramId: string;
+        filter: DiagramSavedFilter;
+        baseDefinition: string;
+        updatedAt: Date;
+    }) => Promise<void>;
+    removeSavedFilters: (params: {
+        diagramId: string;
+        savedFilterIds: string[];
+        baseDefinitions: Record<string, string>;
+        updatedAt: Date;
+    }) => Promise<void>;
 }
 
 export const storageInitialValue: StorageContext = {
@@ -250,6 +269,9 @@ export const storageInitialValue: StorageContext = {
     deleteTagAssignment: emptyFn,
     listTagAssignments: emptyFn,
     deleteDiagramTagAssignments: emptyFn,
+    addSavedFilters: emptyFn,
+    updateSavedFilter: emptyFn,
+    removeSavedFilters: emptyFn,
 };
 
 export const storageContext =

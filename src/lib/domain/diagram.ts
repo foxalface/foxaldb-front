@@ -14,6 +14,8 @@ import type { Note } from './note';
 import { noteSchema } from './note';
 import type { DiagramTag, DiagramTagAssignment } from './diagram-tag';
 import { diagramTagAssignmentSchema, diagramTagSchema } from './diagram-tag';
+import type { DiagramSavedFilter } from './diagram-saved-filter';
+import { parseSavedFilters } from './diagram-saved-filter';
 
 export interface Diagram {
     id: string;
@@ -28,6 +30,7 @@ export interface Diagram {
     notes?: Note[];
     tags?: DiagramTag[];
     tagAssignments?: DiagramTagAssignment[];
+    savedFilters?: DiagramSavedFilter[];
     createdAt: Date;
     updatedAt: Date;
 }
@@ -45,6 +48,23 @@ export const diagramSchema: z.ZodType<Diagram> = z.object({
     notes: z.array(noteSchema).optional(),
     tags: z.array(diagramTagSchema).optional().default([]),
     tagAssignments: z.array(diagramTagAssignmentSchema).optional().default([]),
+    savedFilters: z
+        .unknown()
+        .optional()
+        .transform((value, context) => {
+            const parsed = parseSavedFilters(value);
+
+            if (!parsed) {
+                context.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    message: 'invalid_saved_filter',
+                });
+
+                return z.NEVER;
+            }
+
+            return parsed;
+        }),
     createdAt: z.date(),
     updatedAt: z.date(),
 });

@@ -121,6 +121,9 @@ export const vi: LanguageTranslation = {
         diagram_save: {
             failed: 'Không thể lưu thay đổi của bạn.',
             duplicate_tag_name: 'Đã có một thẻ với tên này.',
+            duplicate_saved_filter_name: 'Đã có bộ lọc đã lưu với tên này.',
+            stale_saved_filter: 'Người khác đã thay đổi bộ lọc đã lưu này.',
+            invalid_saved_filter: 'Bộ lọc đã lưu này không hợp lệ.',
         },
 
         diagram_access: {
@@ -347,6 +350,54 @@ export const vi: LanguageTranslation = {
                         selected: 'Đã chọn {{count}}',
                         empty_options: 'Không có gì để chọn',
                     },
+                },
+                saved: {
+                    tab_editor: 'Trình chỉnh sửa',
+                    tab_saved: 'Đã lưu',
+                    custom_filter: 'Bộ lọc tùy chỉnh',
+                    new_filter: 'Bộ lọc mới',
+                    save: 'Lưu',
+                    save_as: 'Lưu thành',
+                    save_menu: 'Thêm thao tác lưu',
+                    saved_state: 'Đã lưu',
+                    unsaved_changes: 'Thay đổi chưa lưu',
+                    invalid: 'Bộ lọc không hợp lệ',
+                    invalid_tooltip:
+                        'Bộ lọc đã lưu này tham chiếu đến thứ không còn tồn tại.',
+                    missing_reference:
+                        'Điều kiện này tham chiếu đến thứ không còn tồn tại.',
+                    definition_changed: 'Bộ lọc đã lưu dùng chung đã thay đổi.',
+                    detached:
+                        'Bộ lọc đã lưu này đã bị xóa. Hãy lưu thành bộ lọc mới.',
+                    reload: 'Tải lại',
+                    search_placeholder: 'Tìm bộ lọc...',
+                    empty_title: 'Không có bộ lọc đã lưu',
+                    empty_description: 'Lưu bộ lọc để dùng lại trên sơ đồ này.',
+                    no_results: 'Không có bộ lọc đã lưu nào khớp với tìm kiếm.',
+                    clear_search: 'Xóa',
+                    active: 'Bộ lọc đang dùng',
+                    actions: 'Thao tác cho {{name}}',
+                    apply: 'Áp dụng',
+                    edit: 'Sửa',
+                    rename: 'Đổi tên',
+                    duplicate: 'Nhân bản',
+                    delete: 'Xóa',
+                    delete_title: 'Xóa bộ lọc đã lưu',
+                    delete_description: 'Bộ lọc đã lưu "{{name}}" sẽ bị xóa.',
+                    cancel: 'Hủy',
+                    name_label: 'Tên bộ lọc',
+                    name_description: 'Chọn tên cho bộ lọc đã lưu này.',
+                    create_title: 'Lưu bộ lọc',
+                    save_as_title: 'Lưu thành',
+                    rename_title: 'Đổi tên bộ lọc đã lưu',
+                    empty_name: 'Nhập tên.',
+                    duplicate_name: 'Đã có bộ lọc đã lưu với tên này.',
+                    name_too_long: 'Dùng tối đa 255 ký tự.',
+                    unsaved_title: 'Thay đổi chưa lưu',
+                    unsaved_description:
+                        'Bộ lọc hiện tại có thay đổi chưa được lưu.',
+                    unsaved_confirm: 'Tiếp tục',
+                    unsaved_cancel: 'Hủy',
                 },
             },
             tables_section: {
@@ -1381,6 +1432,13 @@ export const vi: LanguageTranslation = {
                 current_hint:
                     'Dùng bộ lọc của trình chỉnh sửa. Việc xuất không thay đổi nó.',
                 custom_hint: 'Chỉ áp dụng cho lần xuất này.',
+                saved: 'Bộ lọc đã lưu',
+                saved_hint:
+                    'Dùng một bộ lọc đã lưu. Bộ lọc trên khung vẽ không đổi.',
+                saved_missing: 'Bộ lọc đã lưu này không còn dùng được.',
+                saved_invalid:
+                    'Bộ lọc đã lưu này không hợp lệ và không thể xuất.',
+                saved_placeholder: 'Chọn bộ lọc đã lưu',
             },
             title: 'Xuất',
             description: 'Chọn định dạng để xuất sơ đồ của bạn.',

@@ -1,5 +1,6 @@
 import type { RedoUndoAction } from '@/context/history-context/redo-undo-action';
 import type { DBTable } from '@/lib/domain/db-table';
+import { savedFilterRemovalData } from '@/lib/domain/diagram-saved-filter';
 import type { CommittedAction } from './apply-committed-actions';
 
 const action = (
@@ -495,6 +496,40 @@ export const historyActionToBatch = (
                       'remove_tag_assignments',
                       { assignmentIds: entry.redoData.assignmentIds }
                   );
+        case 'addSavedFilters':
+            return direction === 'undo'
+                ? whenPresent(
+                      entry.undoData.removals,
+                      'remove_saved_filters',
+                      savedFilterRemovalData(entry.undoData.removals)
+                  )
+                : whenPresent(entry.redoData.filters, 'add_saved_filters', {
+                      filters: entry.redoData.filters,
+                  });
+        case 'removeSavedFilters':
+            return direction === 'undo'
+                ? whenPresent(entry.undoData.filters, 'add_saved_filters', {
+                      filters: entry.undoData.filters,
+                  })
+                : whenPresent(
+                      entry.redoData.removals,
+                      'remove_saved_filters',
+                      savedFilterRemovalData(entry.redoData.removals)
+                  );
+        case 'updateSavedFilter':
+            return [
+                action('update_saved_filter', {
+                    id: entry.redoData.filter.id,
+                    filter:
+                        direction === 'undo'
+                            ? entry.undoData.filter
+                            : entry.redoData.filter,
+                    baseDefinitionHash:
+                        direction === 'undo'
+                            ? entry.undoData.baseDefinitionHash
+                            : entry.redoData.baseDefinitionHash,
+                }),
+            ];
         case 'replaceDiagram':
             return [
                 action('replace_document', {

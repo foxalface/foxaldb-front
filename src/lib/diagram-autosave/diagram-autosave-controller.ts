@@ -31,6 +31,7 @@ type AutosaveSnapshotContent = Pick<
     | 'notes'
     | 'tags'
     | 'tagAssignments'
+    | 'savedFilters'
 >;
 
 interface ObservedDiagram {
@@ -56,6 +57,7 @@ const toAutosaveSnapshot = (diagram: {
     notes: NonNullable<Diagram['notes']>;
     tags: NonNullable<Diagram['tags']>;
     tagAssignments: NonNullable<Diagram['tagAssignments']>;
+    savedFilters: NonNullable<Diagram['savedFilters']>;
 }): string => JSON.stringify(diagram satisfies AutosaveSnapshotContent);
 
 export const diagramAutosavePayload = (diagram: Diagram): string => {
@@ -73,6 +75,7 @@ export const diagramAutosavePayload = (diagram: Diagram): string => {
         notes: canonical.notes ?? [],
         tags: canonical.tags ?? [],
         tagAssignments: canonical.tagAssignments ?? [],
+        savedFilters: canonical.savedFilters ?? [],
     });
 };
 
@@ -109,6 +112,8 @@ class DiagramAutosaveController {
 
     private duplicateTagNameNotifier: (() => void) | null = null;
 
+    private savedFilterConflictNotifier: ((code: string) => void) | null = null;
+
     private failureNotifiedForEpisode = false;
 
     setFailureNotifier(notifier: (() => void) | null): void {
@@ -119,8 +124,18 @@ class DiagramAutosaveController {
         this.duplicateTagNameNotifier = notifier;
     }
 
+    setSavedFilterConflictNotifier(
+        notifier: ((code: string) => void) | null
+    ): void {
+        this.savedFilterConflictNotifier = notifier;
+    }
+
     notifyDuplicateTagName(): void {
         this.duplicateTagNameNotifier?.();
+    }
+
+    notifySavedFilterConflict(code: string): void {
+        this.savedFilterConflictNotifier?.(code);
     }
 
     notifySaveFailureNow(): void {
@@ -509,6 +524,16 @@ export const configureDiagramAutosaveDuplicateTagNotifier = (
 
 export const notifyDuplicateTagNameConflict = (): void => {
     controller.notifyDuplicateTagName();
+};
+
+export const configureSavedFilterConflictNotifier = (
+    notifier: ((code: string) => void) | null
+): void => {
+    controller.setSavedFilterConflictNotifier(notifier);
+};
+
+export const notifySavedFilterConflict = (code: string): void => {
+    controller.notifySavedFilterConflict(code);
 };
 
 export const notifyDiagramSaveFailure = (): void => {

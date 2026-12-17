@@ -38,6 +38,16 @@ import {
     type DiagramTagAssignment,
 } from '@/lib/domain/diagram-tag';
 import { prepareNewTags, validateTagName } from '@/lib/domain/tag-name';
+import {
+    canonicalSavedFilterDefinition,
+    parseSavedFilter,
+    savedFilterDefinitionBaseline,
+    savedFilterDefinitionHash,
+    savedFilterRemovalData,
+    validateSavedFilterName,
+    type DiagramSavedFilter,
+    type SavedFilterDefinitionBaseline,
+} from '@/lib/domain/diagram-saved-filter';
 import { storageInitialValue } from '../storage-context/storage-context';
 import { useDiff } from '../diff-context/use-diff';
 import { buildRemoveTablesOperationData } from '@/lib/realtime/remove-tables-operation';
@@ -96,10 +106,15 @@ export const ChartDBProvider: React.FC<
     const [tagAssignments, setTagAssignments] = useState<
         DiagramTagAssignment[]
     >(diagram?.tagAssignments ?? []);
+    const [savedFilters, setSavedFilters] = useState<DiagramSavedFilter[]>(
+        diagram?.savedFilters ?? []
+    );
     const tagsRef = useRef(tags);
     tagsRef.current = tags;
     const tagAssignmentsRef = useRef(tagAssignments);
     tagAssignmentsRef.current = tagAssignments;
+    const savedFiltersRef = useRef(savedFilters);
+    savedFiltersRef.current = savedFilters;
     const tablesRef = useRef(tables);
     tablesRef.current = tables;
     const relationshipsRef = useRef(relationships);
@@ -241,6 +256,7 @@ export const ChartDBProvider: React.FC<
             notes,
             tags,
             tagAssignments,
+            savedFilters,
         }),
         [
             diagramId,
@@ -255,6 +271,7 @@ export const ChartDBProvider: React.FC<
             notes,
             tags,
             tagAssignments,
+            savedFilters,
             diagramCreatedAt,
             diagramUpdatedAt,
         ]
@@ -263,6 +280,7 @@ export const ChartDBProvider: React.FC<
     const clearDiagramData: ChartDBContext['clearDiagramData'] =
         useCallback(async () => {
             const updatedAt = new Date();
+            const removedSavedFilters = savedFiltersRef.current;
             setTables([]);
             setRelationships([]);
             setDependencies([]);
@@ -271,13 +289,30 @@ export const ChartDBProvider: React.FC<
             setNotes([]);
             setTags([]);
             setTagAssignments([]);
+            setSavedFilters([]);
             setDiagramUpdatedAt(updatedAt);
 
             resetRedoStack();
             resetUndoStack();
 
+            if (!readonly && removedSavedFilters.length > 0) {
+                events.emit({
+                    action: 'remove_saved_filters',
+                    data: savedFilterRemovalData(
+                        await Promise.all(
+                            removedSavedFilters.map((filter) =>
+                                savedFilterDefinitionBaseline(filter)
+                            )
+                        )
+                    ),
+                });
+            }
+
             await Promise.all([
-                db.updateDiagram({ id: diagramId, attributes: { updatedAt } }),
+                db.updateDiagram({
+                    id: diagramId,
+                    attributes: { updatedAt, savedFilters: [] },
+                }),
                 db.deleteDiagramTables(diagramId),
                 db.deleteDiagramRelationships(diagramId),
                 db.deleteDiagramDependencies(diagramId),
@@ -287,7 +322,7 @@ export const ChartDBProvider: React.FC<
                 db.deleteDiagramTags(diagramId),
                 db.deleteDiagramTagAssignments(diagramId),
             ]);
-        }, [db, diagramId, resetRedoStack, resetUndoStack]);
+        }, [db, diagramId, events, readonly, resetRedoStack, resetUndoStack]);
 
     const deleteDiagram: ChartDBContext['deleteDiagram'] =
         useCallback(async () => {
@@ -303,6 +338,7 @@ export const ChartDBProvider: React.FC<
             setNotes([]);
             setTags([]);
             setTagAssignments([]);
+            setSavedFilters([]);
             resetRedoStack();
             resetUndoStack();
 
@@ -2419,6 +2455,7 @@ export const ChartDBProvider: React.FC<
             const canonicalTags = canonicalizeTagAssignments(diagram);
             setTags(canonicalTags.tags ?? []);
             setTagAssignments(canonicalTags.tagAssignments ?? []);
+            setSavedFilters(diagram.savedFilters ?? []);
 
             events.emit({ action: 'load_diagram', data: { diagram } });
 
@@ -2444,6 +2481,7 @@ export const ChartDBProvider: React.FC<
             setNotes,
             setTags,
             setTagAssignments,
+            setSavedFilters,
             resetRedoStack,
             resetUndoStack,
         ]
@@ -3072,6 +3110,244 @@ export const ChartDBProvider: React.FC<
             ]
         );
 
+    const addSavedFilters: ChartDBContext['addSavedFilters'] = useCallback(
+        async (filters, options = { updateHistory: true }) => {
+            if (readonly || filters.length === 0) {
+                return false;
+            }
+
+            let existing = savedFiltersRef.current;
+            const accepted: DiagramSavedFilter[] = [];
+
+            for (const filter of filters) {
+                const parsed = parseSavedFilter(filter, existing);
+
+                if (!parsed) {
+                    return false;
+                }
+
+                accepted.push(parsed);
+                existing = [...existing, parsed];
+            }
+
+            const updatedAt = new Date();
+
+            try {
+                await db.addSavedFilters({
+                    diagramId,
+                    filters: accepted,
+                    updatedAt,
+                });
+            } catch {
+                return false;
+            }
+
+            setSavedFilters(existing);
+            setDiagramUpdatedAt(updatedAt);
+            events.emit({
+                action: 'add_saved_filters',
+                data: { filters: accepted },
+            });
+
+            if (options.updateHistory) {
+                addUndoAction({
+                    action: 'addSavedFilters',
+                    redoData: { filters: accepted },
+                    undoData: {
+                        removals: await Promise.all(
+                            accepted.map((filter) =>
+                                savedFilterDefinitionBaseline(filter)
+                            )
+                        ),
+                    },
+                });
+                resetRedoStack();
+            }
+
+            return true;
+        },
+        [addUndoAction, db, diagramId, events, readonly, resetRedoStack]
+    );
+
+    const updateSavedFilter: ChartDBContext['updateSavedFilter'] = useCallback(
+        async (
+            filter,
+            baseDefinition,
+            baseDefinitionHash,
+            options = { updateHistory: true }
+        ) => {
+            if (readonly) {
+                return 'invalid';
+            }
+
+            const current = savedFiltersRef.current;
+            const previous = current.find((item) => item.id === filter.id);
+
+            if (!previous) {
+                return 'invalid';
+            }
+
+            const previousDefinition = canonicalSavedFilterDefinition(previous);
+            const nextDefinition = canonicalSavedFilterDefinition(filter);
+
+            if (previousDefinition !== baseDefinition) {
+                return previousDefinition === nextDefinition ? 'ok' : 'stale';
+            }
+
+            if (previousDefinition === nextDefinition) {
+                return 'ok';
+            }
+
+            const others = current.filter((item) => item.id !== filter.id);
+            const parsed = parseSavedFilter(filter, others);
+
+            if (!parsed) {
+                return validateSavedFilterName(filter.name, others).status ===
+                    'duplicate'
+                    ? 'duplicate'
+                    : 'invalid';
+            }
+
+            const updatedAt = new Date();
+
+            try {
+                await db.updateSavedFilter({
+                    diagramId,
+                    filter: parsed,
+                    baseDefinition,
+                    updatedAt,
+                });
+            } catch (error: unknown) {
+                const message = error instanceof Error ? error.message : '';
+
+                if (message === 'stale_saved_filter') {
+                    return 'stale';
+                }
+
+                if (message === 'duplicate_saved_filter_name') {
+                    return 'duplicate';
+                }
+
+                return 'invalid';
+            }
+
+            const nextHash = await savedFilterDefinitionHash(parsed);
+            setSavedFilters([...others, parsed]);
+            setDiagramUpdatedAt(updatedAt);
+            events.emit({
+                action: 'update_saved_filter',
+                data: {
+                    id: parsed.id,
+                    filter: parsed,
+                    baseDefinitionHash,
+                },
+            });
+
+            if (options.updateHistory) {
+                addUndoAction({
+                    action: 'updateSavedFilter',
+                    redoData: {
+                        filter: parsed,
+                        baseDefinition,
+                        baseDefinitionHash,
+                    },
+                    undoData: {
+                        filter: previous,
+                        baseDefinition: nextDefinition,
+                        baseDefinitionHash: nextHash,
+                    },
+                });
+                resetRedoStack();
+            }
+
+            return 'ok';
+        },
+        [addUndoAction, db, diagramId, events, readonly, resetRedoStack]
+    );
+
+    const removeSavedFilters: ChartDBContext['removeSavedFilters'] =
+        useCallback(
+            async (savedFilterIds, options = { updateHistory: true }) => {
+                if (readonly || savedFilterIds.length === 0) {
+                    return 'invalid';
+                }
+
+                const idSet = new Set(savedFilterIds);
+                const removed = savedFiltersRef.current.filter((filter) =>
+                    idSet.has(filter.id)
+                );
+
+                if (removed.length !== savedFilterIds.length) {
+                    return 'invalid';
+                }
+
+                const baselines =
+                    options.baselines ??
+                    (await Promise.all(
+                        removed.map((filter) =>
+                            savedFilterDefinitionBaseline(filter)
+                        )
+                    ));
+                const baselineById = new Map(
+                    baselines.map((baseline) => [baseline.id, baseline])
+                );
+
+                const matched: SavedFilterDefinitionBaseline[] = [];
+
+                for (const filter of removed) {
+                    const baseline = baselineById.get(filter.id);
+
+                    if (
+                        baseline === undefined ||
+                        canonicalSavedFilterDefinition(filter) !==
+                            baseline.baseDefinition
+                    ) {
+                        return 'stale';
+                    }
+
+                    matched.push(baseline);
+                }
+
+                const updatedAt = new Date();
+                const removal = savedFilterRemovalData(matched);
+
+                try {
+                    await db.removeSavedFilters({
+                        diagramId,
+                        savedFilterIds: removal.savedFilterIds,
+                        baseDefinitions: removal.baseDefinitions,
+                        updatedAt,
+                    });
+                } catch (error: unknown) {
+                    return error instanceof Error &&
+                        error.message === 'stale_saved_filter'
+                        ? 'stale'
+                        : 'invalid';
+                }
+
+                setSavedFilters((current) =>
+                    current.filter((filter) => !idSet.has(filter.id))
+                );
+                setDiagramUpdatedAt(updatedAt);
+                events.emit({
+                    action: 'remove_saved_filters',
+                    data: removal,
+                });
+
+                if (options.updateHistory) {
+                    addUndoAction({
+                        action: 'removeSavedFilters',
+                        redoData: { removals: matched },
+                        undoData: { filters: removed },
+                    });
+                    resetRedoStack();
+                }
+
+                return 'ok';
+            },
+            [addUndoAction, db, diagramId, events, readonly, resetRedoStack]
+        );
+
     const addTagAssignments: ChartDBContext['addTagAssignments'] = useCallback(
         async (assignments, options = { updateHistory: true }) => {
             if (assignments.length === 0) {
@@ -3261,6 +3537,9 @@ export const ChartDBProvider: React.FC<
                 addTagAssignments,
                 removeTagAssignments,
                 createTagAndAssign,
+                addSavedFilters,
+                updateSavedFilter,
+                removeSavedFilters,
             }}
         >
             {children}

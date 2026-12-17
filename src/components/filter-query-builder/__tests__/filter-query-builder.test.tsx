@@ -337,16 +337,12 @@ describe('FilterQueryBuilder', () => {
         const rootOperator = screen.getByTestId(
             /^filter-query-group-operator-/
         );
-        await user.click(rootOperator);
-        await user.click(
-            screen.getByRole('option', {
-                name: 'side_panel.filters_section.query.operator_group.or',
-            })
-        );
+        const orOperator = within(rootOperator).getByRole('radio', {
+            name: 'side_panel.filters_section.query.operator_group.or',
+        });
+        await user.click(orOperator);
 
-        expect(rootOperator).toHaveTextContent(
-            'side_panel.filters_section.query.operator_group.or'
-        );
+        expect(orOperator).toHaveAttribute('data-state', 'on');
     });
 
     it('keeps the last valid expression and explains an oversized change', async () => {
@@ -396,11 +392,10 @@ describe('FilterQueryBuilder', () => {
             screen.queryByTestId('filter-query-too-complex')
         ).not.toBeInTheDocument();
 
-        await user.click(screen.getAllByRole('combobox')[0]);
         await user.click(
-            screen.getByRole('option', {
+            screen.getAllByRole('radio', {
                 name: 'side_panel.filters_section.query.operator_group.and',
-            })
+            })[0]
         );
 
         expect(screen.getByTestId('root-operator')).toHaveTextContent('or');

@@ -121,6 +121,9 @@ export const ne: LanguageTranslation = {
         diagram_save: {
             failed: 'तपाईंका परिवर्तनहरू सुरक्षित गर्न सकिएन।',
             duplicate_tag_name: 'यो नामको ट्याग पहिले नै छ।',
+            duplicate_saved_filter_name: 'यो नामको सुरक्षित फिल्टर पहिले नै छ।',
+            stale_saved_filter: 'अरू कसैले यो सुरक्षित फिल्टर परिवर्तन गरे।',
+            invalid_saved_filter: 'यो सुरक्षित फिल्टर अवैध छ।',
         },
 
         diagram_access: {
@@ -346,6 +349,54 @@ export const ne: LanguageTranslation = {
                         selected: '{{count}} छानियो',
                         empty_options: 'छान्न केही छैन',
                     },
+                },
+                saved: {
+                    tab_editor: 'सम्पादक',
+                    tab_saved: 'सुरक्षित',
+                    custom_filter: 'अनुकूल फिल्टर',
+                    new_filter: 'नयाँ फिल्टर',
+                    save: 'सुरक्षित गर्नुहोस्',
+                    save_as: 'यस रूपमा सुरक्षित गर्नुहोस्',
+                    save_menu: 'थप सुरक्षित गर्ने कार्य',
+                    saved_state: 'सुरक्षित',
+                    unsaved_changes: 'सुरक्षित नगरिएका परिवर्तन',
+                    invalid: 'अवैध फिल्टर',
+                    invalid_tooltip:
+                        'यो सुरक्षित फिल्टर अब नभएको कुराको सन्दर्भ दिन्छ।',
+                    missing_reference: 'यो सर्त अब नभएको कुराको सन्दर्भ दिन्छ।',
+                    definition_changed: 'साझा सुरक्षित फिल्टर परिवर्तन भएको छ।',
+                    detached:
+                        'यो सुरक्षित फिल्टर मेटाइयो। यसलाई नयाँ फिल्टरका रूपमा सुरक्षित गर्नुहोस्।',
+                    reload: 'फेरि लोड गर्नुहोस्',
+                    search_placeholder: 'फिल्टर खोज्नुहोस्...',
+                    empty_title: 'कुनै सुरक्षित फिल्टर छैन',
+                    empty_description:
+                        'यो रेखाचित्रमा पुन: प्रयोग गर्न फिल्टर सुरक्षित गर्नुहोस्।',
+                    no_results: 'यो खोजसँग कुनै सुरक्षित फिल्टर मेल खाँदैन।',
+                    clear_search: 'खाली गर्नुहोस्',
+                    active: 'सक्रिय फिल्टर',
+                    actions: '{{name}} का कार्य',
+                    apply: 'लागू गर्नुहोस्',
+                    edit: 'सम्पादन',
+                    rename: 'नाम बदल्नुहोस्',
+                    duplicate: 'नक्कल',
+                    delete: 'मेटाउनुहोस्',
+                    delete_title: 'सुरक्षित फिल्टर मेटाउनुहोस्',
+                    delete_description: 'सुरक्षित फिल्टर "{{name}}" मेटाइनेछ।',
+                    cancel: 'रद्द गर्नुहोस्',
+                    name_label: 'फिल्टरको नाम',
+                    name_description: 'यो सुरक्षित फिल्टरको नाम छान्नुहोस्।',
+                    create_title: 'फिल्टर सुरक्षित गर्नुहोस्',
+                    save_as_title: 'यस रूपमा सुरक्षित गर्नुहोस्',
+                    rename_title: 'सुरक्षित फिल्टरको नाम बदल्नुहोस्',
+                    empty_name: 'नाम लेख्नुहोस्।',
+                    duplicate_name: 'यो नामको सुरक्षित फिल्टर पहिले नै छ।',
+                    name_too_long: 'बढीमा २५५ वर्ण प्रयोग गर्नुहोस्।',
+                    unsaved_title: 'सुरक्षित नगरिएका परिवर्तन',
+                    unsaved_description:
+                        'हालको फिल्टरमा सुरक्षित नगरिएका परिवर्तन छन्।',
+                    unsaved_confirm: 'जारी राख्नुहोस्',
+                    unsaved_cancel: 'रद्द गर्नुहोस्',
                 },
             },
             tables_section: {
@@ -1376,6 +1427,13 @@ export const ne: LanguageTranslation = {
                 current_hint:
                     'सम्पादकको फिल्टर प्रयोग गर्छ। निर्यातले त्यसलाई बदल्दैन।',
                 custom_hint: 'यो निर्यातमा मात्र लागू हुन्छ।',
+                saved: 'सुरक्षित फिल्टर',
+                saved_hint:
+                    'सुरक्षित फिल्टर प्रयोग गर्छ। क्यानभासको फिल्टर बदलिँदैन।',
+                saved_missing: 'यो सुरक्षित फिल्टर अब उपलब्ध छैन।',
+                saved_invalid:
+                    'यो सुरक्षित फिल्टर अवैध छ र निर्यात गर्न सकिँदैन।',
+                saved_placeholder: 'सुरक्षित फिल्टर छान्नुहोस्',
             },
             title: 'निर्यात',
             description: 'आफ्नो डायाग्राम निर्यात गर्न ढाँचा छान्नुहोस्।',

@@ -122,6 +122,10 @@ export const mr: LanguageTranslation = {
         diagram_save: {
             failed: 'आपले बदल जतन करता आले नाहीत.',
             duplicate_tag_name: 'या नावाचा टॅग आधीच आहे.',
+            duplicate_saved_filter_name:
+                'या नावाचा जतन केलेला फिल्टर आधीच आहे.',
+            stale_saved_filter: 'दुसऱ्या कोणी हा जतन केलेला फिल्टर बदलला.',
+            invalid_saved_filter: 'हा जतन केलेला फिल्टर अवैध आहे.',
         },
 
         diagram_access: {
@@ -349,6 +353,56 @@ export const mr: LanguageTranslation = {
                         selected: '{{count}} निवडले',
                         empty_options: 'निवडण्यासारखे काही नाही',
                     },
+                },
+                saved: {
+                    tab_editor: 'संपादक',
+                    tab_saved: 'जतन केलेले',
+                    custom_filter: 'सानुकूल फिल्टर',
+                    new_filter: 'नवीन फिल्टर',
+                    save: 'जतन करा',
+                    save_as: 'असे जतन करा',
+                    save_menu: 'आणखी जतन क्रिया',
+                    saved_state: 'जतन केले',
+                    unsaved_changes: 'न जतन केलेले बदल',
+                    invalid: 'अवैध फिल्टर',
+                    invalid_tooltip:
+                        'हा जतन केलेला फिल्टर आता नसलेल्या गोष्टीचा संदर्भ देतो.',
+                    missing_reference:
+                        'ही अट आता नसलेल्या गोष्टीचा संदर्भ देते.',
+                    definition_changed: 'सामायिक जतन केलेला फिल्टर बदलला आहे.',
+                    detached:
+                        'हा जतन केलेला फिल्टर हटवला गेला. तो नवीन फिल्टर म्हणून जतन करा.',
+                    reload: 'पुन्हा लोड करा',
+                    search_placeholder: 'फिल्टर शोधा...',
+                    empty_title: 'जतन केलेले फिल्टर नाहीत',
+                    empty_description:
+                        'या आकृतीवर पुन्हा वापरण्यासाठी फिल्टर जतन करा.',
+                    no_results: 'या शोधाशी जुळणारा जतन केलेला फिल्टर नाही.',
+                    clear_search: 'साफ करा',
+                    active: 'सक्रिय फिल्टर',
+                    actions: '{{name}} साठी क्रिया',
+                    apply: 'लागू करा',
+                    edit: 'संपादित करा',
+                    rename: 'नाव बदला',
+                    duplicate: 'प्रत',
+                    delete: 'हटवा',
+                    delete_title: 'जतन केलेला फिल्टर हटवा',
+                    delete_description:
+                        'जतन केलेला फिल्टर "{{name}}" हटवला जाईल.',
+                    cancel: 'रद्द करा',
+                    name_label: 'फिल्टरचे नाव',
+                    name_description: 'या जतन केलेल्या फिल्टरसाठी नाव निवडा.',
+                    create_title: 'फिल्टर जतन करा',
+                    save_as_title: 'असे जतन करा',
+                    rename_title: 'जतन केलेल्या फिल्टरचे नाव बदला',
+                    empty_name: 'नाव टाका.',
+                    duplicate_name: 'या नावाचा जतन केलेला फिल्टर आधीच आहे.',
+                    name_too_long: 'जास्तीत जास्त 255 वर्ण वापरा.',
+                    unsaved_title: 'न जतन केलेले बदल',
+                    unsaved_description:
+                        'सध्याच्या फिल्टरमध्ये न जतन केलेले बदल आहेत.',
+                    unsaved_confirm: 'पुढे चला',
+                    unsaved_cancel: 'रद्द करा',
                 },
             },
             tables_section: {
@@ -1373,6 +1427,13 @@ export const mr: LanguageTranslation = {
                 all_hint: 'संपूर्ण आकृती निर्यात करते.',
                 current_hint: 'संपादकाचा फिल्टर वापरते. निर्यात तो बदलत नाही.',
                 custom_hint: 'फक्त या निर्यातीला लागू.',
+                saved: 'जतन केलेला फिल्टर',
+                saved_hint:
+                    'जतन केलेला फिल्टर वापरतो. कॅनव्हास फिल्टर बदलत नाही.',
+                saved_missing: 'हा जतन केलेला फिल्टर आता उपलब्ध नाही.',
+                saved_invalid:
+                    'हा जतन केलेला फिल्टर अवैध आहे आणि निर्यात होऊ शकत नाही.',
+                saved_placeholder: 'जतन केलेला फिल्टर निवडा',
             },
             title: 'निर्यात',
             description: 'तुमचा डायग्राम निर्यात करण्यासाठी एक फॉरमॅट निवडा.',

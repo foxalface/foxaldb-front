@@ -22,6 +22,7 @@ import type {
     DiagramTag,
     DiagramTagAssignment,
 } from '@/lib/domain/diagram-tag';
+import type { DiagramSavedFilter } from '@/lib/domain/diagram-saved-filter';
 
 export type DiagramOperationAction =
     | 'update_diagram_name'
@@ -47,7 +48,10 @@ export type DiagramOperationAction =
     | 'update_tag'
     | 'remove_tags'
     | 'add_tag_assignments'
-    | 'remove_tag_assignments';
+    | 'remove_tag_assignments'
+    | 'add_saved_filters'
+    | 'update_saved_filter'
+    | 'remove_saved_filters';
 
 export type UpdateFieldOperationData = {
     tableId: string;
@@ -100,6 +104,22 @@ export type RemoveTagAssignmentsOperationData = {
     assignmentIds: string[];
 };
 
+export type AddSavedFiltersOperationData = {
+    filters: DiagramSavedFilter[];
+};
+
+export type UpdateSavedFilterOperationData = {
+    id: string;
+    filter: DiagramSavedFilter;
+    baseDefinitionHash: string;
+};
+
+export type RemoveSavedFiltersOperationData = {
+    savedFilterIds: string[];
+    baseDefinitionHashes: Record<string, string>;
+    baseDefinitions: Record<string, string>;
+};
+
 export type DiagramOperationData =
     | UpdateDiagramNameOperationData
     | CreateTableEvent['data']
@@ -124,7 +144,10 @@ export type DiagramOperationData =
     | UpdateTagOperationData
     | RemoveTagsOperationData
     | AddTagAssignmentsOperationData
-    | RemoveTagAssignmentsOperationData;
+    | RemoveTagAssignmentsOperationData
+    | AddSavedFiltersOperationData
+    | UpdateSavedFilterOperationData
+    | RemoveSavedFiltersOperationData;
 
 export interface DiagramOperationRequest {
     action: DiagramOperationAction;
@@ -157,6 +180,9 @@ const DIAGRAM_OPERATION_ACTIONS: readonly DiagramOperationAction[] = [
     'remove_tags',
     'add_tag_assignments',
     'remove_tag_assignments',
+    'add_saved_filters',
+    'update_saved_filter',
+    'remove_saved_filters',
 ];
 
 export const isDiagramOperationAction = (

@@ -1,6 +1,10 @@
 import type { Diagram } from '@/lib/domain/diagram';
+import { savedFilterReferenceValidity } from '@/lib/domain/diagram-saved-filter';
 import { evaluateFilterExpression } from '@/lib/domain/filter-evaluation';
-import type { FilterGroup } from '@/lib/domain/filter-expression';
+import {
+    filterNormalizationScopeFromDiagram,
+    type FilterGroup,
+} from '@/lib/domain/filter-expression';
 
 export interface CanvasFilterVisibility {
     readonly visibleTableIds: ReadonlySet<string>;
@@ -106,11 +110,13 @@ export const projectCanvasVisibility = ({
     expression,
     showViews,
     forceShownTableIds,
+    rejectMissingReferences = false,
 }: {
     diagram: Diagram;
     expression: FilterGroup;
     showViews: boolean;
     forceShownTableIds: ReadonlySet<string>;
+    rejectMissingReferences?: boolean;
 }): CanvasFilterVisibility | null => {
     const tables = diagram.tables ?? [];
     const eligible = eligibleTableIds({
@@ -118,6 +124,21 @@ export const projectCanvasVisibility = ({
         showViews,
         forceShownTableIds,
     });
+    if (
+        rejectMissingReferences &&
+        savedFilterReferenceValidity(
+            expression,
+            filterNormalizationScopeFromDiagram(diagram)
+        ).status === 'missing_references'
+    ) {
+        return {
+            visibleTableIds: new Set<string>(),
+            visibleRelationshipIds: new Set<string>(),
+            visibleDependencyIds: new Set<string>(),
+            visibleFieldIds: new Set<string>(),
+        };
+    }
+
     const result = evaluateFilterExpression(diagram, expression);
 
     if (result.status === 'too_complex') {

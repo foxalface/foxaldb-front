@@ -36,6 +36,7 @@ export const FilterQueryConditionRow: React.FC<{
     areas: readonly Area[];
     schemas: readonly EditorSchemaOption[];
     readOnly?: boolean;
+    missingReference?: boolean;
     onChange: (condition: FilterCondition) => void;
     onRemove: () => void;
 }> = ({
@@ -44,6 +45,7 @@ export const FilterQueryConditionRow: React.FC<{
     areas,
     schemas,
     readOnly = false,
+    missingReference = false,
     onChange,
     onRemove,
 }) => {
@@ -124,11 +126,15 @@ export const FilterQueryConditionRow: React.FC<{
                 <div className="flex items-center justify-end gap-0.5">
                     <FilterQueryConditionStatus
                         condition={condition}
+                        missingReference={missingReference}
                         activeLabel={t(
                             'side_panel.filters_section.query.status_active'
                         )}
                         incompleteLabel={t(
                             'side_panel.filters_section.query.status_incomplete'
+                        )}
+                        missingLabel={t(
+                            'side_panel.filters_section.saved.missing_reference'
                         )}
                     />
                     {readOnly ? null : (

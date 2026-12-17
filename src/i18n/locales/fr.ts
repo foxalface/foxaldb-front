@@ -125,6 +125,11 @@ export const fr: LanguageTranslation = {
         diagram_save: {
             failed: 'Impossible d’enregistrer vos modifications.',
             duplicate_tag_name: 'Un tag portant ce nom existe déjà.',
+            duplicate_saved_filter_name:
+                'Un filtre enregistré porte déjà ce nom.',
+            stale_saved_filter:
+                "Ce filtre enregistré a été modifié par quelqu'un d'autre.",
+            invalid_saved_filter: 'Ce filtre enregistré est invalide.',
         },
 
         diagram_access: {
@@ -353,6 +358,59 @@ export const fr: LanguageTranslation = {
                         selected: '{{count}} sélectionné(s)',
                         empty_options: 'Aucun choix',
                     },
+                },
+                saved: {
+                    tab_editor: 'Éditeur',
+                    tab_saved: 'Enregistrés',
+                    custom_filter: 'Filtre personnalisé',
+                    new_filter: 'Nouveau filtre',
+                    save: 'Enregistrer',
+                    save_as: 'Enregistrer sous',
+                    save_menu: "Autres actions d'enregistrement",
+                    saved_state: 'Enregistré',
+                    unsaved_changes: 'Modifications non enregistrées',
+                    invalid: 'Filtre invalide',
+                    invalid_tooltip:
+                        "Ce filtre enregistré référence un élément qui n'existe plus.",
+                    missing_reference:
+                        "Cette condition référence un élément qui n'existe plus.",
+                    definition_changed:
+                        'Le filtre enregistré partagé a changé.',
+                    detached:
+                        'Ce filtre enregistré a été supprimé. Enregistrez-le comme un nouveau filtre.',
+                    reload: 'Recharger',
+                    search_placeholder: 'Rechercher un filtre...',
+                    empty_title: 'Aucun filtre enregistré',
+                    empty_description:
+                        'Enregistrez un filtre pour le réutiliser sur ce diagramme.',
+                    no_results:
+                        'Aucun filtre enregistré ne correspond à cette recherche.',
+                    clear_search: 'Effacer',
+                    active: 'Filtre actif',
+                    actions: 'Actions pour {{name}}',
+                    apply: 'Appliquer',
+                    edit: 'Modifier',
+                    rename: 'Renommer',
+                    duplicate: 'Dupliquer',
+                    delete: 'Supprimer',
+                    delete_title: 'Supprimer le filtre enregistré',
+                    delete_description:
+                        'Le filtre enregistré « {{name}} » sera supprimé.',
+                    cancel: 'Annuler',
+                    name_label: 'Nom du filtre',
+                    name_description:
+                        'Choisissez un nom pour ce filtre enregistré.',
+                    create_title: 'Enregistrer le filtre',
+                    save_as_title: 'Enregistrer sous',
+                    rename_title: 'Renommer le filtre enregistré',
+                    empty_name: 'Saisissez un nom.',
+                    duplicate_name: 'Un filtre enregistré porte déjà ce nom.',
+                    name_too_long: 'Utilisez 255 caractères au maximum.',
+                    unsaved_title: 'Modifications non enregistrées',
+                    unsaved_description:
+                        "Le filtre actuel contient des modifications qui n'ont pas été enregistrées.",
+                    unsaved_confirm: 'Continuer',
+                    unsaved_cancel: 'Annuler',
                 },
             },
             tables_section: {
@@ -1418,6 +1476,13 @@ export const fr: LanguageTranslation = {
                 current_hint:
                     "Utilise le filtre de l'éditeur. L'export ne le modifie pas.",
                 custom_hint: "S'applique uniquement à cet export.",
+                saved: 'Filtre enregistré',
+                saved_hint:
+                    'Utilise un filtre enregistré. Le filtre du canevas ne change pas.',
+                saved_missing: "Ce filtre enregistré n'est plus disponible.",
+                saved_invalid:
+                    'Ce filtre enregistré est invalide et ne peut pas être exporté.',
+                saved_placeholder: 'Choisir un filtre enregistré',
             },
             title: 'Exporter',
             description: 'Choisissez un format pour exporter votre diagramme.',

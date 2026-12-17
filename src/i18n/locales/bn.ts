@@ -122,6 +122,10 @@ export const bn: LanguageTranslation = {
         diagram_save: {
             failed: 'আপনার পরিবর্তনগুলি সংরক্ষণ করা যায়নি।',
             duplicate_tag_name: 'এই নামের একটি ট্যাগ ইতিমধ্যে আছে।',
+            duplicate_saved_filter_name:
+                'এই নামের একটি সংরক্ষিত ফিল্টার আগে থেকেই আছে।',
+            stale_saved_filter: 'অন্য কেউ এই সংরক্ষিত ফিল্টার বদলেছে।',
+            invalid_saved_filter: 'এই সংরক্ষিত ফিল্টার অবৈধ।',
         },
 
         diagram_access: {
@@ -347,6 +351,59 @@ export const bn: LanguageTranslation = {
                         selected: '{{count}}টি নির্বাচিত',
                         empty_options: 'বেছে নেওয়ার কিছু নেই',
                     },
+                },
+                saved: {
+                    tab_editor: 'সম্পাদক',
+                    tab_saved: 'সংরক্ষিত',
+                    custom_filter: 'কাস্টম ফিল্টার',
+                    new_filter: 'নতুন ফিল্টার',
+                    save: 'সংরক্ষণ',
+                    save_as: 'নতুন নামে সংরক্ষণ',
+                    save_menu: 'আরও সংরক্ষণের কাজ',
+                    saved_state: 'সংরক্ষিত',
+                    unsaved_changes: 'অসংরক্ষিত পরিবর্তন',
+                    invalid: 'অবৈধ ফিল্টার',
+                    invalid_tooltip:
+                        'এই সংরক্ষিত ফিল্টার এমন কিছু নির্দেশ করে যা আর নেই।',
+                    missing_reference:
+                        'এই শর্ত এমন কিছু নির্দেশ করে যা আর নেই।',
+                    definition_changed: 'শেয়ার করা সংরক্ষিত ফিল্টার বদলেছে।',
+                    detached:
+                        'এই সংরক্ষিত ফিল্টার মুছে ফেলা হয়েছে। নতুন ফিল্টার হিসেবে সংরক্ষণ করুন।',
+                    reload: 'আবার লোড',
+                    search_placeholder: 'ফিল্টার খুঁজুন...',
+                    empty_title: 'কোনো সংরক্ষিত ফিল্টার নেই',
+                    empty_description:
+                        'এই ডায়াগ্রামে আবার ব্যবহার করতে একটি ফিল্টার সংরক্ষণ করুন।',
+                    no_results:
+                        'এই অনুসন্ধানের সাথে কোনো সংরক্ষিত ফিল্টার মেলে না।',
+                    clear_search: 'মুছুন',
+                    active: 'সক্রিয় ফিল্টার',
+                    actions: '{{name}}-এর কাজ',
+                    apply: 'প্রয়োগ',
+                    edit: 'সম্পাদনা',
+                    rename: 'নাম বদলান',
+                    duplicate: 'নকল',
+                    delete: 'মুছুন',
+                    delete_title: 'সংরক্ষিত ফিল্টার মুছুন',
+                    delete_description:
+                        'সংরক্ষিত ফিল্টার "{{name}}" মুছে যাবে।',
+                    cancel: 'বাতিল',
+                    name_label: 'ফিল্টারের নাম',
+                    name_description:
+                        'এই সংরক্ষিত ফিল্টারের একটি নাম বেছে নিন।',
+                    create_title: 'ফিল্টার সংরক্ষণ',
+                    save_as_title: 'নতুন নামে সংরক্ষণ',
+                    rename_title: 'সংরক্ষিত ফিল্টারের নাম বদলান',
+                    empty_name: 'একটি নাম লিখুন।',
+                    duplicate_name:
+                        'এই নামের একটি সংরক্ষিত ফিল্টার আগে থেকেই আছে।',
+                    name_too_long: 'সর্বোচ্চ ২৫৫ অক্ষর ব্যবহার করুন।',
+                    unsaved_title: 'অসংরক্ষিত পরিবর্তন',
+                    unsaved_description:
+                        'বর্তমান ফিল্টারে এমন পরিবর্তন আছে যা সংরক্ষণ হয়নি।',
+                    unsaved_confirm: 'চালিয়ে যান',
+                    unsaved_cancel: 'বাতিল',
                 },
             },
             tables_section: {
@@ -1376,6 +1433,13 @@ export const bn: LanguageTranslation = {
                 current_hint:
                     'এডিটরের ফিল্টার ব্যবহার করে। রপ্তানি সেটি বদলায় না।',
                 custom_hint: 'শুধু এই রপ্তানিতে প্রযোজ্য।',
+                saved: 'সংরক্ষিত ফিল্টার',
+                saved_hint:
+                    'একটি সংরক্ষিত ফিল্টার ব্যবহার করে। ক্যানভাসের ফিল্টার বদলায় না।',
+                saved_missing: 'এই সংরক্ষিত ফিল্টার আর উপলভ্য নয়।',
+                saved_invalid:
+                    'এই সংরক্ষিত ফিল্টার অবৈধ এবং রপ্তানি করা যাবে না।',
+                saved_placeholder: 'একটি সংরক্ষিত ফিল্টার বেছে নিন',
             },
             title: 'রপ্তানি',
             description: 'আপনার ডায়াগ্রাম রপ্তানি করতে একটি ফরম্যাট বেছে নিন।',

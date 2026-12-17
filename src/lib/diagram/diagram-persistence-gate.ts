@@ -298,5 +298,26 @@ export const withDiagramLocationPersistence = (
 
             await storage.deleteDiagramTagAssignments(diagramId);
         },
+        addSavedFilters: async (params) => {
+            if (shouldSkip(params.diagramId)) {
+                return;
+            }
+
+            await storage.addSavedFilters(params);
+        },
+        updateSavedFilter: async (params) => {
+            if (shouldSkip(params.diagramId)) {
+                return;
+            }
+
+            await storage.updateSavedFilter(params);
+        },
+        removeSavedFilters: async (params) => {
+            if (shouldSkip(params.diagramId)) {
+                return;
+            }
+
+            await storage.removeSavedFilters(params);
+        },
     };
 };

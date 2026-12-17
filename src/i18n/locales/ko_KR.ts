@@ -120,6 +120,10 @@ export const ko_KR: LanguageTranslation = {
         diagram_save: {
             failed: '변경 사항을 저장할 수 없습니다.',
             duplicate_tag_name: '같은 이름의 태그가 이미 있습니다.',
+            duplicate_saved_filter_name:
+                '같은 이름의 저장된 필터가 이미 있습니다.',
+            stale_saved_filter: '다른 사람이 이 저장된 필터를 변경했습니다.',
+            invalid_saved_filter: '이 저장된 필터는 잘못되었습니다.',
         },
 
         diagram_access: {
@@ -346,6 +350,56 @@ export const ko_KR: LanguageTranslation = {
                         selected: '{{count}}개 선택됨',
                         empty_options: '선택할 항목이 없습니다',
                     },
+                },
+                saved: {
+                    tab_editor: '편집기',
+                    tab_saved: '저장됨',
+                    custom_filter: '사용자 지정 필터',
+                    new_filter: '새 필터',
+                    save: '저장',
+                    save_as: '다른 이름으로 저장',
+                    save_menu: '추가 저장 작업',
+                    saved_state: '저장됨',
+                    unsaved_changes: '저장되지 않은 변경',
+                    invalid: '잘못된 필터',
+                    invalid_tooltip:
+                        '이 저장된 필터는 더 이상 없는 항목을 참조합니다.',
+                    missing_reference:
+                        '이 조건은 더 이상 없는 항목을 참조합니다.',
+                    definition_changed: '공유된 저장 필터가 변경되었습니다.',
+                    detached:
+                        '이 저장된 필터는 삭제되었습니다. 새 필터로 저장할 수 있습니다.',
+                    reload: '다시 불러오기',
+                    search_placeholder: '필터 검색...',
+                    empty_title: '저장된 필터 없음',
+                    empty_description:
+                        '필터를 저장하면 이 다이어그램에서 다시 사용할 수 있습니다.',
+                    no_results: '검색과 일치하는 저장된 필터가 없습니다.',
+                    clear_search: '지우기',
+                    active: '활성 필터',
+                    actions: '{{name}} 작업',
+                    apply: '적용',
+                    edit: '편집',
+                    rename: '이름 바꾸기',
+                    duplicate: '복제',
+                    delete: '삭제',
+                    delete_title: '저장된 필터 삭제',
+                    delete_description:
+                        '저장된 필터 "{{name}}"이(가) 삭제됩니다.',
+                    cancel: '취소',
+                    name_label: '필터 이름',
+                    name_description: '이 저장된 필터의 이름을 입력하세요.',
+                    create_title: '필터 저장',
+                    save_as_title: '다른 이름으로 저장',
+                    rename_title: '저장된 필터 이름 바꾸기',
+                    empty_name: '이름을 입력하세요.',
+                    duplicate_name: '같은 이름의 저장된 필터가 이미 있습니다.',
+                    name_too_long: '255자 이하로 입력하세요.',
+                    unsaved_title: '저장되지 않은 변경',
+                    unsaved_description:
+                        '현재 필터에 저장되지 않은 변경이 있습니다.',
+                    unsaved_confirm: '계속',
+                    unsaved_cancel: '취소',
                 },
             },
             tables_section: {
@@ -1386,6 +1440,12 @@ export const ko_KR: LanguageTranslation = {
                 current_hint:
                     '편집기 필터를 사용합니다. 내보내기는 필터를 바꾸지 않습니다.',
                 custom_hint: '이 내보내기에만 적용됩니다.',
+                saved: '저장된 필터',
+                saved_hint:
+                    '저장된 필터를 사용합니다. 캔버스 필터는 바뀌지 않습니다.',
+                saved_missing: '이 저장된 필터는 더 이상 사용할 수 없습니다.',
+                saved_invalid: '이 저장된 필터는 잘못되어 내보낼 수 없습니다.',
+                saved_placeholder: '저장된 필터 선택',
             },
             title: '보내기',
             description: '다이어그램을보낼 형식을 선택하세요.',

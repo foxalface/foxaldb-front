@@ -122,6 +122,11 @@ export const ru: LanguageTranslation = {
         diagram_save: {
             failed: 'Не удалось сохранить изменения.',
             duplicate_tag_name: 'Тег с таким именем уже существует.',
+            duplicate_saved_filter_name:
+                'Сохранённый фильтр с таким именем уже есть.',
+            stale_saved_filter:
+                'Этот сохранённый фильтр изменил кто-то другой.',
+            invalid_saved_filter: 'Этот сохранённый фильтр недействителен.',
         },
 
         diagram_access: {
@@ -349,6 +354,58 @@ export const ru: LanguageTranslation = {
                         selected: 'Выбрано: {{count}}',
                         empty_options: 'Нечего выбирать',
                     },
+                },
+                saved: {
+                    tab_editor: 'Редактор',
+                    tab_saved: 'Сохранённые',
+                    custom_filter: 'Пользовательский фильтр',
+                    new_filter: 'Новый фильтр',
+                    save: 'Сохранить',
+                    save_as: 'Сохранить как',
+                    save_menu: 'Другие действия сохранения',
+                    saved_state: 'Сохранено',
+                    unsaved_changes: 'Несохранённые изменения',
+                    invalid: 'Недействительный фильтр',
+                    invalid_tooltip:
+                        'Этот сохранённый фильтр ссылается на то, чего больше нет.',
+                    missing_reference:
+                        'Это условие ссылается на то, чего больше нет.',
+                    definition_changed: 'Общий сохранённый фильтр изменился.',
+                    detached:
+                        'Этот сохранённый фильтр удалён. Сохраните его как новый.',
+                    reload: 'Обновить',
+                    search_placeholder: 'Поиск фильтров...',
+                    empty_title: 'Нет сохранённых фильтров',
+                    empty_description:
+                        'Сохраните фильтр, чтобы использовать его на этой диаграмме.',
+                    no_results: 'Нет сохранённых фильтров по этому запросу.',
+                    clear_search: 'Очистить',
+                    active: 'Активный фильтр',
+                    actions: 'Действия для {{name}}',
+                    apply: 'Применить',
+                    edit: 'Изменить',
+                    rename: 'Переименовать',
+                    duplicate: 'Дублировать',
+                    delete: 'Удалить',
+                    delete_title: 'Удалить сохранённый фильтр',
+                    delete_description:
+                        'Сохранённый фильтр «{{name}}» будет удалён.',
+                    cancel: 'Отмена',
+                    name_label: 'Имя фильтра',
+                    name_description:
+                        'Выберите имя для этого сохранённого фильтра.',
+                    create_title: 'Сохранить фильтр',
+                    save_as_title: 'Сохранить как',
+                    rename_title: 'Переименовать сохранённый фильтр',
+                    empty_name: 'Введите имя.',
+                    duplicate_name:
+                        'Сохранённый фильтр с таким именем уже есть.',
+                    name_too_long: 'Не больше 255 символов.',
+                    unsaved_title: 'Несохранённые изменения',
+                    unsaved_description:
+                        'В текущем фильтре есть несохранённые изменения.',
+                    unsaved_confirm: 'Продолжить',
+                    unsaved_cancel: 'Отмена',
                 },
             },
             tables_section: {
@@ -1385,6 +1442,13 @@ export const ru: LanguageTranslation = {
                 current_hint:
                     'Использует фильтр редактора. Экспорт его не меняет.',
                 custom_hint: 'Действует только для этого экспорта.',
+                saved: 'Сохранённый фильтр',
+                saved_hint:
+                    'Использует сохранённый фильтр. Фильтр холста не меняется.',
+                saved_missing: 'Этот сохранённый фильтр больше недоступен.',
+                saved_invalid:
+                    'Этот сохранённый фильтр недействителен и не может быть экспортирован.',
+                saved_placeholder: 'Выберите сохранённый фильтр',
             },
             title: 'Экспорт',
             description: 'Выберите формат для экспорта диаграммы.',

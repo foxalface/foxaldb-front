@@ -1,6 +1,7 @@
 import { type ClassValue, clsx } from 'clsx';
 import { customAlphabet } from 'nanoid';
 import { twMerge } from 'tailwind-merge';
+import { sha256HexFromBytes } from './sha256-pure';
 const randomId = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 25);
 
 const UUID_KEY = 'uuid';
@@ -94,15 +95,19 @@ export const waitFor = async (ms: number): Promise<void> => {
 
 export const sha256 = async (message: string): Promise<string> => {
     const msgBuffer = new TextEncoder().encode(message);
+    const secure = globalThis.isSecureContext === true;
+    const subtleAvailable =
+        typeof globalThis.crypto !== 'undefined' &&
+        typeof globalThis.crypto.subtle !== 'undefined';
 
-    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    if (secure && subtleAvailable) {
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
 
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const hashHex = hashArray
-        .map((b) => b.toString(16).padStart(2, '0'))
-        .join('');
+        return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
 
-    return hashHex;
+    return sha256HexFromBytes(msgBuffer);
 };
 
 export function mergeRefs<T>(

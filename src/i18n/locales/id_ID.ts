@@ -122,6 +122,10 @@ export const id_ID: LanguageTranslation = {
         diagram_save: {
             failed: 'Perubahan Anda tidak dapat disimpan.',
             duplicate_tag_name: 'Tag dengan nama ini sudah ada.',
+            duplicate_saved_filter_name:
+                'Filter tersimpan dengan nama ini sudah ada.',
+            stale_saved_filter: 'Orang lain mengubah filter tersimpan ini.',
+            invalid_saved_filter: 'Filter tersimpan ini tidak valid.',
         },
 
         diagram_access: {
@@ -349,6 +353,59 @@ export const id_ID: LanguageTranslation = {
                         selected: '{{count}} dipilih',
                         empty_options: 'Tidak ada pilihan',
                     },
+                },
+                saved: {
+                    tab_editor: 'Editor',
+                    tab_saved: 'Tersimpan',
+                    custom_filter: 'Filter kustom',
+                    new_filter: 'Filter baru',
+                    save: 'Simpan',
+                    save_as: 'Simpan sebagai',
+                    save_menu: 'Tindakan simpan lainnya',
+                    saved_state: 'Tersimpan',
+                    unsaved_changes: 'Perubahan belum disimpan',
+                    invalid: 'Filter tidak valid',
+                    invalid_tooltip:
+                        'Filter tersimpan ini merujuk ke sesuatu yang sudah tidak ada.',
+                    missing_reference:
+                        'Kondisi ini merujuk ke sesuatu yang sudah tidak ada.',
+                    definition_changed:
+                        'Filter tersimpan bersama telah berubah.',
+                    detached:
+                        'Filter tersimpan ini dihapus. Simpan sebagai filter baru.',
+                    reload: 'Muat ulang',
+                    search_placeholder: 'Cari filter...',
+                    empty_title: 'Tidak ada filter tersimpan',
+                    empty_description:
+                        'Simpan filter untuk memakainya lagi di diagram ini.',
+                    no_results:
+                        'Tidak ada filter tersimpan yang cocok dengan pencarian.',
+                    clear_search: 'Hapus',
+                    active: 'Filter aktif',
+                    actions: 'Tindakan untuk {{name}}',
+                    apply: 'Terapkan',
+                    edit: 'Edit',
+                    rename: 'Ubah nama',
+                    duplicate: 'Duplikat',
+                    delete: 'Hapus',
+                    delete_title: 'Hapus filter tersimpan',
+                    delete_description:
+                        'Filter tersimpan "{{name}}" akan dihapus.',
+                    cancel: 'Batal',
+                    name_label: 'Nama filter',
+                    name_description: 'Pilih nama untuk filter tersimpan ini.',
+                    create_title: 'Simpan filter',
+                    save_as_title: 'Simpan sebagai',
+                    rename_title: 'Ubah nama filter tersimpan',
+                    empty_name: 'Masukkan nama.',
+                    duplicate_name:
+                        'Filter tersimpan dengan nama ini sudah ada.',
+                    name_too_long: 'Gunakan paling banyak 255 karakter.',
+                    unsaved_title: 'Perubahan belum disimpan',
+                    unsaved_description:
+                        'Filter saat ini memiliki perubahan yang belum disimpan.',
+                    unsaved_confirm: 'Lanjutkan',
+                    unsaved_cancel: 'Batal',
                 },
             },
             tables_section: {
@@ -1388,6 +1445,13 @@ export const id_ID: LanguageTranslation = {
                 current_hint:
                     'Memakai filter editor. Ekspor tidak mengubahnya.',
                 custom_hint: 'Hanya berlaku untuk ekspor ini.',
+                saved: 'Filter tersimpan',
+                saved_hint:
+                    'Memakai filter tersimpan. Filter kanvas tidak berubah.',
+                saved_missing: 'Filter tersimpan ini tidak lagi tersedia.',
+                saved_invalid:
+                    'Filter tersimpan ini tidak valid dan tidak dapat diekspor.',
+                saved_placeholder: 'Pilih filter tersimpan',
             },
             title: 'Ekspor',
             description: 'Pilih format untuk mengekspor diagram Anda.',

@@ -121,6 +121,10 @@ export const tr: LanguageTranslation = {
         diagram_save: {
             failed: 'Değişiklikler kaydedilemedi.',
             duplicate_tag_name: 'Bu ada sahip bir etiket zaten var.',
+            duplicate_saved_filter_name:
+                'Bu ada sahip bir kayıtlı filtre zaten var.',
+            stale_saved_filter: 'Bu kayıtlı filtreyi başka biri değiştirdi.',
+            invalid_saved_filter: 'Bu kayıtlı filtre geçersiz.',
         },
 
         diagram_access: {
@@ -346,6 +350,57 @@ export const tr: LanguageTranslation = {
                         selected: '{{count}} seçildi',
                         empty_options: 'Seçilecek bir şey yok',
                     },
+                },
+                saved: {
+                    tab_editor: 'Düzenleyici',
+                    tab_saved: 'Kayıtlı',
+                    custom_filter: 'Özel filtre',
+                    new_filter: 'Yeni filtre',
+                    save: 'Kaydet',
+                    save_as: 'Farklı kaydet',
+                    save_menu: 'Diğer kaydetme işlemleri',
+                    saved_state: 'Kaydedildi',
+                    unsaved_changes: 'Kaydedilmemiş değişiklikler',
+                    invalid: 'Geçersiz filtre',
+                    invalid_tooltip:
+                        'Bu kayıtlı filtre artık olmayan bir şeye başvuruyor.',
+                    missing_reference:
+                        'Bu koşul artık olmayan bir şeye başvuruyor.',
+                    definition_changed: 'Paylaşılan kayıtlı filtre değişti.',
+                    detached:
+                        'Bu kayıtlı filtre silindi. Yeni bir filtre olarak kaydedin.',
+                    reload: 'Yeniden yükle',
+                    search_placeholder: 'Filtre ara...',
+                    empty_title: 'Kayıtlı filtre yok',
+                    empty_description:
+                        'Bu diyagramda yeniden kullanmak için bir filtre kaydedin.',
+                    no_results: 'Aramayla eşleşen kayıtlı filtre yok.',
+                    clear_search: 'Temizle',
+                    active: 'Etkin filtre',
+                    actions: '{{name}} işlemleri',
+                    apply: 'Uygula',
+                    edit: 'Düzenle',
+                    rename: 'Yeniden adlandır',
+                    duplicate: 'Çoğalt',
+                    delete: 'Sil',
+                    delete_title: 'Kayıtlı filtreyi sil',
+                    delete_description:
+                        '"{{name}}" kayıtlı filtresi silinecek.',
+                    cancel: 'İptal',
+                    name_label: 'Filtre adı',
+                    name_description: 'Bu kayıtlı filtre için bir ad seçin.',
+                    create_title: 'Filtreyi kaydet',
+                    save_as_title: 'Farklı kaydet',
+                    rename_title: 'Kayıtlı filtrenin adını değiştir',
+                    empty_name: 'Bir ad girin.',
+                    duplicate_name:
+                        'Bu ada sahip bir kayıtlı filtre zaten var.',
+                    name_too_long: 'En fazla 255 karakter kullanın.',
+                    unsaved_title: 'Kaydedilmemiş değişiklikler',
+                    unsaved_description:
+                        'Geçerli filtrede kaydedilmemiş değişiklikler var.',
+                    unsaved_confirm: 'Devam et',
+                    unsaved_cancel: 'İptal',
                 },
             },
             tables_section: {
@@ -1366,6 +1421,13 @@ export const tr: LanguageTranslation = {
                 current_hint:
                     'Düzenleyici filtresini kullanır. Dışa aktarma onu değiştirmez.',
                 custom_hint: 'Yalnızca bu dışa aktarma için geçerlidir.',
+                saved: 'Kayıtlı filtre',
+                saved_hint:
+                    'Bir kayıtlı filtre kullanır. Tuval filtresi değişmez.',
+                saved_missing: 'Bu kayıtlı filtre artık kullanılamıyor.',
+                saved_invalid:
+                    'Bu kayıtlı filtre geçersiz ve dışa aktarılamaz.',
+                saved_placeholder: 'Kayıtlı filtre seçin',
             },
             title: 'Dışa aktar',
             description: 'Diyagramınızı dışa aktarmak için bir format seçin.',

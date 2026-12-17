@@ -1,5 +1,6 @@
 import { DatabaseType } from '@/lib/domain/database-type';
 import type { Diagram } from '@/lib/domain/diagram';
+import { parseSavedFilters } from '@/lib/domain/diagram-saved-filter';
 import {
     canonicalizeTagAssignments,
     tagTargetTypes,
@@ -123,6 +124,7 @@ export const normalizeDiagramFromApi = (
         tagAssignments: readTagAssignments(content.tagAssignments),
         createdAt: parseDate(content.createdAt ?? raw.createdAt),
         updatedAt: parseDate(content.updatedAt ?? raw.updatedAt),
+        savedFilters: parseSavedFilters(content.savedFilters) ?? [],
     };
 
     return canonicalizeTagAssignments(diagram);

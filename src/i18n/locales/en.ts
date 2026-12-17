@@ -112,6 +112,11 @@ export const en = {
         diagram_save: {
             failed: 'Could not save your changes.',
             duplicate_tag_name: 'A tag with this name already exists.',
+            duplicate_saved_filter_name:
+                'A saved filter with this name already exists.',
+            stale_saved_filter:
+                'This saved filter was changed by someone else.',
+            invalid_saved_filter: 'This saved filter is invalid.',
         },
 
         clear_diagram_alert: {
@@ -346,6 +351,57 @@ export const en = {
                         selected: '{{count}} selected',
                         empty_options: 'Nothing to choose',
                     },
+                },
+                saved: {
+                    tab_editor: 'Editor',
+                    tab_saved: 'Saved',
+                    custom_filter: 'Custom filter',
+                    new_filter: 'New filter',
+                    save: 'Save',
+                    save_as: 'Save as',
+                    save_menu: 'More save actions',
+                    saved_state: 'Saved',
+                    unsaved_changes: 'Unsaved changes',
+                    invalid: 'Invalid filter',
+                    invalid_tooltip:
+                        'This saved filter references something that no longer exists.',
+                    missing_reference:
+                        'This condition references something that no longer exists.',
+                    definition_changed: 'The shared saved filter has changed.',
+                    detached:
+                        'This saved filter was deleted. Save it as a new filter.',
+                    reload: 'Reload',
+                    search_placeholder: 'Search filters...',
+                    empty_title: 'No saved filters',
+                    empty_description:
+                        'Save a filter to reuse it on this diagram.',
+                    no_results: 'No saved filters match this search.',
+                    clear_search: 'Clear',
+                    active: 'Active filter',
+                    actions: 'Actions for {{name}}',
+                    apply: 'Apply',
+                    edit: 'Edit',
+                    rename: 'Rename',
+                    duplicate: 'Duplicate',
+                    delete: 'Delete',
+                    delete_title: 'Delete saved filter',
+                    delete_description:
+                        'The saved filter "{{name}}" will be deleted.',
+                    cancel: 'Cancel',
+                    name_label: 'Filter name',
+                    name_description: 'Choose a name for this saved filter.',
+                    create_title: 'Save filter',
+                    save_as_title: 'Save as',
+                    rename_title: 'Rename saved filter',
+                    empty_name: 'Enter a name.',
+                    duplicate_name:
+                        'A saved filter with this name already exists.',
+                    name_too_long: 'Use 255 characters or fewer.',
+                    unsaved_title: 'Unsaved changes',
+                    unsaved_description:
+                        'The current filter has changes that have not been saved.',
+                    unsaved_confirm: 'Continue',
+                    unsaved_cancel: 'Cancel',
                 },
             },
             tables_section: {
@@ -1379,6 +1435,13 @@ export const en = {
                 current_hint:
                     'Uses the editor filter. Export does not change it.',
                 custom_hint: 'Applies only to this export.',
+                saved: 'Saved filter',
+                saved_hint:
+                    'Uses a saved filter. The canvas filter stays unchanged.',
+                saved_missing: 'This saved filter is no longer available.',
+                saved_invalid:
+                    'This saved filter is invalid and cannot be exported.',
+                saved_placeholder: 'Choose a saved filter',
             },
             title: 'Export',
             description: 'Choose a format to export your diagram.',

@@ -54,6 +54,7 @@ vi.mock('@/lib/api/diagrams', () => ({
 vi.mock('@/lib/diagram-autosave/diagram-autosave-controller', () => ({
     notifyDuplicateTagNameConflict: () =>
         harness.notifyDuplicateTagNameConflict(),
+    notifySavedFilterConflict: vi.fn(),
 }));
 
 import { ApiError } from '@/lib/api/client';

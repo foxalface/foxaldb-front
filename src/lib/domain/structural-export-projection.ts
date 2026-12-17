@@ -3,9 +3,13 @@ import type { DBField } from './db-field';
 import type { DBTable } from './db-table';
 import type { Diagram } from './diagram';
 import { canonicalizeTagAssignments } from './diagram-tag';
+import { savedFilterReferenceValidity } from './diagram-saved-filter';
 import { evaluateFilterExpression } from './filter-evaluation';
 import type { FilterGroup } from './filter-expression';
-import { hasActiveFilter } from './filter-expression';
+import {
+    filterNormalizationScopeFromDiagram,
+    hasActiveFilter,
+} from './filter-expression';
 import {
     buildExportInclusion,
     indexesForIncludedFields,
@@ -123,7 +127,8 @@ const projectTable = (
 
 export type StructuralExportProjection =
     | { readonly status: 'ready'; readonly diagram: Diagram }
-    | { readonly status: 'too_complex' };
+    | { readonly status: 'too_complex' }
+    | { readonly status: 'invalid_references' };
 
 /**
  * Projects a diagram for structural exporters.
@@ -133,10 +138,21 @@ export type StructuralExportProjection =
  */
 export const projectStructuralExport = (
     diagram: Diagram,
-    expression: FilterGroup | null
+    expression: FilterGroup | null,
+    options?: { readonly rejectMissingReferences?: boolean }
 ): StructuralExportProjection => {
     if (!expression || !hasActiveFilter(expression)) {
         return { status: 'ready', diagram };
+    }
+
+    if (
+        options?.rejectMissingReferences &&
+        savedFilterReferenceValidity(
+            expression,
+            filterNormalizationScopeFromDiagram(diagram)
+        ).status === 'missing_references'
+    ) {
+        return { status: 'invalid_references' };
     }
 
     const result = evaluateFilterExpression(diagram, expression);

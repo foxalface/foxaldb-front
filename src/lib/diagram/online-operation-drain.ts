@@ -1,5 +1,8 @@
 import { postDiagramOperations } from '@/lib/api/diagrams';
-import { notifyDuplicateTagNameConflict } from '@/lib/diagram-autosave/diagram-autosave-controller';
+import {
+    notifyDuplicateTagNameConflict,
+    notifySavedFilterConflict,
+} from '@/lib/diagram-autosave/diagram-autosave-controller';
 import { getClientId } from '@/lib/realtime/client-id';
 import type { CommittedAction } from './apply-committed-actions';
 import { settleHistoryOperation } from './history-operation-settlement';
@@ -323,8 +326,18 @@ const sendReady = async (
             await rejectDependents(diagramId, latest);
             settleHistoryOperation(latest.clientOperationId, 'rejected');
 
-            if (operationErrorCode(error) === 'duplicate_tag_name') {
+            const rejectionCode = operationErrorCode(error);
+
+            if (rejectionCode === 'duplicate_tag_name') {
                 notifyDuplicateTagNameConflict();
+            }
+
+            if (
+                rejectionCode === 'duplicate_saved_filter_name' ||
+                rejectionCode === 'stale_saved_filter' ||
+                rejectionCode === 'invalid_saved_filter'
+            ) {
+                notifySavedFilterConflict(rejectionCode);
             }
 
             const refreshed = await listOnlineOperations(table, diagramId);
