@@ -32,9 +32,7 @@ import { SavedFilterNameDialog } from './saved-filter-name-dialog';
 
 type FiltersTab = 'editor' | 'saved';
 
-type NameRequest =
-    | { mode: 'create' | 'save_as' }
-    | { mode: 'rename'; filter: DiagramSavedFilter };
+type NameRequest = { mode: 'create' | 'save_as' };
 
 export const FiltersSection: React.FC = () => {
     const { t } = useTranslation();
@@ -76,38 +74,34 @@ export const FiltersSection: React.FC = () => {
     const saveDisabled =
         !filters.dirty || filters.definitionStale || filters.invalid;
 
-    const openEditor = async (action: () => Promise<boolean>) => {
-        if (await action()) {
-            setTab('editor');
+    const commitRename = async (
+        filter: DiagramSavedFilter,
+        name: string
+    ): Promise<boolean> => {
+        const next = { ...filter, name };
+        const result = await updateSavedFilter(
+            next,
+            canonicalSavedFilterDefinition(filter),
+            await savedFilterDefinitionHash(filter)
+        );
+
+        if (
+            result === 'ok' &&
+            filters.savedFilterId === filter.id &&
+            filterExpressionsSemanticallyEqual(
+                filters.expression,
+                filter.expression
+            )
+        ) {
+            filters.acceptSavedBaseline(next);
         }
+
+        return result === 'ok';
     };
 
     const submitName = async (name: string): Promise<boolean> => {
         if (!nameRequest) {
             return false;
-        }
-
-        if (nameRequest.mode === 'rename') {
-            const current = nameRequest.filter;
-            const next = { ...current, name };
-            const result = await updateSavedFilter(
-                next,
-                canonicalSavedFilterDefinition(current),
-                await savedFilterDefinitionHash(current)
-            );
-
-            if (
-                result === 'ok' &&
-                filters.savedFilterId === current.id &&
-                filterExpressionsSemanticallyEqual(
-                    filters.expression,
-                    current.expression
-                )
-            ) {
-                filters.acceptSavedBaseline(next);
-            }
-
-            return result === 'ok';
         }
 
         const created: DiagramSavedFilter = {
@@ -311,18 +305,10 @@ export const FiltersSection: React.FC = () => {
                             filters.detached ? null : filters.savedFilterId
                         }
                         readonly={readonly === true}
-                        onCreate={() => void openEditor(filters.startNewFilter)}
-                        onApply={(filter) =>
-                            void filters.applySavedFilter(filter)
-                        }
-                        onEdit={(filter) =>
-                            void openEditor(() =>
-                                filters.editSavedFilter(filter)
-                            )
-                        }
-                        onRename={(filter) =>
-                            setNameRequest({ mode: 'rename', filter })
-                        }
+                        onToggleApply={(filter) => {
+                            void filters.applySavedFilter(filter);
+                        }}
+                        onCommitRename={commitRename}
                         onDuplicate={(filter) => {
                             void addSavedFilters([
                                 duplicateSavedFilter(filter, savedFilters),
@@ -345,26 +331,15 @@ export const FiltersSection: React.FC = () => {
             <SavedFilterNameDialog
                 open={nameRequest !== null}
                 title={t(
-                    nameRequest?.mode === 'rename'
-                        ? 'side_panel.filters_section.saved.rename_title'
-                        : nameRequest?.mode === 'save_as'
-                          ? 'side_panel.filters_section.saved.save_as_title'
-                          : 'side_panel.filters_section.saved.create_title'
+                    nameRequest?.mode === 'save_as'
+                        ? 'side_panel.filters_section.saved.save_as_title'
+                        : 'side_panel.filters_section.saved.create_title'
                 )}
                 description={t(
                     'side_panel.filters_section.saved.name_description'
                 )}
-                initialName={
-                    nameRequest?.mode === 'rename'
-                        ? nameRequest.filter.name
-                        : ''
-                }
+                initialName=""
                 existing={savedFilters}
-                excludeId={
-                    nameRequest?.mode === 'rename'
-                        ? nameRequest.filter.id
-                        : undefined
-                }
                 onOpenChange={(open) => {
                     if (!open) {
                         setNameRequest(null);

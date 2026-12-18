@@ -283,8 +283,42 @@ export const EditorFiltersProvider: React.FC<React.PropsWithChildren> = ({
     );
 
     const applySavedFilter = useCallback(
-        (filter: DiagramSavedFilter) => loadSavedFilter(filter, true),
-        [loadSavedFilter]
+        async (filter: DiagramSavedFilter) => {
+            if (!savedFilterCanBeApplied(filter, normalizationScope)) {
+                return false;
+            }
+
+            const isActive =
+                session.savedFilterId === filter.id && !session.detached;
+
+            if (isActive) {
+                if (
+                    workingFilterIsDirty(session.expression, session.baseline)
+                ) {
+                    if (!(await requestReplacement())) {
+                        return false;
+                    }
+                }
+
+                setSession((current) => ({
+                    ...emptySession(),
+                    showViews: current.showViews,
+                }));
+
+                return true;
+            }
+
+            return loadSavedFilter(filter, true);
+        },
+        [
+            loadSavedFilter,
+            normalizationScope,
+            requestReplacement,
+            session.baseline,
+            session.detached,
+            session.expression,
+            session.savedFilterId,
+        ]
     );
 
     const editSavedFilter = useCallback(

@@ -133,6 +133,7 @@ export const SavedFilterNameDialog: React.FC<{
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
+                showClose
                 className="max-w-md"
                 onOpenAutoFocus={(event) => {
                     event.preventDefault();

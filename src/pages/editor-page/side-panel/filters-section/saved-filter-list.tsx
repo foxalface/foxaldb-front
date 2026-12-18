@@ -1,19 +1,14 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
     AlertTriangle,
-    Bookmark,
-    CheckCircle2,
+    Check,
     Copy,
     EllipsisVertical,
-    Pencil,
-    Play,
-    TextCursorInput,
     Trash2,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/input/input';
 import { ScrollArea } from '@/components/scroll-area/scroll-area';
-import { SidePanelAddButton } from '@/components/side-panel/side-panel-add-button';
 import {
     SidePanelEmptyState,
     sidePanelEmptyStateIcon,
@@ -22,7 +17,9 @@ import { SidePanelFilterEmptyState } from '@/components/side-panel-empty-state/s
 import {
     DropdownMenu,
     DropdownMenuContent,
+    DropdownMenuGroup,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/dropdown-menu/dropdown-menu';
 import {
@@ -49,9 +46,11 @@ import {
 import type { DiagramSavedFilter } from '@/lib/domain/diagram-saved-filter';
 import { savedFilterReferenceValidity } from '@/lib/domain/diagram-saved-filter';
 import { isSavableFilterExpression } from '@/lib/domain/diagram-saved-filter';
-import { countFilterConditions } from '@/lib/domain/filter-expression';
 import type { FilterNormalizationScope } from '@/lib/domain/filter-expression';
 import { cn } from '@/lib/utils';
+import { SavedFilterNameField } from './saved-filter-name-field';
+
+const ACTIVE_INDICATOR_SLOT_CLASS = 'flex w-3.5 shrink-0 justify-center';
 
 const filterIsValid = (
     filter: DiagramSavedFilter,
@@ -60,15 +59,261 @@ const filterIsValid = (
     isSavableFilterExpression(filter.expression) &&
     savedFilterReferenceValidity(filter.expression, scope).status === 'valid';
 
+type NameEditor = { filterId: string; value: string } | null;
+
+const SavedFilterRow: React.FC<{
+    filter: DiagramSavedFilter;
+    filters: readonly DiagramSavedFilter[];
+    active: boolean;
+    valid: boolean;
+    readonly: boolean;
+    editing: boolean;
+    draftName: string;
+    onDraftNameChange: (value: string) => void;
+    onStartRename: () => void;
+    onCommitRename: (name: string) => void | Promise<boolean>;
+    onCancelRename: () => void;
+    onToggleApply: (filter: DiagramSavedFilter) => void;
+    onDuplicate: (filter: DiagramSavedFilter) => void;
+    onRequestDelete: (filter: DiagramSavedFilter) => void;
+}> = ({
+    filter,
+    filters,
+    active,
+    valid,
+    readonly,
+    editing,
+    draftName,
+    onDraftNameChange,
+    onStartRename,
+    onCommitRename,
+    onCancelRename,
+    onToggleApply,
+    onDuplicate,
+    onRequestDelete,
+}) => {
+    const { t } = useTranslation();
+    const singleClickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+        null
+    );
+    const suppressRowActionRef = useRef(false);
+
+    useEffect(
+        () => () => {
+            if (singleClickTimerRef.current !== null) {
+                clearTimeout(singleClickTimerRef.current);
+            }
+        },
+        []
+    );
+
+    const clearSingleClickTimer = () => {
+        if (singleClickTimerRef.current !== null) {
+            clearTimeout(singleClickTimerRef.current);
+            singleClickTimerRef.current = null;
+        }
+    };
+
+    const scheduleToggleApply = () => {
+        if (editing || suppressRowActionRef.current) {
+            return;
+        }
+
+        clearSingleClickTimer();
+        singleClickTimerRef.current = setTimeout(() => {
+            singleClickTimerRef.current = null;
+
+            if (suppressRowActionRef.current || !valid) {
+                return;
+            }
+
+            onToggleApply(filter);
+        }, 250);
+    };
+
+    const handleRowClick = () => {
+        scheduleToggleApply();
+    };
+
+    const handleRowDoubleClick = (event: React.MouseEvent) => {
+        event.preventDefault();
+        clearSingleClickTimer();
+        suppressRowActionRef.current = true;
+        window.setTimeout(() => {
+            suppressRowActionRef.current = false;
+        }, 300);
+
+        if (readonly || editing) {
+            return;
+        }
+
+        onStartRename();
+    };
+
+    return (
+        <li
+            className="w-full rounded-md border border-border"
+            data-testid={`saved-filter-${filter.id}`}
+        >
+            <div
+                className={cn(
+                    'group flex h-11 w-full items-center gap-0.5 overflow-hidden rounded-md px-1.5 py-0',
+                    !editing && 'hover:bg-accent',
+                    valid && !editing && 'cursor-pointer'
+                )}
+                role={valid && !editing ? 'button' : undefined}
+                tabIndex={valid && !editing ? 0 : undefined}
+                onClick={handleRowClick}
+                onDoubleClick={handleRowDoubleClick}
+                onKeyDown={(event) => {
+                    if (editing || !valid) {
+                        return;
+                    }
+
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onToggleApply(filter);
+                    }
+                }}
+            >
+                <span
+                    className={ACTIVE_INDICATOR_SLOT_CLASS}
+                    aria-hidden={active ? undefined : true}
+                >
+                    {active ? (
+                        <Check
+                            className="size-3.5 shrink-0 text-foreground"
+                            aria-label={t(
+                                'side_panel.filters_section.saved.active'
+                            )}
+                        />
+                    ) : null}
+                </span>
+                <div className="flex min-w-0 flex-1">
+                    {editing ? (
+                        <SavedFilterNameField
+                            inputId={`saved-filter-rename-${filter.id}`}
+                            value={draftName}
+                            filters={filters}
+                            excludeFilterId={filter.id}
+                            onChange={onDraftNameChange}
+                            onCommit={onCommitRename}
+                            onCancel={onCancelRename}
+                        />
+                    ) : !readonly ? (
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <div className="text-editable truncate px-2 py-0.5">
+                                    {filter.name}
+                                </div>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                {t('tool_tips.double_click_to_edit')}
+                            </TooltipContent>
+                        </Tooltip>
+                    ) : (
+                        <div className="truncate px-2 py-0.5">
+                            {filter.name}
+                        </div>
+                    )}
+                </div>
+                {!editing && valid === false ? (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <span
+                                className="inline-flex shrink-0"
+                                role="img"
+                                aria-label={t(
+                                    'side_panel.filters_section.saved.invalid_tooltip'
+                                )}
+                            >
+                                <AlertTriangle
+                                    className="size-3.5 text-amber-600 dark:text-amber-500"
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">
+                            {t(
+                                'side_panel.filters_section.saved.invalid_tooltip'
+                            )}
+                        </TooltipContent>
+                    </Tooltip>
+                ) : null}
+                {!editing && !readonly ? (
+                    <div
+                        className="flex shrink-0 items-center"
+                        onClick={(event) => event.stopPropagation()}
+                        onDoubleClick={(event) => event.stopPropagation()}
+                    >
+                        <DropdownMenu>
+                            <DropdownMenuTrigger
+                                aria-label={t(
+                                    'side_panel.filters_section.saved.actions',
+                                    { name: filter.name }
+                                )}
+                                onClick={(event) => event.stopPropagation()}
+                            >
+                                <ListItemHeaderButton>
+                                    <EllipsisVertical aria-hidden="true" />
+                                </ListItemHeaderButton>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                                className="w-fit min-w-40"
+                                onClick={(event) => event.stopPropagation()}
+                            >
+                                <DropdownMenuGroup>
+                                    <DropdownMenuItem
+                                        className={
+                                            SIDE_PANEL_ACTION_MENU_ITEM_CLASS
+                                        }
+                                        onSelect={() => onDuplicate(filter)}
+                                    >
+                                        <Copy
+                                            className={
+                                                SIDE_PANEL_ACTION_MENU_ICON_CLASS
+                                            }
+                                        />
+                                        {t(
+                                            'side_panel.filters_section.saved.duplicate'
+                                        )}
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuGroup>
+                                    <DropdownMenuItem
+                                        className={`${SIDE_PANEL_ACTION_MENU_ITEM_CLASS} !text-red-700`}
+                                        onSelect={() => onRequestDelete(filter)}
+                                    >
+                                        <Trash2
+                                            className={
+                                                SIDE_PANEL_ACTION_MENU_DESTRUCTIVE_ICON_CLASS
+                                            }
+                                        />
+                                        {t(
+                                            'side_panel.filters_section.saved.delete'
+                                        )}
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
+                ) : null}
+            </div>
+        </li>
+    );
+};
+
 export const SavedFilterList: React.FC<{
     filters: readonly DiagramSavedFilter[];
     scope: FilterNormalizationScope;
     activeFilterId: string | null;
     readonly: boolean;
-    onCreate: () => void;
-    onApply: (filter: DiagramSavedFilter) => void;
-    onEdit: (filter: DiagramSavedFilter) => void;
-    onRename: (filter: DiagramSavedFilter) => void;
+    onToggleApply: (filter: DiagramSavedFilter) => void;
+    onCommitRename: (
+        filter: DiagramSavedFilter,
+        name: string
+    ) => void | Promise<boolean>;
     onDuplicate: (filter: DiagramSavedFilter) => void;
     onDelete: (filter: DiagramSavedFilter) => void;
 }> = ({
@@ -76,10 +321,8 @@ export const SavedFilterList: React.FC<{
     scope,
     activeFilterId,
     readonly,
-    onCreate,
-    onApply,
-    onEdit,
-    onRename,
+    onToggleApply,
+    onCommitRename,
     onDuplicate,
     onDelete,
 }) => {
@@ -87,6 +330,7 @@ export const SavedFilterList: React.FC<{
     const [search, setSearch] = useState('');
     const [pendingDelete, setPendingDelete] =
         useState<DiagramSavedFilter | null>(null);
+    const [editor, setEditor] = useState<NameEditor>(null);
     const normalizedSearch = search.trim().toLocaleLowerCase();
     const visible = useMemo(
         () =>
@@ -104,24 +348,18 @@ export const SavedFilterList: React.FC<{
 
     return (
         <div className="flex min-h-0 flex-1 flex-col gap-1 px-2">
-            <div className="flex items-center gap-2 py-1">
-                <div className="flex-1">
-                    <Input
-                        type="text"
-                        placeholder={t(
-                            'side_panel.filters_section.saved.search_placeholder'
-                        )}
-                        aria-label={t(
-                            'side_panel.filters_section.saved.search_placeholder'
-                        )}
-                        className="h-8 w-full focus-visible:ring-0"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                    />
-                </div>
-                <SidePanelAddButton
-                    label={t('side_panel.filters_section.saved.new_filter')}
-                    onClick={onCreate}
+            <div className="py-1">
+                <Input
+                    type="text"
+                    placeholder={t(
+                        'side_panel.filters_section.saved.search_placeholder'
+                    )}
+                    aria-label={t(
+                        'side_panel.filters_section.saved.search_placeholder'
+                    )}
+                    className="h-8 w-full focus-visible:ring-0"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
                 />
             </div>
             <ScrollArea className="min-h-0 flex-1">
@@ -148,169 +386,70 @@ export const SavedFilterList: React.FC<{
                         {visible.map((filter) => {
                             const valid = filterIsValid(filter, scope);
                             const active = filter.id === activeFilterId;
+                            const editing = editor?.filterId === filter.id;
 
                             return (
-                                <li
+                                <SavedFilterRow
                                     key={filter.id}
-                                    className={cn(
-                                        'flex items-center gap-1 rounded-md px-1 py-0.5',
-                                        active && 'bg-secondary'
-                                    )}
-                                    data-testid={`saved-filter-${filter.id}`}
-                                >
-                                    <button
-                                        type="button"
-                                        className="flex min-w-0 flex-1 items-center gap-2 rounded-md p-1 text-left"
-                                        disabled={!valid}
-                                        onClick={() => onApply(filter)}
-                                    >
-                                        <Bookmark
-                                            className="size-3.5 shrink-0 text-muted-foreground"
-                                            aria-hidden="true"
-                                        />
-                                        <span className="min-w-0 flex-1 truncate text-sm">
-                                            {filter.name}
-                                        </span>
-                                        <span className="shrink-0 text-xs text-muted-foreground">
-                                            {countFilterConditions(
-                                                filter.expression
-                                            )}
-                                        </span>
-                                    </button>
-                                    {active ? (
-                                        <CheckCircle2
-                                            className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-500"
-                                            aria-label={t(
-                                                'side_panel.filters_section.saved.active'
-                                            )}
-                                        />
-                                    ) : null}
-                                    {valid ? null : (
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <span
-                                                    className="inline-flex shrink-0"
-                                                    role="img"
-                                                    aria-label={t(
-                                                        'side_panel.filters_section.saved.invalid_tooltip'
-                                                    )}
-                                                >
-                                                    <AlertTriangle
-                                                        className="size-3.5 text-amber-600 dark:text-amber-500"
-                                                        aria-hidden="true"
-                                                    />
-                                                </span>
-                                            </TooltipTrigger>
-                                            <TooltipContent side="top">
-                                                {t(
-                                                    'side_panel.filters_section.saved.invalid_tooltip'
-                                                )}
-                                            </TooltipContent>
-                                        </Tooltip>
-                                    )}
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger
-                                            aria-label={t(
-                                                'side_panel.filters_section.saved.actions',
-                                                { name: filter.name }
-                                            )}
-                                        >
-                                            <ListItemHeaderButton>
-                                                <EllipsisVertical className="size-3.5" />
-                                            </ListItemHeaderButton>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem
-                                                className={
-                                                    SIDE_PANEL_ACTION_MENU_ITEM_CLASS
+                                    filter={filter}
+                                    filters={filters}
+                                    active={active}
+                                    valid={valid}
+                                    readonly={readonly}
+                                    editing={editing}
+                                    draftName={
+                                        editor?.filterId === filter.id
+                                            ? editor.value
+                                            : filter.name
+                                    }
+                                    onDraftNameChange={(value) =>
+                                        setEditor({
+                                            filterId: filter.id,
+                                            value,
+                                        })
+                                    }
+                                    onStartRename={() =>
+                                        setEditor({
+                                            filterId: filter.id,
+                                            value: filter.name,
+                                        })
+                                    }
+                                    onCommitRename={(name) => {
+                                        const result = onCommitRename(
+                                            filter,
+                                            name
+                                        );
+
+                                        if (result instanceof Promise) {
+                                            return result.then((ok) => {
+                                                if (ok) {
+                                                    setEditor((current) =>
+                                                        current?.filterId ===
+                                                        filter.id
+                                                            ? null
+                                                            : current
+                                                    );
                                                 }
-                                                disabled={!valid}
-                                                onSelect={() => onApply(filter)}
-                                            >
-                                                <Play
-                                                    className={
-                                                        SIDE_PANEL_ACTION_MENU_ICON_CLASS
-                                                    }
-                                                />
-                                                {t(
-                                                    'side_panel.filters_section.saved.apply'
-                                                )}
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem
-                                                className={
-                                                    SIDE_PANEL_ACTION_MENU_ITEM_CLASS
-                                                }
-                                                onSelect={() => onEdit(filter)}
-                                            >
-                                                <Pencil
-                                                    className={
-                                                        SIDE_PANEL_ACTION_MENU_ICON_CLASS
-                                                    }
-                                                />
-                                                {t(
-                                                    'side_panel.filters_section.saved.edit'
-                                                )}
-                                            </DropdownMenuItem>
-                                            {readonly ? null : (
-                                                <>
-                                                    <DropdownMenuItem
-                                                        className={
-                                                            SIDE_PANEL_ACTION_MENU_ITEM_CLASS
-                                                        }
-                                                        onSelect={() =>
-                                                            onRename(filter)
-                                                        }
-                                                    >
-                                                        <TextCursorInput
-                                                            className={
-                                                                SIDE_PANEL_ACTION_MENU_ICON_CLASS
-                                                            }
-                                                        />
-                                                        {t(
-                                                            'side_panel.filters_section.saved.rename'
-                                                        )}
-                                                    </DropdownMenuItem>
-                                                    <DropdownMenuItem
-                                                        className={
-                                                            SIDE_PANEL_ACTION_MENU_ITEM_CLASS
-                                                        }
-                                                        onSelect={() =>
-                                                            onDuplicate(filter)
-                                                        }
-                                                    >
-                                                        <Copy
-                                                            className={
-                                                                SIDE_PANEL_ACTION_MENU_ICON_CLASS
-                                                            }
-                                                        />
-                                                        {t(
-                                                            'side_panel.filters_section.saved.duplicate'
-                                                        )}
-                                                    </DropdownMenuItem>
-                                                    <DropdownMenuItem
-                                                        className={
-                                                            SIDE_PANEL_ACTION_MENU_ITEM_CLASS
-                                                        }
-                                                        onSelect={() =>
-                                                            setPendingDelete(
-                                                                filter
-                                                            )
-                                                        }
-                                                    >
-                                                        <Trash2
-                                                            className={
-                                                                SIDE_PANEL_ACTION_MENU_DESTRUCTIVE_ICON_CLASS
-                                                            }
-                                                        />
-                                                        {t(
-                                                            'side_panel.filters_section.saved.delete'
-                                                        )}
-                                                    </DropdownMenuItem>
-                                                </>
-                                            )}
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </li>
+
+                                                return ok;
+                                            });
+                                        }
+
+                                        if (result !== false) {
+                                            setEditor((current) =>
+                                                current?.filterId === filter.id
+                                                    ? null
+                                                    : current
+                                            );
+                                        }
+
+                                        return result;
+                                    }}
+                                    onCancelRename={() => setEditor(null)}
+                                    onToggleApply={onToggleApply}
+                                    onDuplicate={onDuplicate}
+                                    onRequestDelete={setPendingDelete}
+                                />
                             );
                         })}
                     </ul>

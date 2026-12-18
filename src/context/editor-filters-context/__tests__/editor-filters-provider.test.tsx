@@ -6,6 +6,7 @@ import { DatabaseType } from '@/lib/domain/database-type';
 import type { Area } from '@/lib/domain/area';
 import type { DBTable } from '@/lib/domain/db-table';
 import type { DiagramTag } from '@/lib/domain/diagram-tag';
+import type { DiagramSavedFilter } from '@/lib/domain/diagram-saved-filter';
 import {
     createFilterCondition,
     createFilterGroup,
@@ -20,6 +21,7 @@ const { chartDBState } = vi.hoisted(() => ({
         tags: [] as DiagramTag[],
         areas: [] as Area[],
         tables: [] as DBTable[],
+        savedFilters: [] as DiagramSavedFilter[],
         updatedAt: new Date('2026-01-01T00:00:00.000Z'),
         addTags: vi.fn(),
         updateTablesState: vi.fn(),
@@ -43,6 +45,7 @@ vi.mock('@/hooks/use-chartdb', () => ({
             tags: chartDBState.tags,
             areas: chartDBState.areas,
             tables: chartDBState.tables,
+            savedFilters: chartDBState.savedFilters,
             updatedAt: chartDBState.updatedAt,
         },
     }),
@@ -77,6 +80,56 @@ const tagCondition = (tagId: string): FilterCondition => {
     return condition.property === 'tag'
         ? { ...condition, value: [tagId] }
         : condition;
+};
+
+const savedFilter = (
+    id: string,
+    name: string,
+    tableName = 'users'
+): DiagramSavedFilter => ({
+    id,
+    name,
+    expression: createFilterGroup(
+        'and',
+        [
+            {
+                ...createFilterCondition('table', 'name', `${id}-cond`),
+                operator: 'is',
+                value: tableName,
+            },
+        ],
+        `${id}-root`
+    ),
+});
+
+const ApplyProbe: React.FC<{ filter: DiagramSavedFilter }> = ({ filter }) => {
+    const filterState = useEditorFilters();
+
+    return (
+        <>
+            <span data-testid="saved-id">
+                {filterState.savedFilterId ?? ''}
+            </span>
+            <span data-testid="query">
+                {filterState.hasQuery ? 'yes' : 'no'}
+            </span>
+            <span data-testid="views">
+                {filterState.showViews ? 'yes' : 'no'}
+            </span>
+            <button
+                type="button"
+                onClick={() => void filterState.applySavedFilter(filter)}
+            >
+                toggle-saved
+            </button>
+            <button
+                type="button"
+                onClick={() => filterState.setShowViews(true)}
+            >
+                views-on
+            </button>
+        </>
+    );
 };
 
 const Probe: React.FC = () => {
@@ -190,6 +243,34 @@ describe('EditorFiltersProvider', () => {
 
         expect(screen.getByTestId('query')).toHaveTextContent('no');
         expect(screen.getByTestId('views')).toHaveTextContent('no');
+    });
+
+    it('applies and deselects a saved filter without persistence side effects', async () => {
+        const user = userEvent.setup();
+        const setItem = vi.spyOn(Storage.prototype, 'setItem');
+        const filter = savedFilter('sf-1', 'Orders');
+        chartDBState.savedFilters = [filter];
+        chartDBState.tables = [table('users', 'public')];
+
+        render(
+            <EditorFiltersProvider>
+                <ApplyProbe filter={filter} />
+            </EditorFiltersProvider>
+        );
+
+        await user.click(screen.getByRole('button', { name: 'views-on' }));
+        await user.click(screen.getByRole('button', { name: 'toggle-saved' }));
+
+        expect(screen.getByTestId('saved-id')).toHaveTextContent('sf-1');
+        expect(screen.getByTestId('query')).toHaveTextContent('yes');
+
+        await user.click(screen.getByRole('button', { name: 'toggle-saved' }));
+
+        expect(screen.getByTestId('saved-id')).toHaveTextContent('');
+        expect(screen.getByTestId('query')).toHaveTextContent('no');
+        expect(screen.getByTestId('views')).toHaveTextContent('yes');
+        expect(setItem).not.toHaveBeenCalled();
+        setItem.mockRestore();
     });
 
     it('keeps the context value stable when state does not change', () => {

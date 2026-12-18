@@ -153,6 +153,12 @@ describe('SavedFilterNameDialog', () => {
         ).toBeDisabled();
     });
 
+    it('shows the standard dialog close control', () => {
+        render(<Harness existing={[]} onSubmit={vi.fn(async () => true)} />);
+
+        expect(screen.getByText('Close')).toBeInTheDocument();
+    });
+
     it('allows rename to keep the current name while rejecting another filter name', async () => {
         const user = userEvent.setup();
 
