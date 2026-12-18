@@ -45,6 +45,7 @@ interface ExportDjangoResultStepProps {
     error: DjangoWizardRequestError | null;
     success: DjangoExportSuccess | null;
     onRetry: () => void;
+    copyDisabled?: boolean;
     registerFooterAction?: RegisterExportWizardFooterAction;
 }
 
@@ -53,6 +54,7 @@ export const ExportDjangoResultStep: React.FC<ExportDjangoResultStepProps> = ({
     error,
     success,
     onRetry,
+    copyDisabled = false,
     registerFooterAction,
 }) => {
     const { t } = useTranslation();
@@ -213,6 +215,7 @@ export const ExportDjangoResultStep: React.FC<ExportDjangoResultStepProps> = ({
                             files={success.files}
                             testId="export-django-file-list"
                             previewTestId="export-django-file-preview"
+                            copyDisabled={copyDisabled}
                         />
                     ) : null}
                 </div>

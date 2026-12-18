@@ -108,11 +108,13 @@ vi.mock('@/components/code-snippet/code-snippet', () => ({
         className,
         language,
         editorProps,
+        hoverActionsFooter,
     }: {
         code: string;
         className?: string;
         language?: string;
         actions?: Array<{ label: string; onClick: () => void }>;
+        hoverActionsFooter?: React.ReactNode;
         editorProps?: {
             onMount?: (editor: unknown, monaco: unknown) => void;
         };
@@ -131,6 +133,7 @@ vi.mock('@/components/code-snippet/code-snippet', () => ({
                 <button type="button" data-testid="code-snippet-copy">
                     copy
                 </button>
+                {hoverActionsFooter}
                 {actions?.map((action) => (
                     <button
                         key={action.label}
@@ -626,7 +629,7 @@ describe('ExportWizardDialog Prisma branch', () => {
 
         await waitFor(() => {
             expect(
-                screen.getByTestId('export-prisma-generation-error')
+                screen.getByTestId('export-prisma-status')
             ).toBeInTheDocument();
         });
 
@@ -747,7 +750,7 @@ describe('ExportWizardDialog Prisma branch', () => {
 
         await waitFor(() => {
             expect(
-                screen.getByTestId('export-prisma-generation-error')
+                screen.getByTestId('export-prisma-status')
             ).toBeInTheDocument();
         });
     });

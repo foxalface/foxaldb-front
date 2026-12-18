@@ -8,14 +8,24 @@ interface ExportSqlPreviewStepProps {
     targetDatabaseType: DatabaseType;
     script?: string;
     isLoading: boolean;
+    isInitialLoad: boolean;
+    isContentStale: boolean;
     hasError: boolean;
+    filterAction?: React.ReactNode;
+    filterPopoverOpen?: boolean;
+    blockedMessage?: string | null;
 }
 
 export const ExportSqlPreviewStep: React.FC<ExportSqlPreviewStepProps> = ({
     targetDatabaseType,
     script,
     isLoading,
+    isInitialLoad,
+    isContentStale,
     hasError,
+    filterAction,
+    filterPopoverOpen,
+    blockedMessage,
 }) => {
     const { t } = useTranslation();
     const targetLabel = databaseTypeToLabelMap[targetDatabaseType];
@@ -25,32 +35,34 @@ export const ExportSqlPreviewStep: React.FC<ExportSqlPreviewStepProps> = ({
     const isContentReady =
         !isLoading && script !== undefined && script.length > 0;
 
-    if (hasError) {
-        return (
-            <p className="text-sm text-muted-foreground" role="alert">
-                {t('export_wizard.sql.preview_step.error')}
+    const statusMessage =
+        blockedMessage || (hasError && !script) ? (
+            <p
+                className="text-sm text-muted-foreground"
+                role="alert"
+                data-testid="export-sql-status"
+            >
+                {blockedMessage ?? t('export_wizard.sql.preview_step.error')}
             </p>
-        );
-    }
-
-    if (!isLoading && script !== undefined && script.length === 0) {
-        return (
+        ) : !isLoading && script !== undefined && script.length === 0 ? (
             <p className="text-sm text-muted-foreground" role="alert">
                 {t('export_wizard.sql.preview_step.empty')}
             </p>
-        );
-    }
+        ) : null;
 
     return (
         <ExportCodePreviewBlock
-            code={isContentReady ? script : undefined}
-            isLoading={!isContentReady}
+            code={script}
+            isLoading={isLoading || (!isContentReady && script === undefined)}
+            isInitialLoad={isInitialLoad}
+            isContentStale={isContentStale}
             language="sql"
             loadingAriaLabel={generatingLabel}
             loadingTestId="export-sql-generating"
-            containerTestId={
-                isContentReady ? 'export-sql-preview-container' : undefined
-            }
+            containerTestId="export-sql-preview-container"
+            filterAction={filterAction}
+            filterPopoverOpen={filterPopoverOpen}
+            statusMessage={statusMessage}
         />
     );
 };

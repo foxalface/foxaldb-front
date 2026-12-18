@@ -1417,22 +1417,44 @@ export const hi: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'निर्यात का दायरा',
-                all: 'पूरा आरेख',
-                current: 'वर्तमान फ़िल्टर',
-                custom: 'कस्टम फ़िल्टर',
-                all_hint: 'पूरा आरेख निर्यात करता है।',
-                current_hint:
-                    'संपादक फ़िल्टर का उपयोग करता है। निर्यात उसे नहीं बदलता।',
-                custom_hint: 'केवल इस निर्यात पर लागू होता है।',
-                saved: 'सहेजा फ़िल्टर',
-                saved_hint:
-                    'सहेजे फ़िल्टर का उपयोग करता है। कैनवास फ़िल्टर नहीं बदलता।',
-                saved_missing: 'यह सहेजा फ़िल्टर अब उपलब्ध नहीं है।',
-                saved_invalid:
-                    'यह सहेजा फ़िल्टर अमान्य है और निर्यात नहीं हो सकता।',
-                saved_placeholder: 'सहेजा फ़िल्टर चुनें',
+            filter: {
+                back: 'Atrás',
+                mode: {
+                    none: 'Sin filtro',
+                    current: 'Filtro actual',
+                    custom: 'Filtro personalizado',
+                    saved: 'Filtro guardado',
+                },
+                trigger: {
+                    none: 'Filtro de exportación',
+                    current: 'Filtro actual del editor',
+                    custom: 'Filtro de exportación personalizado',
+                    saved: 'Filtro guardado: {{name}}',
+                    saved_missing: 'Filtro guardado no disponible',
+                },
+                custom: {
+                    use_draft: 'Usar este filtro personalizado',
+                },
+                saved: {
+                    search_placeholder: 'Buscar filtros…',
+                    search_aria: 'Buscar filtros guardados',
+                    empty: 'Aún no hay filtros guardados.',
+                    invalid:
+                        'Este filtro guardado no es válido para este diagrama.',
+                },
+                block: {
+                    custom_inactive:
+                        'Añada una condición completa o elija otro modo de filtro.',
+                    current_inactive:
+                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
+                    saved_missing:
+                        'Este filtro guardado ya no está disponible.',
+                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
+                    too_complex:
+                        'Este filtro es demasiado complejo para exportar.',
+                    invalid_references:
+                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                },
             },
             title: 'निर्यात',
             description: 'अपना डायग्राम निर्यात करने के लिए एक प्रारूप चुनें।',

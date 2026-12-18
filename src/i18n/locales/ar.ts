@@ -1407,21 +1407,44 @@ export const ar: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'نطاق التصدير',
-                all: 'المخطط بالكامل',
-                current: 'المرشح الحالي',
-                custom: 'مرشح مخصص',
-                all_hint: 'يصدّر المخطط بالكامل.',
-                current_hint: 'يستخدم مرشح المحرر. لا يغيّره التصدير.',
-                custom_hint: 'ينطبق على هذا التصدير فقط.',
-                saved: 'عامل تصفية محفوظ',
-                saved_hint:
-                    'يستخدم عامل تصفية محفوظًا. لا يتغير عامل تصفية اللوحة.',
-                saved_missing: 'لم يعد عامل التصفية المحفوظ هذا متاحًا.',
-                saved_invalid:
-                    'عامل التصفية المحفوظ هذا غير صالح ولا يمكن تصديره.',
-                saved_placeholder: 'اختر عامل تصفية محفوظًا',
+            filter: {
+                back: 'Atrás',
+                mode: {
+                    none: 'Sin filtro',
+                    current: 'Filtro actual',
+                    custom: 'Filtro personalizado',
+                    saved: 'Filtro guardado',
+                },
+                trigger: {
+                    none: 'Filtro de exportación',
+                    current: 'Filtro actual del editor',
+                    custom: 'Filtro de exportación personalizado',
+                    saved: 'Filtro guardado: {{name}}',
+                    saved_missing: 'Filtro guardado no disponible',
+                },
+                custom: {
+                    use_draft: 'Usar este filtro personalizado',
+                },
+                saved: {
+                    search_placeholder: 'Buscar filtros…',
+                    search_aria: 'Buscar filtros guardados',
+                    empty: 'Aún no hay filtros guardados.',
+                    invalid:
+                        'Este filtro guardado no es válido para este diagrama.',
+                },
+                block: {
+                    custom_inactive:
+                        'Añada una condición completa o elija otro modo de filtro.',
+                    current_inactive:
+                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
+                    saved_missing:
+                        'Este filtro guardado ya no está disponible.',
+                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
+                    too_complex:
+                        'Este filtro es demasiado complejo para exportar.',
+                    invalid_references:
+                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                },
             },
             title: 'تصدير',
             description: 'اختر تنسيقًا لتصدير مخططك.',

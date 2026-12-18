@@ -21,7 +21,10 @@ import type {
     FilterExpression,
     FilterGroup,
 } from '@/lib/domain/filter-expression';
-import { FilterQueryEmptyState } from './filter-query-empty-state';
+import {
+    FilterQueryEmptyState,
+    type FilterQueryEmptyStatePresentation,
+} from './filter-query-empty-state';
 import {
     FILTER_MAX_GROUP_DEPTH,
     addConditionToGroup,
@@ -49,6 +52,7 @@ export const FilterQueryGroup: React.FC<{
     schemas: readonly EditorSchemaOption[];
     readOnly?: boolean;
     missingConditionIds?: ReadonlySet<string>;
+    presentation?: FilterQueryEmptyStatePresentation;
     onChange: (expression: FilterGroup) => void;
 }> = ({
     root,
@@ -59,6 +63,7 @@ export const FilterQueryGroup: React.FC<{
     schemas,
     readOnly = false,
     missingConditionIds,
+    presentation = 'sidebar',
     onChange,
 }) => {
     const { t } = useTranslation();
@@ -241,6 +246,7 @@ export const FilterQueryGroup: React.FC<{
                         isRoot ? (
                             <div data-testid="filter-query-empty-root">
                                 <FilterQueryEmptyState
+                                    presentation={presentation}
                                     title={t(
                                         'side_panel.filters_section.query.empty_state.title'
                                     )}
@@ -302,6 +308,7 @@ export const FilterQueryGroup: React.FC<{
                                     schemas={schemas}
                                     readOnly={readOnly}
                                     missingConditionIds={missingConditionIds}
+                                    presentation={presentation}
                                     onChange={onChange}
                                 />
                             ))}
@@ -322,6 +329,7 @@ const FilterQueryNode: React.FC<{
     schemas: readonly EditorSchemaOption[];
     readOnly?: boolean;
     missingConditionIds?: ReadonlySet<string>;
+    presentation?: FilterQueryEmptyStatePresentation;
     onChange: (expression: FilterGroup) => void;
 }> = ({
     root,
@@ -332,6 +340,7 @@ const FilterQueryNode: React.FC<{
     schemas,
     readOnly,
     missingConditionIds,
+    presentation = 'sidebar',
     onChange,
 }) => {
     if (node.kind === 'group') {
@@ -345,6 +354,7 @@ const FilterQueryNode: React.FC<{
                 schemas={schemas}
                 readOnly={readOnly}
                 missingConditionIds={missingConditionIds}
+                presentation={presentation}
                 onChange={onChange}
             />
         );

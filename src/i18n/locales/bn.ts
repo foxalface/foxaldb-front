@@ -1419,22 +1419,44 @@ export const bn: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'রপ্তানির পরিধি',
-                all: 'পুরো ডায়াগ্রাম',
-                current: 'বর্তমান ফিল্টার',
-                custom: 'কাস্টম ফিল্টার',
-                all_hint: 'পুরো ডায়াগ্রাম রপ্তানি করে।',
-                current_hint:
-                    'এডিটরের ফিল্টার ব্যবহার করে। রপ্তানি সেটি বদলায় না।',
-                custom_hint: 'শুধু এই রপ্তানিতে প্রযোজ্য।',
-                saved: 'সংরক্ষিত ফিল্টার',
-                saved_hint:
-                    'একটি সংরক্ষিত ফিল্টার ব্যবহার করে। ক্যানভাসের ফিল্টার বদলায় না।',
-                saved_missing: 'এই সংরক্ষিত ফিল্টার আর উপলভ্য নয়।',
-                saved_invalid:
-                    'এই সংরক্ষিত ফিল্টার অবৈধ এবং রপ্তানি করা যাবে না।',
-                saved_placeholder: 'একটি সংরক্ষিত ফিল্টার বেছে নিন',
+            filter: {
+                back: 'Atrás',
+                mode: {
+                    none: 'Sin filtro',
+                    current: 'Filtro actual',
+                    custom: 'Filtro personalizado',
+                    saved: 'Filtro guardado',
+                },
+                trigger: {
+                    none: 'Filtro de exportación',
+                    current: 'Filtro actual del editor',
+                    custom: 'Filtro de exportación personalizado',
+                    saved: 'Filtro guardado: {{name}}',
+                    saved_missing: 'Filtro guardado no disponible',
+                },
+                custom: {
+                    use_draft: 'Usar este filtro personalizado',
+                },
+                saved: {
+                    search_placeholder: 'Buscar filtros…',
+                    search_aria: 'Buscar filtros guardados',
+                    empty: 'Aún no hay filtros guardados.',
+                    invalid:
+                        'Este filtro guardado no es válido para este diagrama.',
+                },
+                block: {
+                    custom_inactive:
+                        'Añada una condición completa o elija otro modo de filtro.',
+                    current_inactive:
+                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
+                    saved_missing:
+                        'Este filtro guardado ya no está disponible.',
+                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
+                    too_complex:
+                        'Este filtro es demasiado complejo para exportar.',
+                    invalid_references:
+                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                },
             },
             title: 'রপ্তানি',
             description: 'আপনার ডায়াগ্রাম রপ্তানি করতে একটি ফরম্যাট বেছে নিন।',

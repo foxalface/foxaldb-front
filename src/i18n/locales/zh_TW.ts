@@ -1333,19 +1333,38 @@ export const zh_TW: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: '匯出範圍',
-                all: '整個圖表',
-                current: '目前篩選',
-                custom: '自訂篩選',
-                all_hint: '匯出整張圖表。',
-                current_hint: '使用編輯器篩選。匯出不會修改它。',
-                custom_hint: '只套用在這次匯出。',
-                saved: '已儲存篩選',
-                saved_hint: '使用已儲存篩選。畫布上的篩選不會改變。',
-                saved_missing: '這個已儲存篩選已無法使用。',
-                saved_invalid: '這個已儲存篩選無效，無法匯出。',
-                saved_placeholder: '選擇已儲存篩選',
+            filter: {
+                back: '返回',
+                mode: {
+                    none: '無篩選',
+                    current: '目前篩選',
+                    custom: '自訂篩選',
+                    saved: '已儲存篩選',
+                },
+                trigger: {
+                    none: '匯出篩選',
+                    current: '編輯器目前篩選',
+                    custom: '自訂匯出篩選',
+                    saved: '已儲存篩選：{{name}}',
+                    saved_missing: '已儲存篩選不可用',
+                },
+                custom: {
+                    use_draft: '使用此自訂篩選',
+                },
+                saved: {
+                    search_placeholder: '搜尋篩選…',
+                    search_aria: '搜尋已儲存篩選',
+                    empty: '尚無已儲存篩選。',
+                    invalid: '此已儲存篩選對目前圖表無效。',
+                },
+                block: {
+                    custom_inactive: '請新增完整條件或選擇其他篩選模式。',
+                    current_inactive: '編輯器篩選為空。請選擇其他匯出篩選。',
+                    saved_missing: '此已儲存篩選已不可用。',
+                    saved_invalid: '無法套用此已儲存篩選。',
+                    too_complex: '此篩選過於複雜，無法匯出。',
+                    invalid_references: '此篩選參照了缺失的圖表項目。',
+                },
             },
             title: '匯出',
             description: '選擇要匯出圖表的格式。',

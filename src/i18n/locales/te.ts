@@ -1429,22 +1429,44 @@ export const te: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'ఎగుమతి పరిధి',
-                all: 'మొత్తం రేఖాచిత్రం',
-                current: 'ప్రస్తుత ఫిల్టర్',
-                custom: 'అనుకూల ఫిల్టర్',
-                all_hint: 'మొత్తం రేఖాచిత్రాన్ని ఎగుమతి చేస్తుంది.',
-                current_hint:
-                    'ఎడిటర్ ఫిల్టర్‌ను ఉపయోగిస్తుంది. ఎగుమతి దాన్ని మార్చదు.',
-                custom_hint: 'ఈ ఎగుమతికి మాత్రమే వర్తిస్తుంది.',
-                saved: 'సేవ్ చేసిన ఫిల్టర్',
-                saved_hint:
-                    'సేవ్ చేసిన ఫిల్టర్‌ను వాడుతుంది. కాన్వాస్ ఫిల్టర్ మారదు.',
-                saved_missing: 'ఈ సేవ్ చేసిన ఫిల్టర్ ఇక అందుబాటులో లేదు.',
-                saved_invalid:
-                    'ఈ సేవ్ చేసిన ఫిల్టర్ చెల్లదు మరియు ఎగుమతి చేయలేం.',
-                saved_placeholder: 'సేవ్ చేసిన ఫిల్టర్‌ను ఎంచుకోండి',
+            filter: {
+                back: 'Atrás',
+                mode: {
+                    none: 'Sin filtro',
+                    current: 'Filtro actual',
+                    custom: 'Filtro personalizado',
+                    saved: 'Filtro guardado',
+                },
+                trigger: {
+                    none: 'Filtro de exportación',
+                    current: 'Filtro actual del editor',
+                    custom: 'Filtro de exportación personalizado',
+                    saved: 'Filtro guardado: {{name}}',
+                    saved_missing: 'Filtro guardado no disponible',
+                },
+                custom: {
+                    use_draft: 'Usar este filtro personalizado',
+                },
+                saved: {
+                    search_placeholder: 'Buscar filtros…',
+                    search_aria: 'Buscar filtros guardados',
+                    empty: 'Aún no hay filtros guardados.',
+                    invalid:
+                        'Este filtro guardado no es válido para este diagrama.',
+                },
+                block: {
+                    custom_inactive:
+                        'Añada una condición completa o elija otro modo de filtro.',
+                    current_inactive:
+                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
+                    saved_missing:
+                        'Este filtro guardado ya no está disponible.',
+                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
+                    too_complex:
+                        'Este filtro es demasiado complejo para exportar.',
+                    invalid_references:
+                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                },
             },
             title: 'ఎగుమతి',
             description:

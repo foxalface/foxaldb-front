@@ -1426,21 +1426,43 @@ export const ko_KR: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: '내보내기 범위',
-                all: '전체 다이어그램',
-                current: '현재 필터',
-                custom: '사용자 지정 필터',
-                all_hint: '다이어그램 전체를 내보냅니다.',
-                current_hint:
-                    '편집기 필터를 사용합니다. 내보내기는 필터를 바꾸지 않습니다.',
-                custom_hint: '이 내보내기에만 적용됩니다.',
-                saved: '저장된 필터',
-                saved_hint:
-                    '저장된 필터를 사용합니다. 캔버스 필터는 바뀌지 않습니다.',
-                saved_missing: '이 저장된 필터는 더 이상 사용할 수 없습니다.',
-                saved_invalid: '이 저장된 필터는 잘못되어 내보낼 수 없습니다.',
-                saved_placeholder: '저장된 필터 선택',
+            filter: {
+                back: '뒤로',
+                mode: {
+                    none: '필터 없음',
+                    current: '현재 필터',
+                    custom: '사용자 지정 필터',
+                    saved: '저장된 필터',
+                },
+                trigger: {
+                    none: '내보내기 필터',
+                    current: '편집기 현재 필터',
+                    custom: '사용자 지정 내보내기 필터',
+                    saved: '저장된 필터: {{name}}',
+                    saved_missing: '저장된 필터를 사용할 수 없음',
+                },
+                custom: {
+                    use_draft: '이 사용자 지정 필터 사용',
+                },
+                saved: {
+                    search_placeholder: '필터 검색…',
+                    search_aria: '저장된 필터 검색',
+                    empty: '저장된 필터가 없습니다.',
+                    invalid:
+                        '이 저장된 필터는 이 다이어그램에 유효하지 않습니다.',
+                },
+                block: {
+                    custom_inactive:
+                        '완전한 조건을 추가하거나 다른 필터 모드를 선택하세요.',
+                    current_inactive:
+                        '편집기 필터가 비어 있습니다. 다른 내보내기 필터를 선택하세요.',
+                    saved_missing:
+                        '이 저장된 필터를 더 이상 사용할 수 없습니다.',
+                    saved_invalid: '이 저장된 필터를 적용할 수 없습니다.',
+                    too_complex: '이 필터는 내보내기에 너무 복잡합니다.',
+                    invalid_references:
+                        '이 필터가 누락된 다이어그램 항목을 참조합니다.',
+                },
             },
             title: '보내기',
             description: '다이어그램을보낼 형식을 선택하세요.',

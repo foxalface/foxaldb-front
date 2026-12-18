@@ -1421,22 +1421,41 @@ export const en = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'Export scope',
-                all: 'Whole diagram',
-                current: 'Current filter',
-                custom: 'Custom filter',
-                all_hint: 'Export the whole diagram.',
-                current_hint:
-                    'Uses the editor filter. Export does not change it.',
-                custom_hint: 'Applies only to this export.',
-                saved: 'Saved filter',
-                saved_hint:
-                    'Uses a saved filter. The canvas filter stays unchanged.',
-                saved_missing: 'This saved filter is no longer available.',
-                saved_invalid:
-                    'This saved filter is invalid and cannot be exported.',
-                saved_placeholder: 'Choose a saved filter',
+            filter: {
+                back: 'Back',
+                mode: {
+                    none: 'No filter',
+                    current: 'Current filter',
+                    custom: 'Custom filter',
+                    saved: 'Saved filter',
+                },
+                trigger: {
+                    none: 'Export filter',
+                    current: 'Current editor filter',
+                    custom: 'Custom export filter',
+                    saved: 'Saved filter: {{name}}',
+                    saved_missing: 'Saved filter unavailable',
+                },
+                custom: {
+                    use_draft: 'Use this custom filter',
+                },
+                saved: {
+                    search_placeholder: 'Search filters…',
+                    search_aria: 'Search saved filters',
+                    empty: 'No saved filters yet.',
+                    invalid: 'This saved filter is invalid for this diagram.',
+                },
+                block: {
+                    custom_inactive:
+                        'Add a complete condition or choose another filter mode.',
+                    current_inactive:
+                        'The editor filter is empty. Choose another export filter.',
+                    saved_missing: 'This saved filter is no longer available.',
+                    saved_invalid: 'This saved filter cannot be applied.',
+                    too_complex: 'This filter is too complex to export.',
+                    invalid_references:
+                        'This filter references missing diagram items.',
+                },
             },
             title: 'Export',
             description: 'Choose a format to export your diagram.',

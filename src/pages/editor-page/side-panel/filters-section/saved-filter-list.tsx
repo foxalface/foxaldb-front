@@ -420,30 +420,31 @@ export const SavedFilterList: React.FC<{
                                             name
                                         );
 
-                                        if (result instanceof Promise) {
-                                            return result.then((ok) => {
-                                                if (ok) {
-                                                    setEditor((current) =>
-                                                        current?.filterId ===
-                                                        filter.id
-                                                            ? null
-                                                            : current
-                                                    );
-                                                }
-
-                                                return ok;
-                                            });
-                                        }
-
-                                        if (result !== false) {
+                                        const clearEditorOnSuccess = () => {
                                             setEditor((current) =>
                                                 current?.filterId === filter.id
                                                     ? null
                                                     : current
                                             );
+                                        };
+
+                                        if (result instanceof Promise) {
+                                            void result.then((ok) => {
+                                                if (ok !== false) {
+                                                    clearEditorOnSuccess();
+                                                }
+                                            });
+                                            return;
                                         }
 
-                                        return result;
+                                        if (
+                                            typeof result === 'boolean' &&
+                                            result === false
+                                        ) {
+                                            return;
+                                        }
+
+                                        clearEditorOnSuccess();
                                     }}
                                     onCancelRename={() => setEditor(null)}
                                     onToggleApply={onToggleApply}

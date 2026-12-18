@@ -1414,21 +1414,44 @@ export const mr: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'निर्यातीची व्याप्ती',
-                all: 'संपूर्ण आकृती',
-                current: 'सध्याचा फिल्टर',
-                custom: 'कस्टम फिल्टर',
-                all_hint: 'संपूर्ण आकृती निर्यात करते.',
-                current_hint: 'संपादकाचा फिल्टर वापरते. निर्यात तो बदलत नाही.',
-                custom_hint: 'फक्त या निर्यातीला लागू.',
-                saved: 'जतन केलेला फिल्टर',
-                saved_hint:
-                    'जतन केलेला फिल्टर वापरतो. कॅनव्हास फिल्टर बदलत नाही.',
-                saved_missing: 'हा जतन केलेला फिल्टर आता उपलब्ध नाही.',
-                saved_invalid:
-                    'हा जतन केलेला फिल्टर अवैध आहे आणि निर्यात होऊ शकत नाही.',
-                saved_placeholder: 'जतन केलेला फिल्टर निवडा',
+            filter: {
+                back: 'Atrás',
+                mode: {
+                    none: 'Sin filtro',
+                    current: 'Filtro actual',
+                    custom: 'Filtro personalizado',
+                    saved: 'Filtro guardado',
+                },
+                trigger: {
+                    none: 'Filtro de exportación',
+                    current: 'Filtro actual del editor',
+                    custom: 'Filtro de exportación personalizado',
+                    saved: 'Filtro guardado: {{name}}',
+                    saved_missing: 'Filtro guardado no disponible',
+                },
+                custom: {
+                    use_draft: 'Usar este filtro personalizado',
+                },
+                saved: {
+                    search_placeholder: 'Buscar filtros…',
+                    search_aria: 'Buscar filtros guardados',
+                    empty: 'Aún no hay filtros guardados.',
+                    invalid:
+                        'Este filtro guardado no es válido para este diagrama.',
+                },
+                block: {
+                    custom_inactive:
+                        'Añada una condición completa o elija otro modo de filtro.',
+                    current_inactive:
+                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
+                    saved_missing:
+                        'Este filtro guardado ya no está disponible.',
+                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
+                    too_complex:
+                        'Este filtro es demasiado complejo para exportar.',
+                    invalid_references:
+                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                },
             },
             title: 'निर्यात',
             description: 'तुमचा डायग्राम निर्यात करण्यासाठी एक फॉरमॅट निवडा.',

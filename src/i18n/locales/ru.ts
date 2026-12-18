@@ -1428,22 +1428,44 @@ export const ru: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'Область экспорта',
-                all: 'Вся диаграмма',
-                current: 'Текущий фильтр',
-                custom: 'Свой фильтр',
-                all_hint: 'Экспортирует всю диаграмму.',
-                current_hint:
-                    'Использует фильтр редактора. Экспорт его не меняет.',
-                custom_hint: 'Действует только для этого экспорта.',
-                saved: 'Сохранённый фильтр',
-                saved_hint:
-                    'Использует сохранённый фильтр. Фильтр холста не меняется.',
-                saved_missing: 'Этот сохранённый фильтр больше недоступен.',
-                saved_invalid:
-                    'Этот сохранённый фильтр недействителен и не может быть экспортирован.',
-                saved_placeholder: 'Выберите сохранённый фильтр',
+            filter: {
+                back: 'Atrás',
+                mode: {
+                    none: 'Sin filtro',
+                    current: 'Filtro actual',
+                    custom: 'Filtro personalizado',
+                    saved: 'Filtro guardado',
+                },
+                trigger: {
+                    none: 'Filtro de exportación',
+                    current: 'Filtro actual del editor',
+                    custom: 'Filtro de exportación personalizado',
+                    saved: 'Filtro guardado: {{name}}',
+                    saved_missing: 'Filtro guardado no disponible',
+                },
+                custom: {
+                    use_draft: 'Usar este filtro personalizado',
+                },
+                saved: {
+                    search_placeholder: 'Buscar filtros…',
+                    search_aria: 'Buscar filtros guardados',
+                    empty: 'Aún no hay filtros guardados.',
+                    invalid:
+                        'Este filtro guardado no es válido para este diagrama.',
+                },
+                block: {
+                    custom_inactive:
+                        'Añada una condición completa o elija otro modo de filtro.',
+                    current_inactive:
+                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
+                    saved_missing:
+                        'Este filtro guardado ya no está disponible.',
+                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
+                    too_complex:
+                        'Este filtro es demasiado complejo para exportar.',
+                    invalid_references:
+                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                },
             },
             title: 'Экспорт',
             description: 'Выберите формат для экспорта диаграммы.',

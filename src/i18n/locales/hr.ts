@@ -1433,21 +1433,44 @@ export const hr: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'Opseg izvoza',
-                all: 'Cijeli dijagram',
-                current: 'Trenutni filtar',
-                custom: 'Prilagođeni filtar',
-                all_hint: 'Izvozi cijeli dijagram.',
-                current_hint: 'Koristi filtar uređivača. Izvoz ga ne mijenja.',
-                custom_hint: 'Vrijedi samo za ovaj izvoz.',
-                saved: 'Spremljeni filtar',
-                saved_hint:
-                    'Koristi spremljeni filtar. Filtar platna se ne mijenja.',
-                saved_missing: 'Ovaj spremljeni filtar više nije dostupan.',
-                saved_invalid:
-                    'Ovaj spremljeni filtar nije valjan i ne može se izvesti.',
-                saved_placeholder: 'Odaberite spremljeni filtar',
+            filter: {
+                back: 'Atrás',
+                mode: {
+                    none: 'Sin filtro',
+                    current: 'Filtro actual',
+                    custom: 'Filtro personalizado',
+                    saved: 'Filtro guardado',
+                },
+                trigger: {
+                    none: 'Filtro de exportación',
+                    current: 'Filtro actual del editor',
+                    custom: 'Filtro de exportación personalizado',
+                    saved: 'Filtro guardado: {{name}}',
+                    saved_missing: 'Filtro guardado no disponible',
+                },
+                custom: {
+                    use_draft: 'Usar este filtro personalizado',
+                },
+                saved: {
+                    search_placeholder: 'Buscar filtros…',
+                    search_aria: 'Buscar filtros guardados',
+                    empty: 'Aún no hay filtros guardados.',
+                    invalid:
+                        'Este filtro guardado no es válido para este diagrama.',
+                },
+                block: {
+                    custom_inactive:
+                        'Añada una condición completa o elija otro modo de filtro.',
+                    current_inactive:
+                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
+                    saved_missing:
+                        'Este filtro guardado ya no está disponible.',
+                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
+                    too_complex:
+                        'Este filtro es demasiado complejo para exportar.',
+                    invalid_references:
+                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                },
             },
             title: 'Izvoz',
             description: 'Odaberite format za izvoz dijagrama.',

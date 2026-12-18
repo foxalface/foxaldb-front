@@ -1403,21 +1403,44 @@ export const gu: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'નિકાસનો વ્યાપ',
-                all: 'આખો આકૃતિ',
-                current: 'વર્તમાન ફિલ્ટર',
-                custom: 'કસ્ટમ ફિલ્ટર',
-                all_hint: 'આખો ડાયાગ્રામ નિકાસ કરે છે.',
-                current_hint: 'એડિટર ફિલ્ટર વાપરે છે. નિકાસ તેને બદલતી નથી.',
-                custom_hint: 'ફક્ત આ નિકાસને લાગુ પડે છે.',
-                saved: 'સાચવેલું ફિલ્ટર',
-                saved_hint:
-                    'સાચવેલું ફિલ્ટર વાપરે છે. કેન્વાસનું ફિલ્ટર બદલાતું નથી.',
-                saved_missing: 'આ સાચવેલું ફિલ્ટર હવે ઉપલબ્ધ નથી.',
-                saved_invalid:
-                    'આ સાચવેલું ફિલ્ટર અમાન્ય છે અને નિકાસ થઈ શકતું નથી.',
-                saved_placeholder: 'સાચવેલું ફિલ્ટર પસંદ કરો',
+            filter: {
+                back: 'Atrás',
+                mode: {
+                    none: 'Sin filtro',
+                    current: 'Filtro actual',
+                    custom: 'Filtro personalizado',
+                    saved: 'Filtro guardado',
+                },
+                trigger: {
+                    none: 'Filtro de exportación',
+                    current: 'Filtro actual del editor',
+                    custom: 'Filtro de exportación personalizado',
+                    saved: 'Filtro guardado: {{name}}',
+                    saved_missing: 'Filtro guardado no disponible',
+                },
+                custom: {
+                    use_draft: 'Usar este filtro personalizado',
+                },
+                saved: {
+                    search_placeholder: 'Buscar filtros…',
+                    search_aria: 'Buscar filtros guardados',
+                    empty: 'Aún no hay filtros guardados.',
+                    invalid:
+                        'Este filtro guardado no es válido para este diagrama.',
+                },
+                block: {
+                    custom_inactive:
+                        'Añada una condición completa o elija otro modo de filtro.',
+                    current_inactive:
+                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
+                    saved_missing:
+                        'Este filtro guardado ya no está disponible.',
+                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
+                    too_complex:
+                        'Este filtro es demasiado complejo para exportar.',
+                    invalid_references:
+                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                },
             },
             title: 'નિકાસ',
             description:

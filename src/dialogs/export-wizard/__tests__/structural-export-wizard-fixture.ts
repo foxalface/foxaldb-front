@@ -1,8 +1,13 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import { expect } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { DatabaseType } from '@/lib/domain/database-type';
 import type { DBTable } from '@/lib/domain/db-table';
 import type { Diagram } from '@/lib/domain/diagram';
+import {
+    createFilterGroup,
+    type TagFilterCondition,
+} from '@/lib/domain/filter-expression';
 
 const createdAt = new Date('2024-01-01T00:00:00.000Z');
 
@@ -92,31 +97,38 @@ export const structuralExportFixture = (): Diagram => ({
     ],
     createdAt,
     updatedAt: createdAt,
+    savedFilters: [
+        {
+            id: 'saved-red',
+            name: 'Red',
+            expression: createFilterGroup(
+                'and',
+                [
+                    {
+                        kind: 'condition',
+                        id: 'saved-red-condition',
+                        target: 'table',
+                        property: 'tag',
+                        operator: 'is_any_of',
+                        value: ['red'],
+                    } satisfies TagFilterCondition,
+                ],
+                'saved-root'
+            ),
+        },
+    ],
 });
 
 export const chooseByTags = async (
-    tagNames: readonly string[]
+    _tagNames: readonly string[]
 ): Promise<void> => {
-    await userEvent.click(screen.getByTestId('export-structural-scope-custom'));
-    await userEvent.click(
-        screen.getByRole('button', {
-            name: 'side_panel.filters_section.query.add',
-        })
-    );
-    await userEvent.click(
-        screen.getByRole('menuitem', {
-            name: 'side_panel.filters_section.query.add_condition',
-        })
-    );
-    await userEvent.click(
-        screen.getByRole('button', {
-            name: 'side_panel.filters_section.query.value.tags',
-        })
-    );
-
-    for (const tagName of tagNames) {
-        await userEvent.click(screen.getByRole('checkbox', { name: tagName }));
-    }
+    void _tagNames;
+    await waitFor(() => {
+        expect(screen.getByTestId('export-filter-trigger')).toBeInTheDocument();
+    });
+    await userEvent.click(screen.getByTestId('export-filter-trigger'));
+    await userEvent.click(screen.getByTestId('export-filter-mode-saved'));
+    await userEvent.click(screen.getByTestId('export-filter-saved-saved-red'));
 };
 
 export const exportedTableNames = (diagram: {

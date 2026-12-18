@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExportWizardDialog } from '../export-wizard-dialog';
@@ -86,9 +86,6 @@ vi.mock('@/components/code-snippet/code-snippet', () => ({
         return (
             <div data-testid="code-snippet" data-classname={className}>
                 <pre>{code}</pre>
-                <button type="button" data-testid="code-snippet-copy">
-                    copy
-                </button>
                 {actions?.map((action) => (
                     <button
                         key={action.label}
@@ -195,7 +192,11 @@ describe('ExportWizardDialog DBML branch', () => {
         });
 
         await waitFor(() => {
-            expect(screen.getByText(sampleStandardDbml)).toBeInTheDocument();
+            expect(
+                within(screen.getByTestId('code-snippet')).getByText(
+                    sampleStandardDbml
+                )
+            ).toBeInTheDocument();
         });
     });
 
@@ -203,7 +204,11 @@ describe('ExportWizardDialog DBML branch', () => {
         await openDbmlBranch();
 
         await waitFor(() => {
-            expect(screen.getByText(sampleStandardDbml)).toBeInTheDocument();
+            expect(
+                within(screen.getByTestId('code-snippet')).getByText(
+                    sampleStandardDbml
+                )
+            ).toBeInTheDocument();
         });
 
         expect(
@@ -220,13 +225,21 @@ describe('ExportWizardDialog DBML branch', () => {
         await openDbmlBranch();
 
         await waitFor(() => {
-            expect(screen.getByText(sampleStandardDbml)).toBeInTheDocument();
+            expect(
+                within(screen.getByTestId('code-snippet')).getByText(
+                    sampleStandardDbml
+                )
+            ).toBeInTheDocument();
         });
 
         await userEvent.click(screen.getByTestId('dbml-ref-format-inline'));
 
         await waitFor(() => {
-            expect(screen.getByText(sampleInlineDbml)).toBeInTheDocument();
+            expect(
+                within(screen.getByTestId('code-snippet')).getByText(
+                    sampleInlineDbml
+                )
+            ).toBeInTheDocument();
         });
 
         expect(
@@ -238,7 +251,11 @@ describe('ExportWizardDialog DBML branch', () => {
         await openDbmlBranch();
 
         await waitFor(() => {
-            expect(screen.getByText(sampleStandardDbml)).toBeInTheDocument();
+            expect(
+                within(screen.getByTestId('code-snippet')).getByText(
+                    sampleStandardDbml
+                )
+            ).toBeInTheDocument();
         });
 
         await userEvent.click(screen.getByTestId('export-dbml-download'));

@@ -1452,22 +1452,43 @@ export const ja: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'エクスポート範囲',
-                all: '図全体',
-                current: '現在のフィルタ',
-                custom: 'カスタムフィルタ',
-                all_hint: '図全体をエクスポートします。',
-                current_hint:
-                    'エディタのフィルタを使います。エクスポートでは変更しません。',
-                custom_hint: 'このエクスポートだけに適用します。',
-                saved: '保存済みフィルター',
-                saved_hint:
-                    '保存済みフィルターを使います。キャンバスのフィルターは変わりません。',
-                saved_missing: 'この保存済みフィルターはもうありません。',
-                saved_invalid:
-                    'この保存済みフィルターは無効なため、エクスポートできません。',
-                saved_placeholder: '保存済みフィルターを選択',
+            filter: {
+                back: '戻る',
+                mode: {
+                    none: 'フィルターなし',
+                    current: '現在のフィルター',
+                    custom: 'カスタムフィルター',
+                    saved: '保存済みフィルター',
+                },
+                trigger: {
+                    none: 'エクスポートフィルター',
+                    current: 'エディターの現在のフィルター',
+                    custom: 'カスタムエクスポートフィルター',
+                    saved: '保存済みフィルター: {{name}}',
+                    saved_missing: '保存済みフィルターを利用できません',
+                },
+                custom: {
+                    use_draft: 'このカスタムフィルターを使用',
+                },
+                saved: {
+                    search_placeholder: 'フィルターを検索…',
+                    search_aria: '保存済みフィルターを検索',
+                    empty: '保存済みフィルターはまだありません。',
+                    invalid: 'この保存済みフィルターはこの図では無効です。',
+                },
+                block: {
+                    custom_inactive:
+                        '完全な条件を追加するか、別のフィルターモードを選んでください。',
+                    current_inactive:
+                        'エディターフィルターが空です。別のエクスポートフィルターを選んでください。',
+                    saved_missing:
+                        'この保存済みフィルターは利用できなくなりました。',
+                    saved_invalid: 'この保存済みフィルターは適用できません。',
+                    too_complex:
+                        'このフィルターはエクスポートには複雑すぎます。',
+                    invalid_references:
+                        'このフィルターは存在しない図要素を参照しています。',
+                },
             },
             title: 'エクスポート',
             description: 'ダイアグラムのエクスポート形式を選択してください。',

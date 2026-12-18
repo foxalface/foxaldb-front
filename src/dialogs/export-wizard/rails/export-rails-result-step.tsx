@@ -38,6 +38,7 @@ interface ExportRailsResultStepProps {
     error: RailsWizardRequestError | null;
     success: RailsExportSuccess | null;
     onRetry: () => void;
+    copyDisabled?: boolean;
     registerFooterAction?: RegisterExportWizardFooterAction;
 }
 
@@ -46,6 +47,7 @@ export const ExportRailsResultStep: React.FC<ExportRailsResultStepProps> = ({
     error,
     success,
     onRetry,
+    copyDisabled = false,
     registerFooterAction,
 }) => {
     const { t } = useTranslation();
@@ -196,6 +198,7 @@ export const ExportRailsResultStep: React.FC<ExportRailsResultStepProps> = ({
                             files={success.files}
                             testId="export-rails-file-list"
                             previewTestId="export-rails-file-preview"
+                            copyDisabled={copyDisabled}
                         />
                     ) : null}
                 </div>

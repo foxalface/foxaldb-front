@@ -39,6 +39,7 @@ interface ExportEfCoreOptionsStepProps {
     success: EfCoreExportSuccessResponse | null;
     onNamespaceChange: (value: string) => void;
     onDbContextNameChange: (value: string) => void;
+    copyDisabled?: boolean;
     registerFooterAction?: RegisterExportWizardFooterAction;
 }
 
@@ -52,6 +53,7 @@ export const ExportEfCoreOptionsStep: React.FC<
     success,
     onNamespaceChange,
     onDbContextNameChange,
+    copyDisabled = false,
     registerFooterAction,
 }) => {
     const { t } = useTranslation();
@@ -234,6 +236,7 @@ export const ExportEfCoreOptionsStep: React.FC<
                                 files={success.files}
                                 testId="export-ef-core-file-list"
                                 previewTestId="export-ef-core-file-preview"
+                                copyDisabled={copyDisabled}
                             />
                         ) : null}
                     </div>

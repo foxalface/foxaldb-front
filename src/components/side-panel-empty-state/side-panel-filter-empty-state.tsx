@@ -11,7 +11,12 @@ import {
 
 export interface SidePanelFilterEmptyStateProps extends Pick<
     SidePanelEmptyStateProps,
-    'title' | 'description' | 'className' | 'titleClassName' | 'icon'
+    | 'title'
+    | 'description'
+    | 'className'
+    | 'titleClassName'
+    | 'icon'
+    | 'compact'
 > {
     clearLabel: string;
     onClearFilter: () => void;
@@ -27,6 +32,7 @@ export const SidePanelFilterEmptyState: React.FC<
     className,
     titleClassName,
     icon = sidePanelEmptyStateIcon,
+    compact = false,
 }) => (
     <SidePanelEmptyState
         title={title}
@@ -34,6 +40,7 @@ export const SidePanelFilterEmptyState: React.FC<
         className={className}
         titleClassName={titleClassName}
         icon={icon}
+        compact={compact}
         secondaryAction={{
             label: clearLabel,
             onClick: onClearFilter,

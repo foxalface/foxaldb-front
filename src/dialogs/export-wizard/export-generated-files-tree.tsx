@@ -16,6 +16,7 @@ interface ExportGeneratedFilesTreeProps {
     testId?: string;
     previewTestId?: string;
     className?: string;
+    copyDisabled?: boolean;
 }
 
 const SELECTED_FILE_CLASS_NAME =
@@ -41,7 +42,7 @@ const applySelectedFileStyles = (
 
 export const ExportGeneratedFilesTree: React.FC<
     ExportGeneratedFilesTreeProps
-> = ({ files, testId, previewTestId, className }) => {
+> = ({ files, testId, previewTestId, className, copyDisabled = false }) => {
     const paths = useMemo(() => files.map((file) => file.path), [files]);
     const filesByPath = useMemo(() => {
         const map = new Map<string, ExportGeneratedFile>();
@@ -123,6 +124,7 @@ export const ExportGeneratedFilesTree: React.FC<
                     <ExportGeneratedFilePreview
                         file={selectedFile}
                         testId={previewTestId}
+                        copyDisabled={copyDisabled}
                         onClose={() => setSelectedPath(undefined)}
                     />
                 </TooltipProvider>

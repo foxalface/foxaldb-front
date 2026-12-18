@@ -225,7 +225,7 @@ describe('B4 export inventory', () => {
         expect(wizard).not.toContain('visibleTableIds');
         expect(wizard).not.toContain('selectedAreaIds');
         expect(wizard).not.toContain('selectedSchemaIds');
-        expect(wizard).toContain('projectStructuralExport');
+        expect(wizard).toContain('useExportFilterSession');
         expect(wizard).not.toContain(
             'diagramToJSONOutput(structuralExportDiagram'
         );

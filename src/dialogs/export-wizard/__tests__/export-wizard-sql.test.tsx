@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,7 +14,6 @@ import {
     type FilterCondition,
 } from '@/lib/domain/filter-expression';
 import {
-    chooseByTags,
     exportedTableNames,
     structuralExportFixture,
 } from './structural-export-wizard-fixture';
@@ -94,9 +93,6 @@ vi.mock('@/components/code-snippet/code-snippet', () => ({
         return (
             <div data-testid="code-snippet" data-classname={className}>
                 <pre>{code}</pre>
-                <button type="button" data-testid="code-snippet-copy">
-                    copy
-                </button>
             </div>
         );
     },
@@ -175,7 +171,11 @@ describe('ExportWizardDialog SQL branch', () => {
             screen.getByTestId('export-sql-preview-container')
         ).toBeInTheDocument();
         expect(screen.getByTestId('code-snippet-copy')).toBeInTheDocument();
-        expect(screen.getByText('CREATE TABLE users ();')).toBeInTheDocument();
+        expect(
+            within(screen.getByTestId('code-snippet')).getByText(
+                'CREATE TABLE users ();'
+            )
+        ).toBeInTheDocument();
         expect(screen.getByTestId('export-sql-download')).toBeInTheDocument();
     });
 
@@ -207,7 +207,9 @@ describe('ExportWizardDialog SQL branch', () => {
 
         await waitFor(() => {
             expect(
-                screen.getByText('CREATE TABLE users ();')
+                within(screen.getByTestId('code-snippet')).getByText(
+                    'CREATE TABLE users ();'
+                )
             ).toBeInTheDocument();
         });
 
@@ -266,9 +268,13 @@ describe('ExportWizardDialog SQL branch', () => {
 
         await openSqlBranch();
         await userEvent.click(screen.getByText('PostgreSQL'));
-        await userEvent.click(
-            screen.getByTestId('export-structural-scope-custom')
-        );
+        await waitFor(() => {
+            expect(
+                screen.getByTestId('export-filter-trigger')
+            ).toBeInTheDocument();
+        });
+        await userEvent.click(screen.getByTestId('export-filter-trigger'));
+        await userEvent.click(screen.getByTestId('export-filter-mode-custom'));
 
         await waitFor(() => {
             expect(mockedExportBaseSQL.mock.calls.at(-1)?.[0].diagram).toBe(
@@ -284,7 +290,16 @@ describe('ExportWizardDialog SQL branch', () => {
 
         await openSqlBranch();
         await userEvent.click(screen.getByText('PostgreSQL'));
-        await chooseByTags(['Red']);
+        await waitFor(() => {
+            expect(
+                screen.getByTestId('export-filter-trigger')
+            ).toBeInTheDocument();
+        });
+        await userEvent.click(screen.getByTestId('export-filter-trigger'));
+        await userEvent.click(screen.getByTestId('export-filter-mode-saved'));
+        await userEvent.click(
+            screen.getByTestId('export-filter-saved-saved-red')
+        );
 
         await waitFor(() => {
             const diagram = mockedExportBaseSQL.mock.calls.at(-1)?.[0].diagram;
@@ -524,15 +539,26 @@ describe('ExportWizardDialog filter scope', () => {
         await userEvent.click(
             screen.getByRole('button', { name: 'apply-editor-filter' })
         );
+        await waitFor(() => {
+            expect(
+                screen.getByRole('button', {
+                    name: 'export_wizard.targets.sql.title',
+                })
+            ).toBeInTheDocument();
+        });
         await userEvent.click(
             screen.getByRole('button', {
                 name: 'export_wizard.targets.sql.title',
             })
         );
         await userEvent.click(screen.getByText('PostgreSQL'));
-        await userEvent.click(
-            screen.getByTestId('export-structural-scope-current')
-        );
+        await waitFor(() => {
+            expect(
+                screen.getByTestId('export-filter-trigger')
+            ).toBeInTheDocument();
+        });
+        await userEvent.click(screen.getByTestId('export-filter-trigger'));
+        await userEvent.click(screen.getByTestId('export-filter-mode-current'));
 
         await waitFor(() => {
             const diagram = mockedExportBaseSQL.mock.calls.at(-1)?.[0].diagram;
@@ -543,9 +569,8 @@ describe('ExportWizardDialog filter scope', () => {
 
         expect(screen.getByTestId('editor-children')).toHaveTextContent('1');
 
-        await userEvent.click(
-            screen.getByTestId('export-structural-scope-custom')
-        );
+        await userEvent.click(screen.getByTestId('export-filter-trigger'));
+        await userEvent.click(screen.getByTestId('export-filter-mode-custom'));
         await userEvent.click(
             screen.getByRole('button', {
                 name: 'side_panel.filters_section.query.add',

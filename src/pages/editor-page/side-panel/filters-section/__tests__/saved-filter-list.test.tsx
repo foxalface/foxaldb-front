@@ -5,13 +5,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DatabaseType } from '@/lib/domain/database-type';
 import type { DiagramSavedFilter } from '@/lib/domain/diagram-saved-filter';
 import {
-    createFilterCondition,
     createFilterGroup,
     filterNormalizationScopeFromDiagram,
+    type NameFilterCondition,
+    type TagFilterCondition,
 } from '@/lib/domain/filter-expression';
 import { EditorFiltersProvider } from '@/context/editor-filters-context/editor-filters-provider';
 import { useEditorFilters } from '@/context/editor-filters-context/use-editor-filters';
 import { TooltipProvider } from '@/components/tooltip/tooltip';
+import type { DBTable } from '@/lib/domain/db-table';
+import type { Area } from '@/lib/domain/area';
 import { SavedFilterList } from '../saved-filter-list';
 
 const { chartDBState } = vi.hoisted(() => ({
@@ -19,8 +22,8 @@ const { chartDBState } = vi.hoisted(() => ({
         diagramId: 'diagram-1',
         savedFilters: [] as DiagramSavedFilter[],
         tags: [] as { id: string; name: string }[],
-        areas: [] as unknown[],
-        tables: [] as unknown[],
+        areas: [] as Area[],
+        tables: [] as DBTable[],
         readonly: false,
     },
 }));
@@ -57,10 +60,13 @@ const validFilter = (
         'and',
         [
             {
-                ...createFilterCondition('table', 'name', `${id}-cond`),
-                operator: 'is',
+                kind: 'condition',
+                id: `${id}-cond`,
+                target: 'table',
+                property: 'name',
+                operator: 'contains',
                 value: tableName,
-            },
+            } satisfies NameFilterCondition,
         ],
         `${id}-root`
     ),
@@ -73,9 +79,13 @@ const invalidFilter = (id: string, name: string): DiagramSavedFilter => ({
         'and',
         [
             {
-                ...createFilterCondition('table', 'tag', `${id}-cond`),
+                kind: 'condition',
+                id: `${id}-cond`,
+                target: 'table',
+                property: 'tag',
+                operator: 'is_any_of',
                 value: ['missing-tag'],
-            },
+            } satisfies TagFilterCondition,
         ],
         `${id}-root`
     ),

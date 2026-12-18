@@ -1431,22 +1431,44 @@ export const id_ID: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'Cakupan ekspor',
-                all: 'Seluruh diagram',
-                current: 'Filter saat ini',
-                custom: 'Filter khusus',
-                all_hint: 'Mengekspor seluruh diagram.',
-                current_hint:
-                    'Memakai filter editor. Ekspor tidak mengubahnya.',
-                custom_hint: 'Hanya berlaku untuk ekspor ini.',
-                saved: 'Filter tersimpan',
-                saved_hint:
-                    'Memakai filter tersimpan. Filter kanvas tidak berubah.',
-                saved_missing: 'Filter tersimpan ini tidak lagi tersedia.',
-                saved_invalid:
-                    'Filter tersimpan ini tidak valid dan tidak dapat diekspor.',
-                saved_placeholder: 'Pilih filter tersimpan',
+            filter: {
+                back: 'Atrás',
+                mode: {
+                    none: 'Sin filtro',
+                    current: 'Filtro actual',
+                    custom: 'Filtro personalizado',
+                    saved: 'Filtro guardado',
+                },
+                trigger: {
+                    none: 'Filtro de exportación',
+                    current: 'Filtro actual del editor',
+                    custom: 'Filtro de exportación personalizado',
+                    saved: 'Filtro guardado: {{name}}',
+                    saved_missing: 'Filtro guardado no disponible',
+                },
+                custom: {
+                    use_draft: 'Usar este filtro personalizado',
+                },
+                saved: {
+                    search_placeholder: 'Buscar filtros…',
+                    search_aria: 'Buscar filtros guardados',
+                    empty: 'Aún no hay filtros guardados.',
+                    invalid:
+                        'Este filtro guardado no es válido para este diagrama.',
+                },
+                block: {
+                    custom_inactive:
+                        'Añada una condición completa o elija otro modo de filtro.',
+                    current_inactive:
+                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
+                    saved_missing:
+                        'Este filtro guardado ya no está disponible.',
+                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
+                    too_complex:
+                        'Este filtro es demasiado complejo para exportar.',
+                    invalid_references:
+                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                },
             },
             title: 'Ekspor',
             description: 'Pilih format untuk mengekspor diagram Anda.',

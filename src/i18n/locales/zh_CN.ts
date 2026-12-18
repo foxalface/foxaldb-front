@@ -1333,19 +1333,38 @@ export const zh_CN: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: '导出范围',
-                all: '整个图表',
-                current: '当前筛选',
-                custom: '自定义筛选',
-                all_hint: '导出整个图表。',
-                current_hint: '使用编辑器筛选。导出不会修改它。',
-                custom_hint: '仅应用于本次导出。',
-                saved: '已保存筛选',
-                saved_hint: '使用已保存筛选。画布上的筛选不会改变。',
-                saved_missing: '此已保存筛选已不可用。',
-                saved_invalid: '此已保存筛选无效，无法导出。',
-                saved_placeholder: '选择已保存筛选',
+            filter: {
+                back: '返回',
+                mode: {
+                    none: '无筛选',
+                    current: '当前筛选',
+                    custom: '自定义筛选',
+                    saved: '已保存筛选',
+                },
+                trigger: {
+                    none: '导出筛选',
+                    current: '编辑器当前筛选',
+                    custom: '自定义导出筛选',
+                    saved: '已保存筛选：{{name}}',
+                    saved_missing: '已保存筛选不可用',
+                },
+                custom: {
+                    use_draft: '使用此自定义筛选',
+                },
+                saved: {
+                    search_placeholder: '搜索筛选…',
+                    search_aria: '搜索已保存筛选',
+                    empty: '尚无已保存筛选。',
+                    invalid: '此已保存筛选对当前图表无效。',
+                },
+                block: {
+                    custom_inactive: '请添加完整条件或选择其他筛选模式。',
+                    current_inactive: '编辑器筛选为空。请选择其他导出筛选。',
+                    saved_missing: '此已保存筛选已不可用。',
+                    saved_invalid: '无法应用此已保存筛选。',
+                    too_complex: '此筛选过于复杂，无法导出。',
+                    invalid_references: '此筛选引用了缺失的图表项。',
+                },
             },
             title: '导出',
             description: '选择要导出图表的格式。',

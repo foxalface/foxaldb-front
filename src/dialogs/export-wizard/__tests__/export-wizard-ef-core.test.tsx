@@ -266,6 +266,11 @@ describe('ExportWizardDialog EF Core branch', () => {
         expect(
             screen.queryByTestId('export-ef-core-branch-context')
         ).not.toBeInTheDocument();
+
+        const dialog = screen.getByRole('dialog');
+        expect(dialog).toHaveClass('fixed', 'left-[50%]', 'top-[50%]');
+        expect(dialog).not.toHaveClass('relative');
+        expect(screen.getByTestId('export-filter-trigger')).toBeInTheDocument();
     });
 
     it('defaults DbContext to AppDbContext and namespace from the diagram name', async () => {

@@ -1471,23 +1471,44 @@ export const de: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'Exportumfang',
-                all: 'Gesamtes Diagramm',
-                current: 'Aktueller Filter',
-                custom: 'Eigener Filter',
-                all_hint: 'Exportiert das gesamte Diagramm.',
-                current_hint:
-                    'Verwendet den Editorfilter. Der Export ändert ihn nicht.',
-                custom_hint: 'Gilt nur für diesen Export.',
-                saved: 'Gespeicherter Filter',
-                saved_hint:
-                    'Verwendet einen gespeicherten Filter. Der Canvas-Filter bleibt unverändert.',
-                saved_missing:
-                    'Dieser gespeicherte Filter ist nicht mehr verfügbar.',
-                saved_invalid:
-                    'Dieser gespeicherte Filter ist ungültig und kann nicht exportiert werden.',
-                saved_placeholder: 'Gespeicherten Filter wählen',
+            filter: {
+                back: 'Zurück',
+                mode: {
+                    none: 'Kein Filter',
+                    current: 'Aktueller Filter',
+                    custom: 'Benutzerdefinierter Filter',
+                    saved: 'Gespeicherter Filter',
+                },
+                trigger: {
+                    none: 'Exportfilter',
+                    current: 'Aktueller Editorfilter',
+                    custom: 'Benutzerdefinierter Exportfilter',
+                    saved: 'Gespeicherter Filter: {{name}}',
+                    saved_missing: 'Gespeicherter Filter nicht verfügbar',
+                },
+                custom: {
+                    use_draft: 'Diesen benutzerdefinierten Filter verwenden',
+                },
+                saved: {
+                    search_placeholder: 'Filter suchen…',
+                    search_aria: 'Gespeicherte Filter suchen',
+                    empty: 'Noch keine gespeicherten Filter.',
+                    invalid:
+                        'Dieser gespeicherte Filter ist für dieses Diagramm ungültig.',
+                },
+                block: {
+                    custom_inactive:
+                        'Fügen Sie eine vollständige Bedingung hinzu oder wählen Sie einen anderen Filtermodus.',
+                    current_inactive:
+                        'Der Editorfilter ist leer. Wählen Sie einen anderen Exportfilter.',
+                    saved_missing:
+                        'Dieser gespeicherte Filter ist nicht mehr verfügbar.',
+                    saved_invalid:
+                        'Dieser gespeicherte Filter kann nicht angewendet werden.',
+                    too_complex: 'Dieser Filter ist zu komplex für den Export.',
+                    invalid_references:
+                        'Dieser Filter verweist auf fehlende Diagrammelemente.',
+                },
             },
             title: 'Exportieren',
             description:

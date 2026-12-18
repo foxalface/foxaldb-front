@@ -45,12 +45,20 @@ interface ExportDrizzleResultStepProps {
     error: DrizzleWizardRequestError | null;
     success: DrizzleExportSuccess | null;
     onRetry: () => void;
+    copyDisabled?: boolean;
     registerFooterAction?: RegisterExportWizardFooterAction;
 }
 
 export const ExportDrizzleResultStep: React.FC<
     ExportDrizzleResultStepProps
-> = ({ isLoading, error, success, onRetry, registerFooterAction }) => {
+> = ({
+    isLoading,
+    error,
+    success,
+    onRetry,
+    copyDisabled = false,
+    registerFooterAction,
+}) => {
     const { t } = useTranslation();
     const [downloadErrorCode, setDownloadErrorCode] = useState<
         'unsafe_path' | 'empty_files' | 'duplicate_path' | null
@@ -218,6 +226,7 @@ export const ExportDrizzleResultStep: React.FC<
                             files={success.files}
                             testId="export-drizzle-file-list"
                             previewTestId="export-drizzle-file-preview"
+                            copyDisabled={copyDisabled}
                         />
                     ) : null}
                 </div>

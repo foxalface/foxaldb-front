@@ -20,12 +20,13 @@ import {
 interface ExportGeneratedFilePreviewProps {
     file: ExportGeneratedFile;
     testId?: string;
+    copyDisabled?: boolean;
     onClose: () => void;
 }
 
 export const ExportGeneratedFilePreview: React.FC<
     ExportGeneratedFilePreviewProps
-> = ({ file, testId, onClose }) => {
+> = ({ file, testId, copyDisabled = false, onClose }) => {
     const { t } = useTranslation();
     const { toast } = useToast();
     const [isCopied, setIsCopied] = useState(false);
@@ -55,6 +56,10 @@ export const ExportGeneratedFilePreview: React.FC<
     }, [isCopied]);
 
     const copyToClipboard = useCallback(async () => {
+        if (copyDisabled) {
+            return;
+        }
+
         const copied = await copyTextToClipboard(file.content, {
             fallbackElement: hiddenCopyTextareaRef.current,
         });
@@ -71,7 +76,7 @@ export const ExportGeneratedFilePreview: React.FC<
             description: t('copy_to_clipboard_toast.failed.description'),
             dedupeKey: 'clipboard:copy-failed',
         });
-    }, [file.content, t, toast]);
+    }, [copyDisabled, file.content, t, toast]);
 
     return (
         <div className="flex flex-col gap-1.5" data-testid={testId}>
@@ -104,6 +109,7 @@ export const ExportGeneratedFilePreview: React.FC<
                     <ExportGeneratedPreviewToolbar
                         onClose={onClose}
                         onCopy={copyToClipboard}
+                        copyDisabled={copyDisabled}
                         isCopied={isCopied}
                         copyTooltipOpen={copyTooltipOpen}
                         onCopyTooltipOpenChange={setCopyTooltipOpen}

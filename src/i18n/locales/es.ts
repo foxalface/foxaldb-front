@@ -1449,22 +1449,44 @@ export const es: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'Alcance de la exportación',
-                all: 'Diagrama completo',
-                current: 'Filtro actual',
-                custom: 'Filtro personalizado',
-                all_hint: 'Exporta el diagrama completo.',
-                current_hint:
-                    'Usa el filtro del editor. La exportación no lo cambia.',
-                custom_hint: 'Se aplica solo a esta exportación.',
-                saved: 'Filtro guardado',
-                saved_hint:
-                    'Usa un filtro guardado. El filtro del lienzo no cambia.',
-                saved_missing: 'Este filtro guardado ya no está disponible.',
-                saved_invalid:
-                    'Este filtro guardado no es válido y no se puede exportar.',
-                saved_placeholder: 'Elige un filtro guardado',
+            filter: {
+                back: 'Atrás',
+                mode: {
+                    none: 'Sin filtro',
+                    current: 'Filtro actual',
+                    custom: 'Filtro personalizado',
+                    saved: 'Filtro guardado',
+                },
+                trigger: {
+                    none: 'Filtro de exportación',
+                    current: 'Filtro actual del editor',
+                    custom: 'Filtro de exportación personalizado',
+                    saved: 'Filtro guardado: {{name}}',
+                    saved_missing: 'Filtro guardado no disponible',
+                },
+                custom: {
+                    use_draft: 'Usar este filtro personalizado',
+                },
+                saved: {
+                    search_placeholder: 'Buscar filtros…',
+                    search_aria: 'Buscar filtros guardados',
+                    empty: 'Aún no hay filtros guardados.',
+                    invalid:
+                        'Este filtro guardado no es válido para este diagrama.',
+                },
+                block: {
+                    custom_inactive:
+                        'Añada una condición completa o elija otro modo de filtro.',
+                    current_inactive:
+                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
+                    saved_missing:
+                        'Este filtro guardado ya no está disponible.',
+                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
+                    too_complex:
+                        'Este filtro es demasiado complejo para exportar.',
+                    invalid_references:
+                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                },
             },
             title: 'Exportar',
             description: 'Elija un formato para exportar su diagrama.',

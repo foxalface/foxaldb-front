@@ -12,6 +12,8 @@ import { isFilterExpressionSupported } from '@/lib/domain/filter-evaluation';
 import { FilterQueryFoldoutProvider } from './filter-query-foldout-context';
 import { FilterQueryGroup } from './filter-query-group';
 
+import type { FilterQueryEmptyStatePresentation } from './filter-query-empty-state';
+
 export interface FilterQueryBuilderProps {
     expression: FilterGroup;
     onChange: (expression: FilterGroup) => void;
@@ -20,6 +22,7 @@ export interface FilterQueryBuilderProps {
     schemas: readonly EditorSchemaOption[];
     readOnly?: boolean;
     highlightMissingReferences?: boolean;
+    presentation?: FilterQueryEmptyStatePresentation;
 }
 
 export const FilterQueryBuilder: React.FC<FilterQueryBuilderProps> = ({
@@ -30,6 +33,7 @@ export const FilterQueryBuilder: React.FC<FilterQueryBuilderProps> = ({
     schemas,
     readOnly = false,
     highlightMissingReferences = false,
+    presentation = 'sidebar',
 }) => {
     const { t } = useTranslation();
     const missingConditionIds = useMemo(() => {
@@ -63,7 +67,13 @@ export const FilterQueryBuilder: React.FC<FilterQueryBuilderProps> = ({
     return (
         <TooltipProvider>
             <FilterQueryFoldoutProvider>
-                <div className="flex flex-col gap-2 pt-2">
+                <div
+                    className={
+                        presentation === 'popover'
+                            ? 'flex flex-col gap-2'
+                            : 'flex flex-col gap-2 pt-2'
+                    }
+                >
                     {expressionTooComplex || changeRejected ? (
                         <p
                             className="text-xs text-muted-foreground"
@@ -81,6 +91,7 @@ export const FilterQueryBuilder: React.FC<FilterQueryBuilderProps> = ({
                         schemas={schemas}
                         readOnly={readOnly}
                         missingConditionIds={missingConditionIds}
+                        presentation={presentation}
                         onChange={applyChange}
                     />
                 </div>

@@ -1418,22 +1418,44 @@ export const vi: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: 'Phạm vi xuất',
-                all: 'Toàn bộ sơ đồ',
-                current: 'Bộ lọc hiện tại',
-                custom: 'Bộ lọc tùy chỉnh',
-                all_hint: 'Xuất toàn bộ sơ đồ.',
-                current_hint:
-                    'Dùng bộ lọc của trình chỉnh sửa. Việc xuất không thay đổi nó.',
-                custom_hint: 'Chỉ áp dụng cho lần xuất này.',
-                saved: 'Bộ lọc đã lưu',
-                saved_hint:
-                    'Dùng một bộ lọc đã lưu. Bộ lọc trên khung vẽ không đổi.',
-                saved_missing: 'Bộ lọc đã lưu này không còn dùng được.',
-                saved_invalid:
-                    'Bộ lọc đã lưu này không hợp lệ và không thể xuất.',
-                saved_placeholder: 'Chọn bộ lọc đã lưu',
+            filter: {
+                back: 'Atrás',
+                mode: {
+                    none: 'Sin filtro',
+                    current: 'Filtro actual',
+                    custom: 'Filtro personalizado',
+                    saved: 'Filtro guardado',
+                },
+                trigger: {
+                    none: 'Filtro de exportación',
+                    current: 'Filtro actual del editor',
+                    custom: 'Filtro de exportación personalizado',
+                    saved: 'Filtro guardado: {{name}}',
+                    saved_missing: 'Filtro guardado no disponible',
+                },
+                custom: {
+                    use_draft: 'Usar este filtro personalizado',
+                },
+                saved: {
+                    search_placeholder: 'Buscar filtros…',
+                    search_aria: 'Buscar filtros guardados',
+                    empty: 'Aún no hay filtros guardados.',
+                    invalid:
+                        'Este filtro guardado no es válido para este diagrama.',
+                },
+                block: {
+                    custom_inactive:
+                        'Añada una condición completa o elija otro modo de filtro.',
+                    current_inactive:
+                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
+                    saved_missing:
+                        'Este filtro guardado ya no está disponible.',
+                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
+                    too_complex:
+                        'Este filtro es demasiado complejo para exportar.',
+                    invalid_references:
+                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                },
             },
             title: 'Xuất',
             description: 'Chọn định dạng để xuất sơ đồ của bạn.',

@@ -35,9 +35,11 @@ import {
     type LaravelExportErrorCode,
 } from '@/lib/laravel-export/resolve-laravel-export-error-code';
 import {
-    ExportStructuralScopeControl,
+    exportFilterBlockMessageKey,
     type ExportFilterSelection,
-} from './export-structural-scope-control';
+} from './export-filter-selection';
+import { useExportFilterSession } from './use-export-filter-session';
+import { ExportWizardStructuralFilter } from './export-wizard-structural-filter';
 import { ExportWizardStep } from './export-wizard-step';
 import type { ExportTargetId } from './export-target-id';
 import { ExportTargetPickerStep } from './export-target-picker-step';
@@ -81,8 +83,6 @@ import {
     filterNormalizationScopeFromDiagram,
     normalizeFilterExpression,
 } from '@/lib/domain/filter-expression';
-import { savedFilterCanBeApplied } from '@/lib/domain/diagram-saved-filter';
-import { projectStructuralExport } from '@/lib/domain/structural-export-projection';
 import { generateDBMLFromDiagram } from '@/lib/dbml/dbml-export/dbml-export';
 import {
     DEFAULT_DBML_REF_FORMAT,
@@ -129,7 +129,7 @@ import type {
 
 export interface ExportWizardDialogProps extends BaseDialogProps {}
 
-const STRUCTURAL_EXPORT_SCOPE_STEPS = new Set<ExportWizardStep>([
+const STRUCTURAL_EXPORT_FILTER_STEPS = new Set<ExportWizardStep>([
     ExportWizardStep.SQL_PREVIEW,
     ExportWizardStep.DBML_PREVIEW,
     ExportWizardStep.LARAVEL_OPTIONS,
@@ -139,6 +139,21 @@ const STRUCTURAL_EXPORT_SCOPE_STEPS = new Set<ExportWizardStep>([
     ExportWizardStep.DJANGO_RESULT,
     ExportWizardStep.DRIZZLE_RESULT,
 ]);
+
+const STRUCTURAL_EXPORT_CODE_FILTER_STEPS = new Set<ExportWizardStep>([
+    ExportWizardStep.SQL_PREVIEW,
+    ExportWizardStep.DBML_PREVIEW,
+    ExportWizardStep.PRISMA_PREVIEW,
+]);
+
+const frameworkExportSatisfiedForGenerationKey = (
+    success: unknown | null,
+    error: unknown | null,
+    fetchedGenerationKey: string | null,
+    generationKey: string
+): boolean =>
+    (success !== null || error !== null) &&
+    fetchedGenerationKey === generationKey;
 
 export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     dialog,
@@ -209,7 +224,11 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         useState<EfCoreWizardRequestError | null>(null);
     const [isEfCoreExporting, setIsEfCoreExporting] = useState(false);
     const efCoreExportRequestIdRef = useRef(0);
-    const efCoreInitialExportDoneRef = useRef(false);
+    const efCoreLastAutoExportGenerationKeyRef = useRef<string | null>(null);
+    const efCoreNamespaceRef = useRef(efCoreNamespace);
+    const efCoreDbContextNameRef = useRef(efCoreDbContextName);
+    efCoreNamespaceRef.current = efCoreNamespace;
+    efCoreDbContextNameRef.current = efCoreDbContextName;
     const [railsSuccess, setRailsSuccess] = useState<RailsExportSuccess | null>(
         null
     );
@@ -217,26 +236,52 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         useState<RailsWizardRequestError | null>(null);
     const [isRailsExporting, setIsRailsExporting] = useState(false);
     const railsExportRequestIdRef = useRef(0);
+    const railsFetchedGenerationKeyRef = useRef<string | null>(null);
     const [djangoSuccess, setDjangoSuccess] =
         useState<DjangoExportSuccess | null>(null);
     const [djangoError, setDjangoError] =
         useState<DjangoWizardRequestError | null>(null);
     const [isDjangoExporting, setIsDjangoExporting] = useState(false);
     const djangoExportRequestIdRef = useRef(0);
+    const djangoFetchedGenerationKeyRef = useRef<string | null>(null);
     const [drizzleSuccess, setDrizzleSuccess] =
         useState<DrizzleExportSuccess | null>(null);
     const [drizzleError, setDrizzleError] =
         useState<DrizzleWizardRequestError | null>(null);
     const [isDrizzleExporting, setIsDrizzleExporting] = useState(false);
     const drizzleExportRequestIdRef = useRef(0);
+    const drizzleFetchedGenerationKeyRef = useRef<string | null>(null);
     const {
         expression: editorFilterExpression,
         preserveReferences: editorPreservesReferences,
     } = useEditorFilters();
-    const [exportFilter, setExportFilter] = useState<ExportFilterSelection>({
-        kind: 'all',
+    const filterSession = useExportFilterSession({
+        diagram: currentDiagram,
+        editorExpression: editorFilterExpression,
+        editorPreservesReferences,
+        savedFilters: currentDiagram.savedFilters ?? [],
+        wizardOpen: dialog.open === true,
     });
+    const {
+        resetSession: resetFilterSession,
+        markOutputsFresh: markFilterOutputsFresh,
+        applyCommittedSelection: applyFilterCommittedSelection,
+        committed: exportFilterCommitted,
+        projectionResult: exportFilterProjection,
+        structuralFilterEpoch: exportStructuralFilterEpoch,
+        exportsStale: exportOutputsStale,
+    } = filterSession;
     const wasDialogOpenRef = useRef(false);
+    const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
+    const [sqlSyncedGenerationKey, setSqlSyncedGenerationKey] = useState<
+        string | null
+    >(null);
+    const [dbmlSyncedGenerationKey, setDbmlSyncedGenerationKey] = useState<
+        string | null
+    >(null);
+    const [prismaSyncedGenerationKey, setPrismaSyncedGenerationKey] = useState<
+        string | null
+    >(null);
     const [registeredFooterAction, setRegisteredFooterAction] =
         useState<ExportWizardFooterAction | null>(null);
 
@@ -293,7 +338,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
     const resetEfCoreBranchState = useCallback(() => {
         efCoreExportRequestIdRef.current += 1;
-        efCoreInitialExportDoneRef.current = false;
+        efCoreLastAutoExportGenerationKeyRef.current = null;
         setEfCoreNamespace(suggestEfCoreNamespace(currentDiagram?.name ?? ''));
         setEfCoreDbContextName(DEFAULT_EF_CORE_DB_CONTEXT_NAME);
         setEfCoreSuccess(null);
@@ -303,6 +348,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
     const resetRailsBranchState = useCallback(() => {
         railsExportRequestIdRef.current += 1;
+        railsFetchedGenerationKeyRef.current = null;
         setRailsSuccess(null);
         setRailsError(null);
         setIsRailsExporting(false);
@@ -310,6 +356,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
     const resetDjangoBranchState = useCallback(() => {
         djangoExportRequestIdRef.current += 1;
+        djangoFetchedGenerationKeyRef.current = null;
         setDjangoSuccess(null);
         setDjangoError(null);
         setIsDjangoExporting(false);
@@ -317,6 +364,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
     const resetDrizzleBranchState = useCallback(() => {
         drizzleExportRequestIdRef.current += 1;
+        drizzleFetchedGenerationKeyRef.current = null;
         setDrizzleSuccess(null);
         setDrizzleError(null);
         setIsDrizzleExporting(false);
@@ -346,8 +394,12 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         resetRailsBranchState();
         resetDjangoBranchState();
         resetDrizzleBranchState();
-        setExportFilter({ kind: 'all' });
+        resetFilterSession();
+        setSqlSyncedGenerationKey(null);
+        setDbmlSyncedGenerationKey(null);
+        setPrismaSyncedGenerationKey(null);
     }, [
+        resetFilterSession,
         resetDbmlBranchState,
         resetDjangoBranchState,
         resetDrizzleBranchState,
@@ -369,87 +421,52 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         wasDialogOpenRef.current = isOpen;
     }, [dialog.open, resetWizardState]);
 
-    const selectedSavedFilter =
-        exportFilter.kind === 'saved'
-            ? (currentDiagram.savedFilters?.find(
-                  (filter) => filter.id === exportFilter.savedFilterId
-              ) ?? null)
-            : null;
-    const structuralExpression =
-        exportFilter.kind === 'all'
-            ? null
-            : exportFilter.kind === 'current'
-              ? editorFilterExpression
-              : exportFilter.kind === 'custom'
-                ? exportFilter.expression
-                : (selectedSavedFilter?.expression ?? null);
-    const savedExportBlocked =
-        exportFilter.kind === 'saved' &&
-        (selectedSavedFilter === null ||
-            !savedFilterCanBeApplied(
-                selectedSavedFilter,
-                filterNormalizationScopeFromDiagram(currentDiagram)
-            ));
-
-    const structuralProjection = useMemo(
-        () =>
-            savedExportBlocked
-                ? { status: 'invalid_references' as const }
-                : projectStructuralExport(
-                      currentDiagram,
-                      structuralExpression,
-                      {
-                          rejectMissingReferences:
-                              exportFilter.kind === 'saved' ||
-                              (exportFilter.kind === 'current' &&
-                                  editorPreservesReferences),
-                      }
-                  ),
-        [
-            currentDiagram,
-            editorPreservesReferences,
-            exportFilter.kind,
-            savedExportBlocked,
-            structuralExpression,
-        ]
-    );
     const structuralExportDiagram =
-        structuralProjection.status === 'ready'
-            ? structuralProjection.diagram
-            : null;
+        exportFilterProjection.structuralExportDiagram;
+    const exportFilterBlocked = exportFilterProjection.exportBlocked;
 
-    const handleExportFilterChange = useCallback(
+    const invalidateRemoteStructuralOutputs = useCallback(() => {
+        prismaExportRequestIdRef.current += 1;
+        setPrismaGenerationError(null);
+        setPrismaHasUnexpectedError(false);
+        efCoreExportRequestIdRef.current += 1;
+        efCoreLastAutoExportGenerationKeyRef.current = null;
+        setEfCoreSuccess(null);
+        setEfCoreError(null);
+        setIsEfCoreExporting(false);
+        railsExportRequestIdRef.current += 1;
+        railsFetchedGenerationKeyRef.current = null;
+        setRailsSuccess(null);
+        setRailsError(null);
+        setIsRailsExporting(false);
+        djangoExportRequestIdRef.current += 1;
+        djangoFetchedGenerationKeyRef.current = null;
+        setDjangoSuccess(null);
+        setDjangoError(null);
+        setIsDjangoExporting(false);
+        drizzleExportRequestIdRef.current += 1;
+        drizzleFetchedGenerationKeyRef.current = null;
+        setDrizzleSuccess(null);
+        setDrizzleError(null);
+        setIsDrizzleExporting(false);
+    }, []);
+
+    const applyExportFilterSelection = useCallback(
         (selection: ExportFilterSelection) => {
-            setExportFilter(selection);
-            setSqlScript(undefined);
-            setSqlHasError(false);
-            setDbmlStandard(undefined);
-            setDbmlInline(undefined);
+            applyFilterCommittedSelection(selection);
             setDbmlHasError(false);
-            prismaExportRequestIdRef.current += 1;
-            setPrismaSchema(undefined);
-            setPrismaGenerationError(null);
-            setPrismaHasUnexpectedError(false);
-            efCoreExportRequestIdRef.current += 1;
-            efCoreInitialExportDoneRef.current = false;
-            setEfCoreSuccess(null);
-            setEfCoreError(null);
-            setIsEfCoreExporting(false);
-            railsExportRequestIdRef.current += 1;
-            setRailsSuccess(null);
-            setRailsError(null);
-            setIsRailsExporting(false);
-            djangoExportRequestIdRef.current += 1;
-            setDjangoSuccess(null);
-            setDjangoError(null);
-            setIsDjangoExporting(false);
-            drizzleExportRequestIdRef.current += 1;
-            setDrizzleSuccess(null);
-            setDrizzleError(null);
-            setIsDrizzleExporting(false);
+            setSqlHasError(false);
         },
-        []
+        [applyFilterCommittedSelection]
     );
+
+    useEffect(() => {
+        if (exportStructuralFilterEpoch === 0) {
+            return;
+        }
+
+        invalidateRemoteStructuralOutputs();
+    }, [exportStructuralFilterEpoch, invalidateRemoteStructuralOutputs]);
 
     const filterNormalizationScope = useMemo(
         () => filterNormalizationScopeFromDiagram(currentDiagram),
@@ -457,21 +474,28 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     );
 
     useEffect(() => {
-        if (exportFilter.kind !== 'custom') {
+        if (exportFilterCommitted.kind !== 'custom') {
             return;
         }
 
         const normalized = normalizeFilterExpression(
-            exportFilter.expression,
+            exportFilterCommitted.expression,
             filterNormalizationScope
         );
 
-        if (normalized === exportFilter.expression) {
+        if (normalized === exportFilterCommitted.expression) {
             return;
         }
 
-        handleExportFilterChange({ kind: 'custom', expression: normalized });
-    }, [exportFilter, filterNormalizationScope, handleExportFilterChange]);
+        applyFilterCommittedSelection({
+            kind: 'custom',
+            expression: normalized,
+        });
+    }, [
+        applyFilterCommittedSelection,
+        exportFilterCommitted,
+        filterNormalizationScope,
+    ]);
 
     const availabilityContext = useMemo<ExportAvailabilityContext>(
         () => ({
@@ -717,6 +741,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             setPrismaVersion(version);
             setPrismaGenerationError(null);
             setPrismaHasUnexpectedError(false);
+            setPrismaSyncedGenerationKey(null);
             setIsPrismaGenerating(true);
         },
         [prismaVersion]
@@ -892,12 +917,22 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             return;
         }
 
-        if (!structuralExportDiagram) {
-            setPrismaHasUnexpectedError(true);
+        if (exportFilterBlocked || !structuralExportDiagram) {
+            setIsPrismaGenerating(false);
             return;
         }
 
-        const requestId = prismaExportRequestIdRef.current;
+        const generationKey = exportFilterProjection.generationKey;
+
+        if (
+            prismaSyncedGenerationKey === generationKey &&
+            prismaSchema !== undefined
+        ) {
+            return;
+        }
+
+        const requestId = prismaExportRequestIdRef.current + 1;
+        prismaExportRequestIdRef.current = requestId;
         let cancelled = false;
 
         setIsPrismaGenerating(true);
@@ -911,7 +946,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
                 if (
                     cancelled ||
-                    requestId !== prismaExportRequestIdRef.current
+                    requestId !== prismaExportRequestIdRef.current ||
+                    generationKey !== exportFilterProjection.generationKey
                 ) {
                     return;
                 }
@@ -923,10 +959,13 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
                 setPrismaSchema(result.schema);
                 setPrismaNotes(result.notes);
+                setPrismaSyncedGenerationKey(generationKey);
+                markFilterOutputsFresh();
             } catch (error) {
                 if (
                     cancelled ||
-                    requestId !== prismaExportRequestIdRef.current
+                    requestId !== prismaExportRequestIdRef.current ||
+                    generationKey !== exportFilterProjection.generationKey
                 ) {
                     return;
                 }
@@ -940,7 +979,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             } finally {
                 if (
                     !cancelled &&
-                    requestId === prismaExportRequestIdRef.current
+                    requestId === prismaExportRequestIdRef.current &&
+                    generationKey === exportFilterProjection.generationKey
                 ) {
                     setIsPrismaGenerating(false);
                 }
@@ -951,25 +991,36 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             cancelled = true;
         };
     }, [
-        currentDiagram,
+        exportFilterBlocked,
+        exportFilterProjection.generationKey,
+        markFilterOutputsFresh,
         prismaGenerationError,
         prismaHasUnexpectedError,
+        prismaSchema,
+        prismaSyncedGenerationKey,
         prismaVersion,
         step,
         structuralExportDiagram,
+        exportStructuralFilterEpoch,
     ]);
 
     useEffect(() => {
-        if (
-            step !== ExportWizardStep.DBML_PREVIEW ||
-            dbmlStandard !== undefined ||
-            dbmlHasError
-        ) {
+        if (step !== ExportWizardStep.DBML_PREVIEW) {
             return;
         }
 
-        if (!structuralExportDiagram) {
-            setDbmlHasError(true);
+        if (exportFilterBlocked || !structuralExportDiagram) {
+            setIsDbmlGenerating(false);
+            return;
+        }
+
+        const generationKey = exportFilterProjection.generationKey;
+
+        if (
+            dbmlSyncedGenerationKey === generationKey &&
+            dbmlStandard !== undefined &&
+            !dbmlHasError
+        ) {
             return;
         }
 
@@ -984,7 +1035,10 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                     structuralExportDiagram
                 );
 
-                if (cancelled) {
+                if (
+                    cancelled ||
+                    generationKey !== exportFilterProjection.generationKey
+                ) {
                     return;
                 }
 
@@ -995,12 +1049,20 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
                 setDbmlStandard(result.standardDbml);
                 setDbmlInline(result.inlineDbml);
+                setDbmlSyncedGenerationKey(generationKey);
+                markFilterOutputsFresh();
             } catch {
-                if (!cancelled) {
+                if (
+                    !cancelled &&
+                    generationKey === exportFilterProjection.generationKey
+                ) {
                     setDbmlHasError(true);
                 }
             } finally {
-                if (!cancelled) {
+                if (
+                    !cancelled &&
+                    generationKey === exportFilterProjection.generationKey
+                ) {
                     setIsDbmlGenerating(false);
                 }
             }
@@ -1012,25 +1074,33 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             cancelled = true;
         };
     }, [
-        currentDiagram,
         dbmlHasError,
         dbmlStandard,
+        dbmlSyncedGenerationKey,
+        exportFilterBlocked,
+        exportFilterProjection.generationKey,
+        markFilterOutputsFresh,
         step,
         structuralExportDiagram,
     ]);
 
     useEffect(() => {
-        if (
-            step !== ExportWizardStep.SQL_PREVIEW ||
-            !sqlTargetDatabaseType ||
-            sqlScript !== undefined ||
-            sqlHasError
-        ) {
+        if (step !== ExportWizardStep.SQL_PREVIEW || !sqlTargetDatabaseType) {
             return;
         }
 
-        if (!structuralExportDiagram) {
-            setSqlHasError(true);
+        if (exportFilterBlocked || !structuralExportDiagram) {
+            setIsSqlGenerating(false);
+            return;
+        }
+
+        const generationKey = exportFilterProjection.generationKey;
+
+        if (
+            sqlSyncedGenerationKey === generationKey &&
+            sqlScript !== undefined &&
+            !sqlHasError
+        ) {
             return;
         }
 
@@ -1046,15 +1116,28 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                     targetDatabaseType: sqlTargetDatabaseType,
                 });
 
-                if (!cancelled) {
-                    setSqlScript(script);
+                if (
+                    cancelled ||
+                    generationKey !== exportFilterProjection.generationKey
+                ) {
+                    return;
                 }
+
+                setSqlScript(script);
+                setSqlSyncedGenerationKey(generationKey);
+                markFilterOutputsFresh();
             } catch {
-                if (!cancelled) {
+                if (
+                    !cancelled &&
+                    generationKey === exportFilterProjection.generationKey
+                ) {
                     setSqlHasError(true);
                 }
             } finally {
-                if (!cancelled) {
+                if (
+                    !cancelled &&
+                    generationKey === exportFilterProjection.generationKey
+                ) {
                     setIsSqlGenerating(false);
                 }
             }
@@ -1066,8 +1149,12 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             cancelled = true;
         };
     }, [
+        exportFilterBlocked,
+        exportFilterProjection.generationKey,
+        markFilterOutputsFresh,
         sqlHasError,
         sqlScript,
+        sqlSyncedGenerationKey,
         sqlTargetDatabaseType,
         step,
         structuralExportDiagram,
@@ -1210,6 +1297,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             }
 
             setEfCoreSuccess(result);
+            markFilterOutputsFresh();
         } catch (error) {
             if (requestId !== efCoreExportRequestIdRef.current) {
                 return;
@@ -1241,6 +1329,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         efCoreDbContextName,
         efCoreNamespace,
         isEfCoreExporting,
+        markFilterOutputsFresh,
         structuralExportDiagram,
     ]);
 
@@ -1249,7 +1338,9 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             return;
         }
 
-        if (efCoreInitialExportDoneRef.current) {
+        const generationKey = exportFilterProjection.generationKey;
+
+        if (efCoreLastAutoExportGenerationKeyRef.current === generationKey) {
             return;
         }
 
@@ -1257,12 +1348,15 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             return;
         }
 
-        if (!structuralExportDiagram) {
-            setEfCoreError({ kind: 'unexpected' });
+        if (exportFilterBlocked || !structuralExportDiagram) {
+            if (!exportFilterBlocked) {
+                setEfCoreError({ kind: 'unexpected' });
+            }
+
             return;
         }
 
-        efCoreInitialExportDoneRef.current = true;
+        efCoreLastAutoExportGenerationKeyRef.current = generationKey;
         const requestId = efCoreExportRequestIdRef.current + 1;
         efCoreExportRequestIdRef.current = requestId;
         let cancelled = false;
@@ -1274,8 +1368,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             try {
                 const result = await exportEfCoreProject({
                     diagram: structuralExportDiagram,
-                    namespace: efCoreNamespace,
-                    dbContextName: efCoreDbContextName,
+                    namespace: efCoreNamespaceRef.current,
+                    dbContextName: efCoreDbContextNameRef.current,
                 });
 
                 if (
@@ -1296,6 +1390,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                 }
 
                 setEfCoreSuccess(result);
+                markFilterOutputsFresh();
             } catch (error) {
                 if (
                     cancelled ||
@@ -1334,11 +1429,11 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             cancelled = true;
         };
     }, [
-        currentDiagram,
         databaseType,
-        efCoreDbContextName,
-        efCoreNamespace,
+        exportFilterBlocked,
+        exportFilterProjection.generationKey,
         isAuthenticated,
+        markFilterOutputsFresh,
         step,
         structuralExportDiagram,
     ]);
@@ -1349,6 +1444,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         }
 
         railsExportRequestIdRef.current += 1;
+        railsFetchedGenerationKeyRef.current = null;
         setRailsSuccess(null);
         setRailsError(null);
     }, [isRailsExporting]);
@@ -1358,7 +1454,16 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             return;
         }
 
-        if (railsSuccess !== null || railsError !== null) {
+        const generationKey = exportFilterProjection.generationKey;
+
+        if (
+            frameworkExportSatisfiedForGenerationKey(
+                railsSuccess,
+                railsError,
+                railsFetchedGenerationKeyRef.current,
+                generationKey
+            )
+        ) {
             return;
         }
 
@@ -1366,8 +1471,11 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             return;
         }
 
-        if (!structuralExportDiagram) {
-            setRailsError({ kind: 'unexpected' });
+        if (exportFilterBlocked || !structuralExportDiagram) {
+            if (!exportFilterBlocked) {
+                setRailsError({ kind: 'unexpected' });
+            }
+
             return;
         }
 
@@ -1396,10 +1504,13 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                         code: result.error.code,
                         path: result.error.path,
                     });
+                    railsFetchedGenerationKeyRef.current = generationKey;
                     return;
                 }
 
                 setRailsSuccess(result);
+                railsFetchedGenerationKeyRef.current = generationKey;
+                markFilterOutputsFresh();
             } catch (error) {
                 if (
                     cancelled ||
@@ -1411,24 +1522,29 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                 if (error instanceof ApiError) {
                     if (error.status === 401) {
                         setRailsError({ kind: 'unauthenticated' });
+                        railsFetchedGenerationKeyRef.current = generationKey;
                         return;
                     }
 
                     if (error.status === 422) {
                         setRailsError({ kind: 'invalid_request' });
+                        railsFetchedGenerationKeyRef.current = generationKey;
                         return;
                     }
 
                     if (error.status === 429) {
                         setRailsError({ kind: 'rate_limited' });
+                        railsFetchedGenerationKeyRef.current = generationKey;
                         return;
                     }
 
                     setRailsError({ kind: 'unexpected' });
+                    railsFetchedGenerationKeyRef.current = generationKey;
                     return;
                 }
 
                 setRailsError({ kind: 'unexpected' });
+                railsFetchedGenerationKeyRef.current = generationKey;
             } finally {
                 if (
                     !cancelled &&
@@ -1443,9 +1559,11 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             cancelled = true;
         };
     }, [
-        currentDiagram,
         databaseType,
+        exportFilterBlocked,
+        exportFilterProjection.generationKey,
         isAuthenticated,
+        markFilterOutputsFresh,
         railsError,
         railsSuccess,
         step,
@@ -1458,6 +1576,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         }
 
         djangoExportRequestIdRef.current += 1;
+        djangoFetchedGenerationKeyRef.current = null;
         setDjangoSuccess(null);
         setDjangoError(null);
     }, [isDjangoExporting]);
@@ -1467,7 +1586,16 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             return;
         }
 
-        if (djangoSuccess !== null || djangoError !== null) {
+        const generationKey = exportFilterProjection.generationKey;
+
+        if (
+            frameworkExportSatisfiedForGenerationKey(
+                djangoSuccess,
+                djangoError,
+                djangoFetchedGenerationKeyRef.current,
+                generationKey
+            )
+        ) {
             return;
         }
 
@@ -1475,8 +1603,11 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             return;
         }
 
-        if (!structuralExportDiagram) {
-            setDjangoError({ kind: 'unexpected' });
+        if (exportFilterBlocked || !structuralExportDiagram) {
+            if (!exportFilterBlocked) {
+                setDjangoError({ kind: 'unexpected' });
+            }
+
             return;
         }
 
@@ -1505,10 +1636,13 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                         code: result.error.code,
                         path: result.error.path,
                     });
+                    djangoFetchedGenerationKeyRef.current = generationKey;
                     return;
                 }
 
                 setDjangoSuccess(result);
+                djangoFetchedGenerationKeyRef.current = generationKey;
+                markFilterOutputsFresh();
             } catch (error) {
                 if (
                     cancelled ||
@@ -1520,24 +1654,29 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                 if (error instanceof ApiError) {
                     if (error.status === 401) {
                         setDjangoError({ kind: 'unauthenticated' });
+                        djangoFetchedGenerationKeyRef.current = generationKey;
                         return;
                     }
 
                     if (error.status === 422) {
                         setDjangoError({ kind: 'invalid_request' });
+                        djangoFetchedGenerationKeyRef.current = generationKey;
                         return;
                     }
 
                     if (error.status === 429) {
                         setDjangoError({ kind: 'rate_limited' });
+                        djangoFetchedGenerationKeyRef.current = generationKey;
                         return;
                     }
 
                     setDjangoError({ kind: 'unexpected' });
+                    djangoFetchedGenerationKeyRef.current = generationKey;
                     return;
                 }
 
                 setDjangoError({ kind: 'network' });
+                djangoFetchedGenerationKeyRef.current = generationKey;
             } finally {
                 if (
                     !cancelled &&
@@ -1552,11 +1691,13 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             cancelled = true;
         };
     }, [
-        currentDiagram,
         databaseType,
-        isAuthenticated,
         djangoError,
         djangoSuccess,
+        exportFilterBlocked,
+        exportFilterProjection.generationKey,
+        isAuthenticated,
+        markFilterOutputsFresh,
         step,
         structuralExportDiagram,
     ]);
@@ -1567,6 +1708,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         }
 
         drizzleExportRequestIdRef.current += 1;
+        drizzleFetchedGenerationKeyRef.current = null;
         setDrizzleSuccess(null);
         setDrizzleError(null);
     }, [isDrizzleExporting]);
@@ -1576,7 +1718,16 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             return;
         }
 
-        if (drizzleSuccess !== null || drizzleError !== null) {
+        const generationKey = exportFilterProjection.generationKey;
+
+        if (
+            frameworkExportSatisfiedForGenerationKey(
+                drizzleSuccess,
+                drizzleError,
+                drizzleFetchedGenerationKeyRef.current,
+                generationKey
+            )
+        ) {
             return;
         }
 
@@ -1584,8 +1735,11 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             return;
         }
 
-        if (!structuralExportDiagram) {
-            setDrizzleError({ kind: 'unexpected' });
+        if (exportFilterBlocked || !structuralExportDiagram) {
+            if (!exportFilterBlocked) {
+                setDrizzleError({ kind: 'unexpected' });
+            }
+
             return;
         }
 
@@ -1614,10 +1768,13 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                         code: result.error.code,
                         path: result.error.path,
                     });
+                    drizzleFetchedGenerationKeyRef.current = generationKey;
                     return;
                 }
 
                 setDrizzleSuccess(result);
+                drizzleFetchedGenerationKeyRef.current = generationKey;
+                markFilterOutputsFresh();
             } catch (error) {
                 if (
                     cancelled ||
@@ -1629,24 +1786,29 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                 if (error instanceof ApiError) {
                     if (error.status === 401) {
                         setDrizzleError({ kind: 'unauthenticated' });
+                        drizzleFetchedGenerationKeyRef.current = generationKey;
                         return;
                     }
 
                     if (error.status === 422) {
                         setDrizzleError({ kind: 'invalid_request' });
+                        drizzleFetchedGenerationKeyRef.current = generationKey;
                         return;
                     }
 
                     if (error.status === 429) {
                         setDrizzleError({ kind: 'rate_limited' });
+                        drizzleFetchedGenerationKeyRef.current = generationKey;
                         return;
                     }
 
                     setDrizzleError({ kind: 'unexpected' });
+                    drizzleFetchedGenerationKeyRef.current = generationKey;
                     return;
                 }
 
                 setDrizzleError({ kind: 'network' });
+                drizzleFetchedGenerationKeyRef.current = generationKey;
             } finally {
                 if (
                     !cancelled &&
@@ -1661,11 +1823,13 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             cancelled = true;
         };
     }, [
-        currentDiagram,
         databaseType,
-        isAuthenticated,
         drizzleError,
         drizzleSuccess,
+        exportFilterBlocked,
+        exportFilterProjection.generationKey,
+        isAuthenticated,
+        markFilterOutputsFresh,
         step,
         structuralExportDiagram,
     ]);
@@ -1781,13 +1945,29 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         }
     }, [databaseType, isSqlSourceSupported, step, t, visualFormat]);
 
+    const exportFilterOutputsReady =
+        !exportFilterBlocked && !exportOutputsStale;
+
+    const sqlOutputsCurrent =
+        exportFilterOutputsReady &&
+        sqlSyncedGenerationKey === exportFilterProjection.generationKey;
+
+    const dbmlOutputsCurrent =
+        exportFilterOutputsReady &&
+        dbmlSyncedGenerationKey === exportFilterProjection.generationKey;
+
+    const prismaOutputsCurrent =
+        exportFilterOutputsReady &&
+        prismaSyncedGenerationKey === exportFilterProjection.generationKey;
+
     const staticFooterAction = useMemo((): ExportWizardFooterAction | null => {
         switch (step) {
             case ExportWizardStep.SQL_PREVIEW:
                 return sqlScript !== undefined &&
                     sqlScript.length > 0 &&
                     !isSqlGenerating &&
-                    !sqlHasError
+                    !sqlHasError &&
+                    sqlOutputsCurrent
                     ? {
                           type: 'export',
                           onClick: handleSqlDownload,
@@ -1798,7 +1978,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                 return activeDbmlContent !== undefined &&
                     activeDbmlContent.length > 0 &&
                     !isDbmlGenerating &&
-                    !dbmlHasError
+                    !dbmlHasError &&
+                    dbmlOutputsCurrent
                     ? {
                           type: 'export',
                           onClick: handleDbmlDownload,
@@ -1826,7 +2007,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                     onClick: () => {
                         void handleLaravelExport();
                     },
-                    disabled: isLaravelExporting,
+                    disabled: isLaravelExporting || exportFilterBlocked,
                     testId: 'export-laravel-submit',
                 };
             case ExportWizardStep.PRISMA_PREVIEW:
@@ -1834,7 +2015,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                     prismaSchema.length > 0 &&
                     !isPrismaGenerating &&
                     prismaGenerationError === null &&
-                    !prismaHasUnexpectedError
+                    !prismaHasUnexpectedError &&
+                    prismaOutputsCurrent
                     ? {
                           type: 'export',
                           onClick: handlePrismaDownload,
@@ -1851,7 +2033,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                     onClick: () => {
                         void handleEfCoreExport();
                     },
-                    disabled: isEfCoreExporting,
+                    disabled: isEfCoreExporting || exportFilterBlocked,
                     testId: 'export-ef-core-submit',
                 };
             default:
@@ -1877,7 +2059,11 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         prismaGenerationError,
         prismaHasUnexpectedError,
         prismaSchema,
+        dbmlOutputsCurrent,
+        exportFilterBlocked,
+        prismaOutputsCurrent,
         sqlHasError,
+        sqlOutputsCurrent,
         sqlScript,
         step,
     ]);
@@ -1900,7 +2086,75 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     const isPrismaPreview = step === ExportWizardStep.PRISMA_PREVIEW;
     const isPreviewStep =
         isSqlPreview || isDbmlPreview || isJsonDownload || isPrismaPreview;
-    const showStructuralScope = STRUCTURAL_EXPORT_SCOPE_STEPS.has(step);
+    const showStructuralHeaderFilter =
+        STRUCTURAL_EXPORT_FILTER_STEPS.has(step) &&
+        !STRUCTURAL_EXPORT_CODE_FILTER_STEPS.has(step);
+    const showStructuralCodeFilter =
+        STRUCTURAL_EXPORT_CODE_FILTER_STEPS.has(step);
+
+    const structuralFilterSessionBundle = filterSession;
+
+    const structuralFilterSharedProps = useMemo(
+        () => ({
+            session: structuralFilterSessionBundle,
+            editorExpression: editorFilterExpression,
+            tags: currentDiagram.tags ?? [],
+            areas: currentDiagram.areas ?? [],
+            schemas: listDiagramSchemaOptions(
+                currentDiagram.tables,
+                currentDiagram.databaseType
+            ),
+            savedFilters: currentDiagram.savedFilters ?? [],
+            scope: filterNormalizationScope,
+            onApplySelection: applyExportFilterSelection,
+        }),
+        [
+            applyExportFilterSelection,
+            currentDiagram.areas,
+            currentDiagram.databaseType,
+            currentDiagram.savedFilters,
+            currentDiagram.tables,
+            currentDiagram.tags,
+            editorFilterExpression,
+            filterNormalizationScope,
+            structuralFilterSessionBundle,
+        ]
+    );
+
+    const exportFilterBlockMessage = useMemo(() => {
+        const reason = exportFilterProjection.blockReason;
+
+        if (!reason) {
+            return null;
+        }
+
+        return t(exportFilterBlockMessageKey(reason));
+    }, [exportFilterProjection.blockReason, t]);
+
+    const generatedFileCopyDisabled = exportFilterBlocked || exportOutputsStale;
+
+    const codeStructuralFilter = showStructuralCodeFilter ? (
+        <ExportWizardStructuralFilter
+            {...structuralFilterSharedProps}
+            variant="code_preview"
+            onPopoverOpenChange={setFilterPopoverOpen}
+        />
+    ) : null;
+
+    const sqlPreviewStale =
+        exportOutputsStale ||
+        exportFilterBlocked ||
+        sqlSyncedGenerationKey !== exportFilterProjection.generationKey;
+
+    const dbmlPreviewStale =
+        exportOutputsStale ||
+        exportFilterBlocked ||
+        dbmlSyncedGenerationKey !== exportFilterProjection.generationKey;
+
+    const prismaPreviewStale =
+        exportOutputsStale ||
+        exportFilterBlocked ||
+        prismaSyncedGenerationKey !== exportFilterProjection.generationKey;
 
     return (
         <Dialog {...dialog} onOpenChange={handleOpenChange}>
@@ -1910,13 +2164,26 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                     ? {}
                     : { 'aria-describedby': undefined })}
                 showClose
+                headerActions={
+                    showStructuralHeaderFilter ? (
+                        <ExportWizardStructuralFilter
+                            {...structuralFilterSharedProps}
+                            variant="dialog_header"
+                        />
+                    ) : undefined
+                }
                 onOpenAutoFocus={
                     step === ExportWizardStep.TARGET_PICKER
                         ? (event) => event.preventDefault()
                         : undefined
                 }
             >
-                <DialogHeader className="shrink-0">
+                <DialogHeader
+                    className={cn(
+                        'shrink-0',
+                        showStructuralHeaderFilter && 'pr-[4.75rem]'
+                    )}
+                >
                     <DialogTitle className="flex items-center gap-1.5">
                         {dialogTitle}
                         {step === ExportWizardStep.VISUAL_OPTIONS &&
@@ -1971,29 +2238,11 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                     className={cn(
                         'min-h-0 min-w-0 flex-1',
                         isPreviewStep
-                            ? showStructuralScope
-                                ? 'flex flex-col gap-3 overflow-y-auto p-1'
-                                : 'flex flex-col overflow-hidden'
+                            ? 'relative flex flex-col overflow-hidden'
                             : 'overflow-y-auto p-1'
                     )}
                     data-testid="export-wizard-scroll-body"
                 >
-                    {showStructuralScope ? (
-                        <ExportStructuralScopeControl
-                            selection={exportFilter}
-                            editorExpression={editorFilterExpression}
-                            tags={currentDiagram.tags ?? []}
-                            areas={currentDiagram.areas ?? []}
-                            schemas={listDiagramSchemaOptions(
-                                currentDiagram.tables,
-                                currentDiagram.databaseType
-                            )}
-                            savedFilters={currentDiagram.savedFilters ?? []}
-                            diagram={currentDiagram}
-                            onChange={handleExportFilterChange}
-                        />
-                    ) : null}
-
                     {step === ExportWizardStep.TARGET_PICKER ? (
                         <ExportTargetPickerStep
                             availabilityContext={availabilityContext}
@@ -2020,7 +2269,16 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                             targetDatabaseType={sqlTargetDatabaseType}
                             script={sqlScript}
                             isLoading={isSqlGenerating}
+                            isInitialLoad={sqlScript === undefined}
+                            isContentStale={sqlPreviewStale}
                             hasError={sqlHasError}
+                            filterPopoverOpen={filterPopoverOpen}
+                            blockedMessage={
+                                exportFilterBlocked
+                                    ? exportFilterBlockMessage
+                                    : null
+                            }
+                            filterAction={codeStructuralFilter}
                         />
                     ) : null}
 
@@ -2030,7 +2288,16 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                             refFormat={dbmlRefFormat}
                             onRefFormatChange={setDbmlRefFormat}
                             isLoading={isDbmlGenerating}
+                            isInitialLoad={dbmlStandard === undefined}
+                            isContentStale={dbmlPreviewStale}
                             hasError={dbmlHasError}
+                            filterPopoverOpen={filterPopoverOpen}
+                            blockedMessage={
+                                exportFilterBlocked
+                                    ? exportFilterBlockMessage
+                                    : null
+                            }
+                            filterAction={codeStructuralFilter}
                         />
                     ) : null}
 
@@ -2062,8 +2329,17 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                             notes={prismaNotes}
                             generationError={prismaGenerationError}
                             isLoading={isPrismaGenerating}
+                            isInitialLoad={prismaSchema === undefined}
+                            isContentStale={prismaPreviewStale}
                             hasUnexpectedError={prismaHasUnexpectedError}
                             onPrismaVersionChange={handlePrismaVersionChange}
+                            filterPopoverOpen={filterPopoverOpen}
+                            blockedMessage={
+                                exportFilterBlocked
+                                    ? exportFilterBlockMessage
+                                    : null
+                            }
+                            filterAction={codeStructuralFilter}
                         />
                     ) : null}
 
@@ -2093,6 +2369,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                             onDbContextNameChange={
                                 handleEfCoreDbContextNameChange
                             }
+                            copyDisabled={generatedFileCopyDisabled}
                             registerFooterAction={registerFooterAction}
                         />
                     ) : null}
@@ -2103,6 +2380,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                             error={railsError}
                             success={railsSuccess}
                             onRetry={handleRailsRetry}
+                            copyDisabled={generatedFileCopyDisabled}
                             registerFooterAction={registerFooterAction}
                         />
                     ) : null}
@@ -2113,6 +2391,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                             error={djangoError}
                             success={djangoSuccess}
                             onRetry={handleDjangoRetry}
+                            copyDisabled={generatedFileCopyDisabled}
                             registerFooterAction={registerFooterAction}
                         />
                     ) : null}
@@ -2123,6 +2402,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                             error={drizzleError}
                             success={drizzleSuccess}
                             onRetry={handleDrizzleRetry}
+                            copyDisabled={generatedFileCopyDisabled}
                             registerFooterAction={registerFooterAction}
                         />
                     ) : null}

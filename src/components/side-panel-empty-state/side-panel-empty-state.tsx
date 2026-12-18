@@ -27,15 +27,18 @@ export const SidePanelEmptyStateViewport: React.FC<
 );
 
 export type SidePanelEmptyStateProps = EmptyStateProps &
-    React.HTMLAttributes<HTMLDivElement>;
+    React.HTMLAttributes<HTMLDivElement> & {
+        /** Omit sidebar-only top margin (e.g. export filter popover). */
+        compact?: boolean;
+    };
 
 export const SidePanelEmptyState = forwardRef<
     HTMLDivElement,
     SidePanelEmptyStateProps
->(({ className, ...props }, ref) => (
+>(({ className, compact = false, ...props }, ref) => (
     <EmptyState
         ref={ref}
-        className={cn(sidePanelEmptyStateClassName, className)}
+        className={cn(!compact && sidePanelEmptyStateClassName, className)}
         {...props}
     />
 ));

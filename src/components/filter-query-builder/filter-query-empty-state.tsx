@@ -1,4 +1,5 @@
 import React from 'react';
+import { FiSlash } from 'react-icons/fi';
 import { Button } from '@/components/button/button';
 import {
     Empty,
@@ -16,6 +17,8 @@ import { cn } from '@/lib/utils';
 
 const emptyActionButtonClassName = 'h-8 w-full gap-1.5 font-normal';
 
+export type FilterQueryEmptyStatePresentation = 'sidebar' | 'popover';
+
 export const FilterQueryEmptyState: React.FC<{
     title: string;
     description: string;
@@ -23,6 +26,7 @@ export const FilterQueryEmptyState: React.FC<{
     addGroupLabel: string;
     onAddCondition?: () => void;
     onAddGroup?: () => void;
+    presentation?: FilterQueryEmptyStatePresentation;
 }> = ({
     title,
     description,
@@ -30,20 +34,32 @@ export const FilterQueryEmptyState: React.FC<{
     addGroupLabel,
     onAddCondition,
     onAddGroup,
+    presentation = 'sidebar',
 }) => {
     const showActions = onAddCondition ?? onAddGroup;
+    const isPopover = presentation === 'popover';
 
     return (
         <div
             className={cn(
-                'flex flex-1 flex-col items-center justify-center space-y-1',
-                sidePanelEmptyStateClassName
+                'flex flex-col items-center justify-center space-y-1',
+                isPopover
+                    ? 'px-2 py-4'
+                    : cn('flex-1', sidePanelEmptyStateClassName)
             )}
         >
             <Empty>
                 <EmptyHeader>
                     <EmptyMedia variant="default">
-                        {sidePanelEmptyStateIcon}
+                        {isPopover ? (
+                            <FiSlash
+                                className="size-10"
+                                strokeWidth={1.25}
+                                aria-hidden="true"
+                            />
+                        ) : (
+                            sidePanelEmptyStateIcon
+                        )}
                     </EmptyMedia>
                     <EmptyTitle>{title}</EmptyTitle>
                     <EmptyDescription>{description}</EmptyDescription>

@@ -1462,22 +1462,45 @@ export const fr: LanguageTranslation = {
         },
 
         export_wizard: {
-            scope: {
-                label: "Périmètre d'export",
-                all: 'Diagramme entier',
-                current: 'Filtre actuel',
-                custom: 'Filtre personnalisé',
-                all_hint: 'Exporte le diagramme entier.',
-                current_hint:
-                    "Utilise le filtre de l'éditeur. L'export ne le modifie pas.",
-                custom_hint: "S'applique uniquement à cet export.",
-                saved: 'Filtre enregistré',
-                saved_hint:
-                    'Utilise un filtre enregistré. Le filtre du canevas ne change pas.',
-                saved_missing: "Ce filtre enregistré n'est plus disponible.",
-                saved_invalid:
-                    'Ce filtre enregistré est invalide et ne peut pas être exporté.',
-                saved_placeholder: 'Choisir un filtre enregistré',
+            filter: {
+                back: 'Retour',
+                mode: {
+                    none: 'Aucun filtre',
+                    current: 'Filtre actuel',
+                    custom: 'Filtre personnalisé',
+                    saved: 'Filtre enregistré',
+                },
+                trigger: {
+                    none: "Filtre d'export",
+                    current: "Filtre actuel de l'éditeur",
+                    custom: "Filtre d'export personnalisé",
+                    saved: 'Filtre enregistré : {{name}}',
+                    saved_missing: 'Filtre enregistré indisponible',
+                },
+                custom: {
+                    use_draft: 'Utiliser ce filtre personnalisé',
+                },
+                saved: {
+                    search_placeholder: 'Rechercher un filtre…',
+                    search_aria: 'Rechercher un filtre enregistré',
+                    empty: 'Aucun filtre enregistré.',
+                    invalid:
+                        'Ce filtre enregistré est invalide pour ce diagramme.',
+                },
+                block: {
+                    custom_inactive:
+                        'Ajoutez une condition complète ou choisissez un autre mode de filtre.',
+                    current_inactive:
+                        "Le filtre de l'éditeur est vide. Choisissez un autre filtre d'export.",
+                    saved_missing:
+                        "Ce filtre enregistré n'est plus disponible.",
+                    saved_invalid:
+                        'Ce filtre enregistré ne peut pas être appliqué.',
+                    too_complex:
+                        'Ce filtre est trop complexe pour être exporté.',
+                    invalid_references:
+                        'Ce filtre fait référence à des éléments manquants.',
+                },
             },
             title: 'Exporter',
             description: 'Choisissez un format pour exporter votre diagramme.',

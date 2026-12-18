@@ -9,7 +9,12 @@ interface ExportDbmlPreviewStepProps {
     refFormat: DbmlRefFormat;
     onRefFormatChange: (format: DbmlRefFormat) => void;
     isLoading: boolean;
+    isInitialLoad: boolean;
+    isContentStale: boolean;
     hasError: boolean;
+    filterAction?: React.ReactNode;
+    filterPopoverOpen?: boolean;
+    blockedMessage?: string | null;
 }
 
 export const ExportDbmlPreviewStep: React.FC<ExportDbmlPreviewStepProps> = ({
@@ -17,45 +22,59 @@ export const ExportDbmlPreviewStep: React.FC<ExportDbmlPreviewStepProps> = ({
     refFormat,
     onRefFormatChange,
     isLoading,
+    isInitialLoad,
+    isContentStale,
     hasError,
+    filterAction,
+    filterPopoverOpen,
+    blockedMessage,
 }) => {
     const { t } = useTranslation();
     const generatingLabel = t('export_wizard.dbml.preview_step.generating');
     const isContentReady = !isLoading && dbml !== undefined && dbml.length > 0;
 
-    if (hasError) {
-        return (
-            <p className="text-sm text-muted-foreground" role="alert">
-                {t('export_wizard.dbml.preview_step.error')}
+    const statusMessage =
+        blockedMessage || (hasError && !dbml) ? (
+            <p
+                className="text-sm text-muted-foreground"
+                role="alert"
+                data-testid="export-dbml-status"
+            >
+                {blockedMessage ?? t('export_wizard.dbml.preview_step.error')}
             </p>
-        );
-    }
-
-    if (!isLoading && dbml !== undefined && dbml.length === 0) {
-        return (
+        ) : !isLoading && dbml !== undefined && dbml.length === 0 ? (
             <p className="text-sm text-muted-foreground" role="alert">
                 {t('export_wizard.dbml.preview_step.empty')}
             </p>
-        );
-    }
+        ) : null;
 
     return (
         <ExportCodePreviewBlock
-            code={isContentReady ? dbml : undefined}
-            isLoading={!isContentReady}
+            code={dbml}
+            isLoading={isLoading || (!isContentReady && dbml === undefined)}
+            isInitialLoad={isInitialLoad}
+            isContentStale={isContentStale}
             language="dbml"
             loadingAriaLabel={generatingLabel}
             loadingTestId="export-dbml-generating"
-            containerTestId={
-                isContentReady ? 'export-dbml-preview-container' : undefined
-            }
+            containerTestId="export-dbml-preview-container"
+            filterAction={filterAction}
+            filterPopoverOpen={filterPopoverOpen}
+            statusMessage={statusMessage}
             header={
                 <DbmlRefFormatToggle
                     value={refFormat}
                     onValueChange={onRefFormatChange}
-                    disabled={!isContentReady}
+                    disabled={
+                        isContentStale ||
+                        isLoading ||
+                        exportFilterToggleDisabled(dbml)
+                    }
                 />
             }
         />
     );
 };
+
+const exportFilterToggleDisabled = (dbml?: string): boolean =>
+    dbml === undefined || dbml.length === 0;

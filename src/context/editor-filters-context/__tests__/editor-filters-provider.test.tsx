@@ -93,8 +93,11 @@ const savedFilter = (
         'and',
         [
             {
-                ...createFilterCondition('table', 'name', `${id}-cond`),
-                operator: 'is',
+                kind: 'condition',
+                id: `${id}-cond`,
+                target: 'table',
+                property: 'name',
+                operator: 'contains',
                 value: tableName,
             },
         ],

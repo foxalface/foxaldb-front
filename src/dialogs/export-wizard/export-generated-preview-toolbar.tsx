@@ -12,6 +12,7 @@ import {
 interface ExportGeneratedPreviewToolbarProps {
     onClose: () => void;
     onCopy: () => void;
+    copyDisabled?: boolean;
     isCopied: boolean;
     copyTooltipOpen: boolean;
     onCopyTooltipOpenChange: (open: boolean) => void;
@@ -23,6 +24,7 @@ export const ExportGeneratedPreviewToolbar: React.FC<
 > = ({
     onClose,
     onCopy,
+    copyDisabled = false,
     isCopied,
     copyTooltipOpen,
     onCopyTooltipOpenChange,
@@ -69,6 +71,7 @@ export const ExportGeneratedPreviewToolbar: React.FC<
                             type="button"
                             className="h-fit p-1.5"
                             variant="outline"
+                            disabled={copyDisabled}
                             onMouseDown={(event) => {
                                 event.preventDefault();
                             }}
