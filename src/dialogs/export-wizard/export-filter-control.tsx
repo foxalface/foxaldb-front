@@ -33,6 +33,7 @@ import {
     exportFilterPopoverScrollAreaClassName,
     exportFilterPopoverSubpanelClassName,
     exportFilterPopoverViewportClassName,
+    exportFilterPopoverCustomBuilderViewportContentClassName,
     exportFilterPopoverViewportContentClassName,
 } from './export-filter-popover-layout';
 
@@ -362,7 +363,7 @@ export const ExportFilterControl: React.FC<ExportFilterControlProps> = ({
                                 className={
                                     exportFilterPopoverScrollAreaClassName
                                 }
-                                viewportClassName={`${exportFilterPopoverViewportClassName} ${exportFilterPopoverViewportContentClassName}`}
+                                viewportClassName={`${exportFilterPopoverViewportClassName} ${exportFilterPopoverViewportContentClassName} ${exportFilterPopoverCustomBuilderViewportContentClassName}`}
                             >
                                 <FilterQueryBuilder
                                     expression={customDraft}

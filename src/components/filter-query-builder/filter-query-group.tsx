@@ -105,6 +105,7 @@ export const FilterQueryGroup: React.FC<{
         <div
             className={cn(
                 'flex flex-col gap-2',
+                isRoot && presentation === 'popover' && 'min-h-0 flex-1',
                 isNested &&
                     'rounded-md border border-border/70 bg-muted/25 p-2 pl-3 pt-2'
             )}
@@ -244,7 +245,14 @@ export const FilterQueryGroup: React.FC<{
                 <>
                     {childCount === 0 ? (
                         isRoot ? (
-                            <div data-testid="filter-query-empty-root">
+                            <div
+                                className={
+                                    presentation === 'popover'
+                                        ? 'flex min-h-0 flex-1 flex-col'
+                                        : undefined
+                                }
+                                data-testid="filter-query-empty-root"
+                            >
                                 <FilterQueryEmptyState
                                     presentation={presentation}
                                     title={t(

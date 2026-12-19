@@ -70,7 +70,7 @@ export const FilterQueryBuilder: React.FC<FilterQueryBuilderProps> = ({
                 <div
                     className={
                         presentation === 'popover'
-                            ? 'flex flex-col gap-2'
+                            ? 'flex min-h-full flex-col gap-2'
                             : 'flex flex-col gap-2 pt-2'
                     }
                 >

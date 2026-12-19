@@ -42,13 +42,19 @@ export const FilterQueryEmptyState: React.FC<{
     return (
         <div
             className={cn(
-                'flex flex-col items-center justify-center space-y-1',
+                'flex flex-col items-center justify-center',
                 isPopover
-                    ? 'px-2 py-4'
-                    : cn('flex-1', sidePanelEmptyStateClassName)
+                    ? 'min-h-0 flex-1 px-2 py-3'
+                    : cn('flex-1 space-y-1', sidePanelEmptyStateClassName)
             )}
         >
-            <Empty>
+            <Empty
+                className={
+                    isPopover
+                        ? 'flex-none gap-4 border-0 p-0 md:p-0'
+                        : undefined
+                }
+            >
                 <EmptyHeader>
                     <EmptyMedia variant="default">
                         {isPopover ? (
