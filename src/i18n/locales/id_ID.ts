@@ -1588,10 +1588,26 @@ export const id_ID: LanguageTranslation = {
                 },
             },
             visual: {
+                preview: {
+                    title: 'Preview',
+                    dimensions_raster: '{{width}} × {{height}} px',
+                    dimensions_svg: '{{width}} × {{height}} px',
+                    empty: 'No tables or views match the current export filter.',
+                },
                 options_step: {
                     description: 'Pilih cara mengekspor gambar {{format}} ini.',
                     explanation:
                         'Ekspor gambar dari diagram yang sedang ditampilkan.',
+                    show_views: 'Show views',
+                    show_views_description:
+                        'Include database views when they pass the export filter.',
+                    show_areas: 'Show areas',
+                    show_areas_description:
+                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
+                    show_notes: 'Show notes',
+                    show_notes_description:
+                        'Include diagram notes on the exported image.',
+
                     filename_label: 'Nama file: {{filename}}',
                     extent_label: 'Area ekspor',
                     extent_diagram: 'Diagram lengkap',

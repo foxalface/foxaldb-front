@@ -13,6 +13,10 @@ import { RIGHT_HANDLE_ID_PREFIX } from '../table-node/table-node-field';
 import { useChartDB } from '@/hooks/use-chartdb';
 import { cn } from '@/lib/utils';
 import { getCardinalityMarkerId } from '../canvas-utils';
+import {
+    scopeFlowMarkerId,
+    useFlowMarkerIdPrefix,
+} from '../flow-marker-id-scope';
 import { useDiff } from '@/context/diff-context/use-diff';
 import { useLocalConfig } from '@/hooks/use-local-config';
 import { useCanvas } from '@/hooks/use-canvas';
@@ -75,6 +79,7 @@ export const RelationshipEdge: React.FC<EdgeProps<RelationshipEdgeType>> =
                 closeRelationshipPopover,
                 visualExportCaptureActive,
             } = useCanvas();
+            const flowMarkerIdPrefix = useFlowMarkerIdPrefix();
 
             // TODO(M17.4): Remote relationship selection rendering is deferred.
             // Edge foreignObject/ref composition caused React Flow ref churn and
@@ -421,15 +426,20 @@ export const RelationshipEdge: React.FC<EdgeProps<RelationshipEdgeType>> =
 
             const sourceMarker = useMemo(
                 () =>
-                    getCardinalityMarkerId({
-                        cardinality: relationship?.sourceCardinality ?? 'one',
-                        selected: mergePreviewChange
-                            ? false
-                            : (selected ?? false),
-                        side: sourceSide as 'left' | 'right',
-                        mergePreviewChange,
-                    }),
+                    scopeFlowMarkerId(
+                        flowMarkerIdPrefix,
+                        getCardinalityMarkerId({
+                            cardinality:
+                                relationship?.sourceCardinality ?? 'one',
+                            selected: mergePreviewChange
+                                ? false
+                                : (selected ?? false),
+                            side: sourceSide as 'left' | 'right',
+                            mergePreviewChange,
+                        })
+                    ),
                 [
+                    flowMarkerIdPrefix,
                     relationship?.sourceCardinality,
                     mergePreviewChange,
                     selected,
@@ -438,15 +448,20 @@ export const RelationshipEdge: React.FC<EdgeProps<RelationshipEdgeType>> =
             );
             const targetMarker = useMemo(
                 () =>
-                    getCardinalityMarkerId({
-                        cardinality: relationship?.targetCardinality ?? 'one',
-                        selected: mergePreviewChange
-                            ? false
-                            : (selected ?? false),
-                        side: targetSide as 'left' | 'right',
-                        mergePreviewChange,
-                    }),
+                    scopeFlowMarkerId(
+                        flowMarkerIdPrefix,
+                        getCardinalityMarkerId({
+                            cardinality:
+                                relationship?.targetCardinality ?? 'one',
+                            selected: mergePreviewChange
+                                ? false
+                                : (selected ?? false),
+                            side: targetSide as 'left' | 'right',
+                            mergePreviewChange,
+                        })
+                    ),
                 [
+                    flowMarkerIdPrefix,
                     relationship?.targetCardinality,
                     mergePreviewChange,
                     selected,

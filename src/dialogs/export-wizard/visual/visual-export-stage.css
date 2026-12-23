@@ -1,0 +1,40 @@
+.visual-export-stage .react-flow,
+.visual-export-stage .react-flow__renderer,
+.visual-export-stage .react-flow__viewport,
+.visual-export-stage .react-flow__pane,
+.visual-export-stage .react-flow__background {
+    background: transparent;
+    background-color: transparent;
+}
+
+.visual-export-stage--opaque .react-flow,
+.visual-export-stage--opaque .react-flow.dark {
+    --xy-background-color: var(--visual-export-opaque-bg);
+    --xy-background-color-default: var(--visual-export-opaque-bg);
+    background-color: var(--visual-export-opaque-bg);
+}
+
+.visual-export-stage--transparent .react-flow,
+.visual-export-stage--transparent .react-flow.dark {
+    --xy-background-color: transparent;
+    --xy-background-color-default: transparent;
+    background-color: transparent;
+}
+
+.visual-export-stage--checkerboard {
+    background-color: #ffffff;
+    background-image:
+        linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%, #ccc),
+        linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%, #ccc);
+    background-size: 12px 12px;
+    background-position:
+        0 0,
+        6px 6px;
+}
+
+.dark .visual-export-stage--checkerboard {
+    background-color: #1a1a1a;
+    background-image:
+        linear-gradient(45deg, #444 25%, transparent 25%, transparent 75%, #444 75%, #444),
+        linear-gradient(45deg, #444 25%, transparent 25%, transparent 75%, #444 75%, #444);
+}

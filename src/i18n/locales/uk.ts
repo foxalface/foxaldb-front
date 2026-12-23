@@ -1587,11 +1587,27 @@ export const uk: LanguageTranslation = {
                 },
             },
             visual: {
+                preview: {
+                    title: 'Preview',
+                    dimensions_raster: '{{width}} × {{height}} px',
+                    dimensions_svg: '{{width}} × {{height}} px',
+                    empty: 'No tables or views match the current export filter.',
+                },
                 options_step: {
                     description:
                         'Виберіть, як експортувати це зображення {{format}}.',
                     explanation:
                         'Експортуйте зображення поточної відображеної діаграми.',
+                    show_views: 'Show views',
+                    show_views_description:
+                        'Include database views when they pass the export filter.',
+                    show_areas: 'Show areas',
+                    show_areas_description:
+                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
+                    show_notes: 'Show notes',
+                    show_notes_description:
+                        'Include diagram notes on the exported image.',
+
                     filename_label: 'Ім’я файлу: {{filename}}',
                     extent_label: 'Область експорту',
                     extent_diagram: 'Повна діаграма',

@@ -12,11 +12,21 @@ export const WIZARD_DIALOG_NARROW_CLASS = 'max-w-[30rem]';
 export const WIZARD_DIALOG_WIDE_CLASS =
     'w-[min(48rem,calc(100vw-2rem))] max-w-3xl';
 
-export const wizardDialogContentClassName = (wide: boolean): string =>
+export const WIZARD_DIALOG_VISUAL_EXPORT_CLASS =
+    'w-[min(72rem,calc(100vw-2rem))] max-w-[72rem]';
+
+export const wizardDialogContentClassName = (
+    wide: boolean,
+    visualExport?: boolean
+): string =>
     cn(
         WIZARD_DIALOG_CONTENT_BASE_CLASS,
         WIZARD_DIALOG_SIZE_TRANSITION_CLASS,
-        wide ? WIZARD_DIALOG_WIDE_CLASS : WIZARD_DIALOG_NARROW_CLASS
+        visualExport
+            ? WIZARD_DIALOG_VISUAL_EXPORT_CLASS
+            : wide
+              ? WIZARD_DIALOG_WIDE_CLASS
+              : WIZARD_DIALOG_NARROW_CLASS
     );
 
 /** Step body width for schema editors and wide wizard content. */

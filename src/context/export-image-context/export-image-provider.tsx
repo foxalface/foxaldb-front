@@ -26,6 +26,7 @@ import {
     waitForExportRender,
 } from '@/lib/visual-export/visual-export-options';
 import type { HtmlToImageType } from '@/lib/visual-export/visual-export-options';
+import type { VisualExportEditorViewportSnapshot } from '@/lib/visual-export/visual-export-viewport-snapshot';
 
 export const ExportImageProvider: React.FC<React.PropsWithChildren> = ({
     children,
@@ -382,8 +383,35 @@ export const ExportImageProvider: React.FC<React.PropsWithChildren> = ({
         ]
     );
 
+    const getEditorViewportSnapshot =
+        useCallback((): VisualExportEditorViewportSnapshot | null => {
+            const reactFlowBounds = document
+                .querySelector('.react-flow')
+                ?.getBoundingClientRect();
+
+            if (!reactFlowBounds) {
+                return null;
+            }
+
+            const viewport = getViewport();
+
+            return {
+                x: viewport.x,
+                y: viewport.y,
+                zoom: viewport.zoom,
+                containerWidth: reactFlowBounds.width,
+                containerHeight: reactFlowBounds.height,
+                capturedAt: Date.now(),
+            };
+        }, [getViewport]);
+
+    const contextValue = useMemo(
+        () => ({ exportImage, getEditorViewportSnapshot }),
+        [exportImage, getEditorViewportSnapshot]
+    );
+
     return (
-        <exportImageContext.Provider value={{ exportImage }}>
+        <exportImageContext.Provider value={contextValue}>
             {children}
         </exportImageContext.Provider>
     );

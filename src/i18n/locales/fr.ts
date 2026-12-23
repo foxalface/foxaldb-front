@@ -1622,11 +1622,26 @@ export const fr: LanguageTranslation = {
                 },
             },
             visual: {
+                preview: {
+                    title: 'Aperçu',
+                    dimensions_raster: '{{width}} × {{height}} px',
+                    dimensions_svg: '{{width}} × {{height}} px',
+                    empty: 'Aucune table ni vue ne correspond au filtre d’export actuel.',
+                },
                 options_step: {
                     description:
                         'Choisissez comment exporter cette image {{format}}.',
                     explanation:
-                        'Exportez une image du diagramme actuellement affiché.',
+                        'Exportez une image filtrée du diagramme avec un aperçu en direct.',
+                    show_views: 'Afficher les vues',
+                    show_views_description:
+                        'Inclure les vues de base de données qui passent le filtre d’export.',
+                    show_areas: 'Afficher les zones',
+                    show_areas_description:
+                        'Dessiner les cadres de zone. Masquer une zone ne déplace pas les tables.',
+                    show_notes: 'Afficher les notes',
+                    show_notes_description:
+                        'Inclure les notes du diagramme sur l’image exportée.',
                     filename_label: 'Nom du fichier : {{filename}}',
                     extent_label: 'Zone d’export',
                     extent_diagram: 'Diagramme complet',

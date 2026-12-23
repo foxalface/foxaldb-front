@@ -160,7 +160,7 @@ Backup and the Export Wizard share `diagramToJSONOutput`. Do not duplicate strin
 
 | Attribute        | Detail                                                                                                         |
 | ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Input**        | Live React Flow DOM (`.react-flow__viewport`) of the **currently rendered** editor state, not `Diagram` JSON   |
+| **Input**        | Isolated export stage (canonical `Diagram` + export filter + visual options), captured via `html-to-image` only on Export; live preview is direct React Flow rendering in the wizard   |
 | **Execution**    | Browser only (`html-to-image`); no backend; no AI                                                              |
 | **Auth**         | None                                                                                                           |
 | **Provider**     | `frontend/src/context/export-image-context/export-image-provider.tsx`                                          |
@@ -169,11 +169,15 @@ Backup and the Export Wizard share `diagramToJSONOutput`. Do not duplicate strin
 | **Entry points** | Export wizard → PNG / JPG / SVG (`VISUAL_OPTIONS`)                                                             |
 | **Tests**        | `frontend/src/lib/visual-export/__tests__/`; `export-wizard-visual.test.tsx`; `export-image-provider.test.tsx` |
 
-**Rendered-state semantics:** PNG, JPG, and SVG are visual exports of the current editor canvas. All three call the same capture (`exportImage` on `.react-flow__viewport` via `html-to-image`). They do not read `projectStructuralExport()` or the export wizard's Whole diagram, Current filter, or Custom filter selection. React Flow does not render nodes or edges with `hidden: true`, so tables, views, areas, and relationships hidden by the editor FilterExpression or by Show views are absent from the image. Complete-diagram bounds use `getNodesBounds` on nodes that are not hidden and are not transient (`temp-cursor`, `create-relationship`), so hidden nodes do not enlarge the frame. The capture does not mutate Diagram positions, persisted viewport, or autosave. Viewport extent frames the current viewport rectangle. Complete-diagram extent with no visible diagram node raises `empty_diagram`. With no personal constraint and Show views at its default, the image matches the unfiltered canvas. This differs from SQL, DBML, framework export, and JSON.
+**Rendered-state semantics (EXPORT-FILTERS3):** PNG, JPG, and SVG use an **isolated React Flow stage** in the export wizard. Visibility follows `projectCanvasVisibility` driven by the wizard's **visual** filter session (None / Current / Custom / Saved), independent from the editor filter and independent from `projectStructuralExport()`. Export-local options control show views, show areas, and show notes without mutating editor settings. The **live preview** is the stage itself (scaled to fit the panel); `html-to-image` runs **only** when the user clicks Export. Complete-diagram bounds use measured export-visible nodes plus rendered relationship geometry; current viewport uses a snapshot of the editor viewport taken when entering the visual branch. The editor canvas is never temporarily retargeted for preview or export.
 
-**Extent:** Complete diagram (default) or current viewport. Complete export temporarily disables `onlyRenderVisibleElements` via ephemeral `visualExportCaptureActive`, waits for render, then captures with `getNodesBounds` + padded 1:1 transform on the html-to-image clone. It does not mutate Diagram positions, persisted viewport, or call `fitView`.
+**Extent:** Complete diagram (default) or current viewport. Complete-diagram layout waits until visible nodes have measured dimensions, then unions those world-space node boxes with rendered edge paths, including self-loops and cardinality marker extents, and applies the existing 32px margin on all four sides. Preview CSS scaling is presentation-only and is not used for export measurements. Current viewport keeps the frozen editor framing and may clip at the snapshot boundaries. Export stays blocked until the current geometry is ready. Capture applies a padded 1:1 transform on the html-to-image clone. It does not mutate Diagram positions, persisted viewport, or call `fitView`.
 
-**Options:** PNG — scale 1/2/4 (default 2), pattern (default on), transparent (optional). JPG — same extent/scale/pattern, always opaque theme background, no transparent option. SVG — extent + pattern (default off), no scale, no transparent.
+**Markers:** relationship cardinality markers are copied into the captured viewport after computed fill and stroke are inlined. Marker IDs stay scoped to the export stage.
+
+**Background:** PNG transparency uses one effective background configuration for preview and capture. Transparency forces a transparent surface, disables the background pattern, and unchecks/disables the pattern checkbox while preserving the previous pattern preference. JPG stays opaque. The checkerboard is preview-only and is confined to the output image rectangle.
+
+**Options:** PNG — scale 1/2/4 (default 2), pattern (default on), transparent (optional). JPG — same extent/scale/pattern, always opaque theme background, no transparent option. SVG — extent + pattern (default off), no scale, no transparent. Scale changes output resolution only; they do not change framing.
 
 **Clean capture:** while `visualExportCaptureActive`, node/edge selection is cleared and restored; remote cursors, temp relationship UI, table edit mode, conversation indicators, and presence badges are hidden. No watermark.
 
@@ -497,7 +501,7 @@ JSON-B contract (`diagramToJSONOutput`):
 - **Mechanism:** `html-to-image` (`toPng`, `toJpeg`, `toSvg`) on `.react-flow__viewport`.
 - **Browser-only;** requires `ExportImageProvider` mounted in the editor.
 - **Independent** from canonical schema/code transformation. Do not route through SQL/DBML/JSON generators.
-- **Wizard-native:** `TARGET_PICKER` → `VISUAL_OPTIONS` → explicit Export. Default extent is complete rendered diagram; current viewport remains available.
+- **Wizard-native:** `TARGET_PICKER` → `VISUAL_OPTIONS` → explicit Export. Default extent is complete rendered diagram; current viewport remains available. Complete-diagram framing uses measured node geometry and relationship paths after the isolated stage is ready.
 - **No watermark.** No backend. No AI.
 - **SVG** is a `foreignObject` HTML snapshot (`skipFonts: true`); do not advertise it as a fully editable vector.
 

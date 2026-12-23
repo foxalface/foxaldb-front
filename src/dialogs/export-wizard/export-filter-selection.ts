@@ -1,13 +1,12 @@
 import type { DiagramSavedFilter } from '@/lib/domain/diagram-saved-filter';
-import { savedFilterCanBeApplied } from '@/lib/domain/diagram-saved-filter';
 import type { Diagram } from '@/lib/domain/diagram';
 import { projectStructuralExport } from '@/lib/domain/structural-export-projection';
 import type { StructuralExportProjection } from '@/lib/domain/structural-export-projection';
+import { resolveExportFilterExpression } from '@/lib/visual-export/resolve-export-filter-expression';
 import {
     cloneFilterExpression,
     emptyFilterGroup,
     filterNormalizationScopeFromDiagram,
-    hasActiveFilter,
     type FilterGroup,
     type FilterNormalizationScope,
 } from '@/lib/domain/filter-expression';
@@ -165,75 +164,15 @@ export const resolveExportFilterProjection = (params: {
     readonly editorPreservesReferences: boolean;
     readonly savedFilters: readonly DiagramSavedFilter[];
 }): ExportFilterProjectionResult => {
-    const scope = filterNormalizationScopeFromDiagram(params.diagram);
-    const savedFilterId =
-        params.selection.kind === 'saved'
-            ? params.selection.savedFilterId
-            : null;
-    const selectedSaved =
-        savedFilterId === null
-            ? null
-            : (params.savedFilters.find(
-                  (filter) => filter.id === savedFilterId
-              ) ?? null);
-
-    let expression: FilterGroup | null = null;
-    let exportBlocked = false;
-    let blockReason: ExportFilterBlockReason | null = null;
-
-    switch (params.selection.kind) {
-        case 'all':
-            expression = null;
-            break;
-        case 'current':
-            if (!hasActiveFilter(params.editorExpression)) {
-                exportBlocked = true;
-                blockReason = 'current_inactive';
-            } else {
-                expression = params.editorExpression;
-            }
-            break;
-        case 'custom':
-            if (!hasActiveFilter(params.selection.expression)) {
-                exportBlocked = true;
-                blockReason = 'custom_inactive';
-            } else {
-                expression = params.selection.expression;
-            }
-            break;
-        case 'saved':
-            if (selectedSaved === null) {
-                exportBlocked = true;
-                blockReason = 'saved_missing';
-            } else if (!savedFilterCanBeApplied(selectedSaved, scope)) {
-                exportBlocked = true;
-                blockReason = 'saved_invalid';
-            } else {
-                expression = selectedSaved.expression;
-            }
-            break;
-        default: {
-            const exhaustive: never = params.selection;
-            return exhaustive;
-        }
-    }
-
-    const savedSelectionId =
-        params.selection.kind === 'saved'
-            ? params.selection.savedFilterId
-            : null;
-
-    const generationKey = JSON.stringify({
-        kind: params.selection.kind,
-        savedId: savedSelectionId,
-        expression: stableStringifyExpression(expression),
-        preserve:
-            params.selection.kind === 'saved' ||
-            (params.selection.kind === 'current' &&
-                params.editorPreservesReferences),
-        diagramUpdatedAt: params.diagram.updatedAt?.toISOString?.() ?? null,
-        diagramId: params.diagram.id,
-    });
+    const resolved = resolveExportFilterExpression(params);
+    const {
+        expression,
+        exportBlocked,
+        blockReason,
+        generationKey,
+        filterActive,
+        rejectMissingReferences,
+    } = resolved;
 
     if (exportBlocked) {
         return {
@@ -241,16 +180,13 @@ export const resolveExportFilterProjection = (params: {
             exportBlocked: true,
             blockReason,
             structuralExportDiagram: null,
-            filterActive: params.selection.kind !== 'all',
+            filterActive,
             generationKey,
         };
     }
 
     const projection = projectStructuralExport(params.diagram, expression, {
-        rejectMissingReferences:
-            params.selection.kind === 'saved' ||
-            (params.selection.kind === 'current' &&
-                params.editorPreservesReferences),
+        rejectMissingReferences,
     });
 
     if (projection.status === 'too_complex') {
@@ -259,7 +195,7 @@ export const resolveExportFilterProjection = (params: {
             exportBlocked: true,
             blockReason: 'too_complex',
             structuralExportDiagram: null,
-            filterActive: params.selection.kind !== 'all',
+            filterActive,
             generationKey,
         };
     }
@@ -270,7 +206,7 @@ export const resolveExportFilterProjection = (params: {
             exportBlocked: true,
             blockReason: 'invalid_references',
             structuralExportDiagram: null,
-            filterActive: params.selection.kind !== 'all',
+            filterActive,
             generationKey,
         };
     }
@@ -280,7 +216,7 @@ export const resolveExportFilterProjection = (params: {
         exportBlocked: false,
         blockReason: null,
         structuralExportDiagram: projection.diagram,
-        filterActive: params.selection.kind !== 'all',
+        filterActive,
         generationKey,
     };
 };

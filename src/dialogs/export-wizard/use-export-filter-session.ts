@@ -22,6 +22,8 @@ export interface UseExportFilterSessionParams {
     readonly editorPreservesReferences: boolean;
     readonly savedFilters: readonly DiagramSavedFilter[];
     readonly wizardOpen: boolean;
+    /** When false, filter changes do not mark structural export previews stale. */
+    readonly markStructuralOutputsStale?: boolean;
 }
 
 export interface UseExportFilterSessionResult {
@@ -57,9 +59,14 @@ export const useExportFilterSession = (
     const customDraftRef = useRef(customDraft);
     customDraftRef.current = customDraft;
 
+    const markStructuralOutputsStale =
+        params.markStructuralOutputsStale ?? true;
+
     const bumpStaleOutputs = useCallback(() => {
-        setExportsStale(true);
-    }, []);
+        if (markStructuralOutputsStale) {
+            setExportsStale(true);
+        }
+    }, [markStructuralOutputsStale]);
 
     const clearTextDebounce = useCallback(() => {
         if (textDebounceRef.current !== null) {

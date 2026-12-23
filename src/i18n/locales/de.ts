@@ -1634,11 +1634,26 @@ export const de: LanguageTranslation = {
                 },
             },
             visual: {
+                preview: {
+                    title: 'Preview',
+                    dimensions_raster: '{{width}} × {{height}} px',
+                    dimensions_svg: '{{width}} × {{height}} px',
+                    empty: 'No tables or views match the current export filter.',
+                },
                 options_step: {
                     description:
                         'Wählen Sie, wie dieses {{format}}-Bild exportiert werden soll.',
                     explanation:
-                        'Exportieren Sie ein Bild des aktuell dargestellten Diagramms.',
+                        'Exportieren Sie ein gefiltertes Diagrammbild mit Live-Vorschau.',
+                    show_views: 'Ansichten anzeigen',
+                    show_views_description:
+                        'Datenbankansichten einbeziehen, wenn sie den Exportfilter erfüllen.',
+                    show_areas: 'Bereiche anzeigen',
+                    show_areas_description:
+                        'Bereichsrahmen zeichnen. Ausblenden verschiebt Tabellen nicht.',
+                    show_notes: 'Notizen anzeigen',
+                    show_notes_description:
+                        'Diagrammnotizen im exportierten Bild einbeziehen.',
                     filename_label: 'Dateiname: {{filename}}',
                     extent_label: 'Exportbereich',
                     extent_diagram: 'Vollständiges Diagramm',

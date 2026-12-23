@@ -54,6 +54,31 @@ export const getVisualExportBackgroundColor = (
     return theme === 'light' ? '#ffffff' : '#141414';
 };
 
+export interface VisualExportBackgroundConfig {
+    readonly transparent: boolean;
+    readonly includePattern: boolean;
+    readonly backgroundColor: string | undefined;
+}
+
+export const resolveVisualExportBackground = (params: {
+    readonly format: VisualExportFormat;
+    readonly theme: 'light' | 'dark';
+    readonly transparent: boolean;
+    readonly includePatternBG: boolean;
+}): VisualExportBackgroundConfig => {
+    const transparent = params.format === 'png' && params.transparent;
+
+    return {
+        transparent,
+        includePattern: params.includePatternBG && !transparent,
+        backgroundColor: getVisualExportBackgroundColor(
+            params.format,
+            params.theme,
+            transparent
+        ),
+    };
+};
+
 export const getDefaultIncludePattern = (format: VisualExportFormat): boolean =>
     format !== 'svg';
 
@@ -65,6 +90,32 @@ export const getExpectedRasterDimensions = (
     width: width * scale,
     height: height * scale,
 });
+
+/** Integer output size for preview labels, safety checks, and raster export metadata. */
+export const getVisualExportOutputDimensions = (
+    layoutWidth: number,
+    layoutHeight: number,
+    format: VisualExportFormat,
+    scale: number
+): { width: number; height: number } => {
+    if (format === 'svg') {
+        return {
+            width: Math.round(layoutWidth),
+            height: Math.round(layoutHeight),
+        };
+    }
+
+    const raster = getExpectedRasterDimensions(
+        layoutWidth,
+        layoutHeight,
+        scale
+    );
+
+    return {
+        width: Math.round(raster.width),
+        height: Math.round(raster.height),
+    };
+};
 
 export const isUnsafeRasterDimension = (
     width: number,

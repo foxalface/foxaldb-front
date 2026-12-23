@@ -1576,11 +1576,27 @@ export const ne: LanguageTranslation = {
                 },
             },
             visual: {
+                preview: {
+                    title: 'Preview',
+                    dimensions_raster: '{{width}} × {{height}} px',
+                    dimensions_svg: '{{width}} × {{height}} px',
+                    empty: 'No tables or views match the current export filter.',
+                },
                 options_step: {
                     description:
                         'यो {{format}} तस्बिर कसरी निर्यात गर्ने छान्नुहोस्।',
                     explanation:
                         'अहिले रेंडर भएको रेखाचित्रको तस्बिर निर्यात गर्नुहोस्।',
+                    show_views: 'Show views',
+                    show_views_description:
+                        'Include database views when they pass the export filter.',
+                    show_areas: 'Show areas',
+                    show_areas_description:
+                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
+                    show_notes: 'Show notes',
+                    show_notes_description:
+                        'Include diagram notes on the exported image.',
+
                     filename_label: 'फाइलनाम: {{filename}}',
                     extent_label: 'निर्यात क्षेत्र',
                     extent_diagram: 'पूरा रेखाचित्र',

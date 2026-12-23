@@ -12,7 +12,7 @@ const dialogMocks = {
     openExportDiagramDialog: vi.fn(),
 };
 
-const exportImageMock = vi.fn();
+const captureAndDownloadMock = vi.fn();
 
 vi.mock('@/hooks/use-dialog', () => ({
     useDialog: () => dialogMocks,
@@ -36,9 +36,43 @@ vi.mock('@/hooks/use-chartdb', () => ({
 
 vi.mock('@/hooks/use-export-image', () => ({
     useExportImage: () => ({
-        exportImage: exportImageMock,
+        exportImage: vi.fn(),
+        getEditorViewportSnapshot: () => ({
+            x: 0,
+            y: 0,
+            zoom: 1,
+            containerWidth: 800,
+            containerHeight: 600,
+            capturedAt: 1,
+        }),
     }),
 }));
+
+vi.mock('../visual/visual-export-preview-panel', async () => {
+    const ReactModule = await import('react');
+    return {
+        VisualExportPreviewPanel: ({
+            stageRef,
+            onReadyChange,
+        }: {
+            stageRef: React.MutableRefObject<{
+                captureAndDownload: typeof captureAndDownloadMock;
+            } | null>;
+            onReadyChange: (ready: boolean) => void;
+        }) => {
+            ReactModule.useEffect(() => {
+                onReadyChange(true);
+                stageRef.current = {
+                    captureAndDownload: captureAndDownloadMock,
+                };
+            }, [onReadyChange, stageRef]);
+
+            return ReactModule.createElement('div', {
+                'data-testid': 'visual-export-preview-panel',
+            });
+        },
+    };
+});
 
 vi.mock('@/lib/dbml/dbml-export/dbml-export', () => ({
     generateDBMLFromDiagram: vi.fn().mockResolvedValue({
@@ -80,11 +114,16 @@ const openVisualBranch = async (target: 'png' | 'jpg' | 'svg') => {
 describe('ExportWizardDialog visual branch', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        exportImageMock.mockResolvedValue(undefined);
+        captureAndDownloadMock.mockResolvedValue(undefined);
     });
 
     it('routes PNG to visual options without the legacy image dialog', async () => {
         await openVisualBranch('png');
+
+        const subtitle = screen.getByText(
+            'export_wizard.visual.options_step.description:export_wizard.targets.png.title'
+        );
+        expect(subtitle).toHaveClass('sr-only');
 
         expect(dialogMocks.closeExportWizardDialog).not.toHaveBeenCalled();
         expect(
@@ -109,7 +148,7 @@ describe('ExportWizardDialog visual branch', () => {
                 'export_wizard.visual.options_step.transparent'
             )
         ).toBeInTheDocument();
-        expect(exportImageMock).not.toHaveBeenCalled();
+        expect(captureAndDownloadMock).not.toHaveBeenCalled();
     });
 
     it('hides the transparent option for JPG', async () => {
@@ -133,7 +172,7 @@ describe('ExportWizardDialog visual branch', () => {
         await openVisualBranch('svg');
 
         expect(dialogMocks.closeExportWizardDialog).not.toHaveBeenCalled();
-        expect(exportImageMock).not.toHaveBeenCalled();
+        expect(captureAndDownloadMock).not.toHaveBeenCalled();
         expect(
             screen.getByTestId('visual-svg-limitation-info')
         ).toBeInTheDocument();
@@ -153,16 +192,46 @@ describe('ExportWizardDialog visual branch', () => {
         ).not.toBeChecked();
     });
 
+    it('hides the pattern while transparency is enabled and restores the previous preference', async () => {
+        await openVisualBranch('png');
+
+        const patternLabel = 'export_wizard.visual.options_step.pattern';
+        const transparent = screen.getByLabelText(
+            'export_wizard.visual.options_step.transparent'
+        );
+
+        expect(screen.getByLabelText(patternLabel)).toBeChecked();
+
+        await userEvent.click(transparent);
+
+        expect(screen.queryByLabelText(patternLabel)).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByTestId('export-visual-submit'));
+
+        expect(captureAndDownloadMock).toHaveBeenCalledWith({
+            format: 'png',
+            scale: 2,
+            includePatternBG: false,
+            transparent: true,
+            diagramName: 'My Diagram',
+        });
+
+        await userEvent.click(transparent);
+
+        expect(screen.getByLabelText(patternLabel)).toBeChecked();
+    });
+
     it('exports PNG with complete-diagram defaults after explicit confirmation', async () => {
         await openVisualBranch('png');
 
         await userEvent.click(screen.getByTestId('export-visual-submit'));
 
-        expect(exportImageMock).toHaveBeenCalledWith('png', {
-            extent: 'diagram',
+        expect(captureAndDownloadMock).toHaveBeenCalledWith({
+            format: 'png',
             scale: 2,
             includePatternBG: true,
             transparent: false,
+            diagramName: 'My Diagram',
         });
     });
 
@@ -175,11 +244,12 @@ describe('ExportWizardDialog visual branch', () => {
 
         await userEvent.click(screen.getByTestId('export-visual-submit'));
 
-        expect(exportImageMock).toHaveBeenCalledWith('jpg', {
-            extent: 'diagram',
+        expect(captureAndDownloadMock).toHaveBeenCalledWith({
+            format: 'jpg',
             scale: 2,
             includePatternBG: true,
             transparent: false,
+            diagramName: 'My Diagram',
         });
     });
 
@@ -266,7 +336,7 @@ describe('ExportWizardDialog visual branch', () => {
 
     it('disables Export while generation is active', async () => {
         let resolveExport: (() => void) | undefined;
-        exportImageMock.mockImplementation(
+        captureAndDownloadMock.mockImplementation(
             () =>
                 new Promise<void>((resolve) => {
                     resolveExport = resolve;
@@ -287,7 +357,7 @@ describe('ExportWizardDialog visual branch', () => {
     });
 
     it('shows a user-facing error and stays on the visual step', async () => {
-        exportImageMock.mockRejectedValueOnce(
+        captureAndDownloadMock.mockRejectedValueOnce(
             new VisualExportError('raster_too_large')
         );
 

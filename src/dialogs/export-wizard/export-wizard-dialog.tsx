@@ -57,7 +57,11 @@ import { PRISMA_EXPORT_FILENAME } from '@/lib/export/prisma-export-constants';
 import { ExportDbmlPreviewStep } from './dbml/export-dbml-preview-step';
 import { ExportJsonDownloadStep } from './json/export-json-download-step';
 import { ExportVisualOptionsStep } from './visual/export-visual-options-step';
+import { VisualExportPreviewPanel } from './visual/visual-export-preview-panel';
+import type { VisualExportStageHandle } from './visual/visual-export-stage';
 import { VisualExportSvgInfoTooltip } from './visual/visual-export-svg-info-tooltip';
+import { resolveExportFilterExpression } from '@/lib/visual-export/resolve-export-filter-expression';
+import type { VisualExportEditorViewportSnapshot } from '@/lib/visual-export/visual-export-viewport-snapshot';
 import { ExportLaravelOptionsStep } from './laravel/export-laravel-options-step';
 import { ExportPrismaPreviewStep } from './prisma/export-prisma-preview-step';
 import { ExportEfCoreOptionsStep } from './ef-core/export-ef-core-options-step';
@@ -81,6 +85,7 @@ import { useEditorFilters } from '@/context/editor-filters-context/use-editor-fi
 import { listDiagramSchemaOptions } from '@/lib/domain/editor-filter-eligibility';
 import {
     filterNormalizationScopeFromDiagram,
+    hasActiveFilter,
     normalizeFilterExpression,
 } from '@/lib/domain/filter-expression';
 import { generateDBMLFromDiagram } from '@/lib/dbml/dbml-export/dbml-export';
@@ -163,7 +168,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     const { databaseType, currentDiagram } = useChartDB();
     const { isAuthenticated } = useAuth();
     const onlineDiagramId = useOnlineDiagramId();
-    const { exportImage } = useExportImage();
+    const { getEditorViewportSnapshot } = useExportImage();
     const { closeExportWizardDialog } = useDialog();
 
     const [step, setStep] = useState<ExportWizardStep>(
@@ -194,6 +199,13 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     const [visualTransparent, setVisualTransparent] = useState(false);
     const [isVisualExporting, setIsVisualExporting] = useState(false);
     const [visualErrorCode, setVisualErrorCode] = useState<string | null>(null);
+    const [visualShowViews, setVisualShowViews] = useState(true);
+    const [visualShowAreas, setVisualShowAreas] = useState(true);
+    const [visualShowNotes, setVisualShowNotes] = useState(true);
+    const [visualViewportSnapshot, setVisualViewportSnapshot] =
+        useState<VisualExportEditorViewportSnapshot | null>(null);
+    const [visualStageReady, setVisualStageReady] = useState(false);
+    const visualStageRef = useRef<VisualExportStageHandle | null>(null);
     const [laravelVersion, setLaravelVersion] = useState<LaravelVersion>(
         DEFAULT_LARAVEL_VERSION
     );
@@ -255,6 +267,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     const {
         expression: editorFilterExpression,
         preserveReferences: editorPreservesReferences,
+        showViews: editorShowViews,
     } = useEditorFilters();
     const filterSession = useExportFilterSession({
         diagram: currentDiagram,
@@ -262,6 +275,15 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         editorPreservesReferences,
         savedFilters: currentDiagram.savedFilters ?? [],
         wizardOpen: dialog.open === true,
+        markStructuralOutputsStale: true,
+    });
+    const visualFilterSession = useExportFilterSession({
+        diagram: currentDiagram,
+        editorExpression: editorFilterExpression,
+        editorPreservesReferences,
+        savedFilters: currentDiagram.savedFilters ?? [],
+        wizardOpen: dialog.open === true,
+        markStructuralOutputsStale: false,
     });
     const {
         resetSession: resetFilterSession,
@@ -272,6 +294,11 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         structuralFilterEpoch: exportStructuralFilterEpoch,
         exportsStale: exportOutputsStale,
     } = filterSession;
+    const {
+        resetSession: resetVisualFilterSession,
+        applyCommittedSelection: applyVisualFilterCommittedSelection,
+        committed: visualFilterCommitted,
+    } = visualFilterSession;
     const wasDialogOpenRef = useRef(false);
     const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
     const [sqlSyncedGenerationKey, setSqlSyncedGenerationKey] = useState<
@@ -323,7 +350,13 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         setVisualTransparent(false);
         setIsVisualExporting(false);
         setVisualErrorCode(null);
-    }, []);
+        setVisualShowViews(true);
+        setVisualShowAreas(true);
+        setVisualShowNotes(true);
+        setVisualViewportSnapshot(null);
+        setVisualStageReady(false);
+        resetVisualFilterSession();
+    }, [resetVisualFilterSession]);
 
     const resetLaravelBranchState = useCallback(() => {
         setLaravelVersion(DEFAULT_LARAVEL_VERSION);
@@ -469,6 +502,54 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         [applyFilterCommittedSelection]
     );
 
+    const applyVisualExportFilterSelection = useCallback(
+        (selection: ExportFilterSelection) => {
+            applyVisualFilterCommittedSelection(selection);
+        },
+        [applyVisualFilterCommittedSelection]
+    );
+
+    const beginVisualBranch = useCallback(
+        (format: VisualExportFormat) => {
+            resetSqlBranchState();
+            resetDbmlBranchState();
+            resetLaravelBranchState();
+            resetPrismaBranchState();
+            resetEfCoreBranchState();
+            resetRailsBranchState();
+            resetDjangoBranchState();
+            resetDrizzleBranchState();
+            resetVisualFilterSession();
+            applyVisualFormatDefaults(format);
+            applyVisualFilterCommittedSelection(
+                hasActiveFilter(editorFilterExpression)
+                    ? { kind: 'current' }
+                    : { kind: 'all' }
+            );
+            setVisualShowViews(editorShowViews);
+            setVisualShowAreas(true);
+            setVisualShowNotes(true);
+            setVisualViewportSnapshot(getEditorViewportSnapshot());
+            setStep(ExportWizardStep.VISUAL_OPTIONS);
+        },
+        [
+            applyVisualFilterCommittedSelection,
+            applyVisualFormatDefaults,
+            editorFilterExpression,
+            editorShowViews,
+            getEditorViewportSnapshot,
+            resetDbmlBranchState,
+            resetDjangoBranchState,
+            resetDrizzleBranchState,
+            resetEfCoreBranchState,
+            resetLaravelBranchState,
+            resetPrismaBranchState,
+            resetRailsBranchState,
+            resetSqlBranchState,
+            resetVisualFilterSession,
+        ]
+    );
+
     useEffect(() => {
         if (exportStructuralFilterEpoch === 0) {
             return;
@@ -602,16 +683,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                 targetId === 'jpg' ||
                 targetId === 'svg'
             ) {
-                resetSqlBranchState();
-                resetDbmlBranchState();
-                resetLaravelBranchState();
-                resetPrismaBranchState();
-                resetEfCoreBranchState();
-                resetRailsBranchState();
-                resetDjangoBranchState();
-                resetDrizzleBranchState();
-                applyVisualFormatDefaults(targetId);
-                setStep(ExportWizardStep.VISUAL_OPTIONS);
+                beginVisualBranch(targetId);
                 return;
             }
 
@@ -724,7 +796,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             }
         },
         [
-            applyVisualFormatDefaults,
+            beginVisualBranch,
             beginSqlBranch,
             databaseType,
             isAuthenticated,
@@ -1201,8 +1273,39 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         structuralExportDiagram,
     ]);
 
+    const visualExportFilterResult = useMemo(
+        () =>
+            resolveExportFilterExpression({
+                selection: visualFilterCommitted,
+                diagram: currentDiagram,
+                editorExpression: editorFilterExpression,
+                editorPreservesReferences,
+                savedFilters: currentDiagram.savedFilters ?? [],
+            }),
+        [
+            currentDiagram,
+            editorFilterExpression,
+            editorPreservesReferences,
+            visualFilterCommitted,
+        ]
+    );
+
+    const visualExportFilterBlocked = visualExportFilterResult.exportBlocked;
+
     const handleVisualExport = useCallback(async () => {
-        if (!visualFormat || isVisualExporting) {
+        if (
+            !visualFormat ||
+            isVisualExporting ||
+            visualExportFilterBlocked ||
+            !visualStageReady
+        ) {
+            return;
+        }
+
+        const stage = visualStageRef.current;
+
+        if (!stage) {
+            setVisualErrorCode('canvas_unavailable');
             return;
         }
 
@@ -1210,11 +1313,14 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         setVisualErrorCode(null);
 
         try {
-            await exportImage(visualFormat, {
-                extent: visualExtent,
+            await stage.captureAndDownload({
+                format: visualFormat,
                 scale: visualFormat === 'svg' ? 1 : visualScale,
-                includePatternBG: visualIncludePatternBG,
+                includePatternBG:
+                    visualIncludePatternBG &&
+                    !(visualFormat === 'png' && visualTransparent),
                 transparent: visualFormat === 'png' ? visualTransparent : false,
+                diagramName: currentDiagram.name ?? 'diagram',
             });
         } catch (error) {
             if (error instanceof VisualExportError) {
@@ -1226,12 +1332,13 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             setIsVisualExporting(false);
         }
     }, [
-        exportImage,
+        currentDiagram.name,
         isVisualExporting,
-        visualExtent,
+        visualExportFilterBlocked,
         visualFormat,
         visualIncludePatternBG,
         visualScale,
+        visualStageReady,
         visualTransparent,
     ]);
 
@@ -2047,7 +2154,10 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                     onClick: () => {
                         void handleVisualExport();
                     },
-                    disabled: isVisualExporting,
+                    disabled:
+                        isVisualExporting ||
+                        visualExportFilterBlocked ||
+                        !visualStageReady,
                     testId: 'export-visual-submit',
                 };
             case ExportWizardStep.LARAVEL_OPTIONS:
@@ -2107,6 +2217,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         isPrismaGenerating,
         isSqlGenerating,
         isVisualExporting,
+        visualExportFilterBlocked,
+        visualStageReady,
         prismaGenerationError,
         prismaHasUnexpectedError,
         prismaSchema,
@@ -2121,6 +2233,9 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
     const primaryFooterAction = registeredFooterAction ?? staticFooterAction;
 
+    const isVisualExportStep =
+        step === ExportWizardStep.VISUAL_OPTIONS && visualFormat !== null;
+
     const isWideDialog =
         step === ExportWizardStep.SQL_PREVIEW ||
         step === ExportWizardStep.DBML_PREVIEW ||
@@ -2130,6 +2245,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         step === ExportWizardStep.RAILS_RESULT ||
         step === ExportWizardStep.DJANGO_RESULT ||
         step === ExportWizardStep.DRIZZLE_RESULT;
+
+    const showVisualHeaderFilter = isVisualExportStep;
 
     const isSqlPreview = step === ExportWizardStep.SQL_PREVIEW;
     const isDbmlPreview = step === ExportWizardStep.DBML_PREVIEW;
@@ -2172,6 +2289,33 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         ]
     );
 
+    const visualFilterSharedProps = useMemo(
+        () => ({
+            session: visualFilterSession,
+            editorExpression: editorFilterExpression,
+            tags: currentDiagram.tags ?? [],
+            areas: currentDiagram.areas ?? [],
+            schemas: listDiagramSchemaOptions(
+                currentDiagram.tables,
+                currentDiagram.databaseType
+            ),
+            savedFilters: currentDiagram.savedFilters ?? [],
+            scope: filterNormalizationScope,
+            onApplySelection: applyVisualExportFilterSelection,
+        }),
+        [
+            applyVisualExportFilterSelection,
+            currentDiagram.areas,
+            currentDiagram.databaseType,
+            currentDiagram.savedFilters,
+            currentDiagram.tables,
+            currentDiagram.tags,
+            editorFilterExpression,
+            filterNormalizationScope,
+            visualFilterSession,
+        ]
+    );
+
     const exportFilterBlockMessage = useMemo(() => {
         const reason = exportFilterProjection.blockReason;
 
@@ -2181,6 +2325,16 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
         return t(exportFilterBlockMessageKey(reason));
     }, [exportFilterProjection.blockReason, t]);
+
+    const visualExportFilterBlockMessage = useMemo(() => {
+        const reason = visualExportFilterResult.blockReason;
+
+        if (!reason) {
+            return null;
+        }
+
+        return t(exportFilterBlockMessageKey(reason));
+    }, [t, visualExportFilterResult.blockReason]);
 
     const generatedFileCopyDisabled = exportFilterBlocked || exportOutputsStale;
 
@@ -2215,7 +2369,10 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     return (
         <Dialog {...dialog} onOpenChange={handleOpenChange}>
             <DialogContent
-                className={wizardDialogContentClassName(isWideDialog)}
+                className={wizardDialogContentClassName(
+                    isWideDialog,
+                    isVisualExportStep
+                )}
                 {...(dialogDescription
                     ? {}
                     : { 'aria-describedby': undefined })}
@@ -2224,6 +2381,11 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                     showStructuralHeaderFilter ? (
                         <ExportWizardStructuralFilter
                             {...structuralFilterSharedProps}
+                            variant="dialog_header"
+                        />
+                    ) : showVisualHeaderFilter ? (
+                        <ExportWizardStructuralFilter
+                            {...visualFilterSharedProps}
                             variant="dialog_header"
                         />
                     ) : undefined
@@ -2237,7 +2399,9 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                 <DialogHeader
                     className={cn(
                         'shrink-0',
-                        showStructuralHeaderFilter && 'pr-[4.75rem]'
+                        (showStructuralHeaderFilter ||
+                            showVisualHeaderFilter) &&
+                            'pr-[4.75rem]'
                     )}
                 >
                     <DialogTitle className="flex items-center gap-1.5">
@@ -2284,7 +2448,12 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                         ) : null}
                     </DialogTitle>
                     {dialogDescription ? (
-                        <DialogDescription>
+                        <DialogDescription
+                            className={cn(
+                                step === ExportWizardStep.VISUAL_OPTIONS &&
+                                    'sr-only'
+                            )}
+                        >
                             {dialogDescription}
                         </DialogDescription>
                     ) : null}
@@ -2293,8 +2462,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                 <div
                     className={cn(
                         'min-h-0 min-w-0 flex-1',
-                        isPreviewStep
-                            ? 'relative flex flex-col overflow-hidden'
+                        isPreviewStep || isVisualExportStep
+                            ? 'relative flex min-h-0 flex-col overflow-hidden'
                             : 'overflow-y-auto p-1'
                     )}
                     data-testid="export-wizard-scroll-body"
@@ -2373,19 +2542,69 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
                     {step === ExportWizardStep.VISUAL_OPTIONS &&
                     visualFormat ? (
-                        <ExportVisualOptionsStep
-                            format={visualFormat}
-                            extent={visualExtent}
-                            scale={visualScale}
-                            includePatternBG={visualIncludePatternBG}
-                            transparent={visualTransparent}
-                            isExporting={isVisualExporting}
-                            errorCode={visualErrorCode}
-                            onExtentChange={setVisualExtent}
-                            onScaleChange={setVisualScale}
-                            onIncludePatternBGChange={setVisualIncludePatternBG}
-                            onTransparentChange={setVisualTransparent}
-                        />
+                        <div
+                            className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,35%)_minmax(0,65%)]"
+                            data-testid="export-visual-options-layout"
+                        >
+                            <div className="min-h-0 min-w-0 overflow-y-auto py-1">
+                                <ExportVisualOptionsStep
+                                    format={visualFormat}
+                                    extent={visualExtent}
+                                    scale={visualScale}
+                                    includePatternBG={visualIncludePatternBG}
+                                    transparent={visualTransparent}
+                                    showViews={visualShowViews}
+                                    showAreas={visualShowAreas}
+                                    showNotes={visualShowNotes}
+                                    isExporting={isVisualExporting}
+                                    errorCode={visualErrorCode}
+                                    onExtentChange={setVisualExtent}
+                                    onScaleChange={setVisualScale}
+                                    onIncludePatternBGChange={
+                                        setVisualIncludePatternBG
+                                    }
+                                    onTransparentChange={setVisualTransparent}
+                                    onShowViewsChange={setVisualShowViews}
+                                    onShowAreasChange={setVisualShowAreas}
+                                    onShowNotesChange={setVisualShowNotes}
+                                />
+                            </div>
+                            <VisualExportPreviewPanel
+                                diagram={currentDiagram}
+                                filterExpression={
+                                    visualExportFilterResult.expression
+                                }
+                                rejectMissingReferences={
+                                    visualExportFilterResult.rejectMissingReferences
+                                }
+                                showViews={visualShowViews}
+                                showAreas={visualShowAreas}
+                                showNotes={visualShowNotes}
+                                extent={visualExtent}
+                                viewportSnapshot={visualViewportSnapshot}
+                                format={visualFormat}
+                                scale={visualScale}
+                                includePatternBG={
+                                    visualIncludePatternBG &&
+                                    !(
+                                        visualFormat === 'png' &&
+                                        visualTransparent
+                                    )
+                                }
+                                transparentPreview={visualTransparent}
+                                transparent={
+                                    visualFormat === 'png' && visualTransparent
+                                }
+                                exportBlocked={visualExportFilterBlocked}
+                                blockedMessage={
+                                    visualExportFilterBlocked
+                                        ? visualExportFilterBlockMessage
+                                        : null
+                                }
+                                stageRef={visualStageRef}
+                                onReadyChange={setVisualStageReady}
+                            />
+                        </div>
                     ) : null}
 
                     {step === ExportWizardStep.PRISMA_PREVIEW ? (

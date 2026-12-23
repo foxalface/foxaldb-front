@@ -1592,11 +1592,27 @@ export const te: LanguageTranslation = {
                 },
             },
             visual: {
+                preview: {
+                    title: 'Preview',
+                    dimensions_raster: '{{width}} × {{height}} px',
+                    dimensions_svg: '{{width}} × {{height}} px',
+                    empty: 'No tables or views match the current export filter.',
+                },
                 options_step: {
                     description:
                         'ఈ {{format}} చిత్రాన్ని ఎలా ఎగుమతి చేయాలో ఎంచుకోండి.',
                     explanation:
                         'ప్రస్తుతం రెండర్ అవుతున్న రేఖాచిత్రం యొక్క చిత్రాన్ని ఎగుమతి చేయండి.',
+                    show_views: 'Show views',
+                    show_views_description:
+                        'Include database views when they pass the export filter.',
+                    show_areas: 'Show areas',
+                    show_areas_description:
+                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
+                    show_notes: 'Show notes',
+                    show_notes_description:
+                        'Include diagram notes on the exported image.',
+
                     filename_label: 'ఫైల్ పేరు: {{filename}}',
                     extent_label: 'ఎగుమతి ప్రాంతం',
                     extent_diagram: 'పూర్తి రేఖాచిత్రం',

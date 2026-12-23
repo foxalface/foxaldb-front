@@ -1573,11 +1573,27 @@ export const mr: LanguageTranslation = {
                 },
             },
             visual: {
+                preview: {
+                    title: 'Preview',
+                    dimensions_raster: '{{width}} × {{height}} px',
+                    dimensions_svg: '{{width}} × {{height}} px',
+                    empty: 'No tables or views match the current export filter.',
+                },
                 options_step: {
                     description:
                         'ही {{format}} प्रतिमा कशी निर्यात करायची ते निवडा.',
                     explanation:
                         'सध्या रेंडर केलेल्या आकृतीची प्रतिमा निर्यात करा.',
+                    show_views: 'Show views',
+                    show_views_description:
+                        'Include database views when they pass the export filter.',
+                    show_areas: 'Show areas',
+                    show_areas_description:
+                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
+                    show_notes: 'Show notes',
+                    show_notes_description:
+                        'Include diagram notes on the exported image.',
+
                     filename_label: 'फाइलनाव: {{filename}}',
                     extent_label: 'निर्यात क्षेत्र',
                     extent_diagram: 'संपूर्ण आकृती',

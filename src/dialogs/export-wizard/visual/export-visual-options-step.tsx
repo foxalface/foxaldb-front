@@ -16,12 +16,18 @@ interface ExportVisualOptionsStepProps {
     scale: number;
     includePatternBG: boolean;
     transparent: boolean;
+    showViews: boolean;
+    showAreas: boolean;
+    showNotes: boolean;
     isExporting: boolean;
     errorCode: string | null;
     onExtentChange: (extent: VisualExportExtent) => void;
     onScaleChange: (scale: number) => void;
     onIncludePatternBGChange: (includePatternBG: boolean) => void;
     onTransparentChange: (transparent: boolean) => void;
+    onShowViewsChange: (showViews: boolean) => void;
+    onShowAreasChange: (showAreas: boolean) => void;
+    onShowNotesChange: (showNotes: boolean) => void;
 }
 
 export const ExportVisualOptionsStep: React.FC<
@@ -32,12 +38,18 @@ export const ExportVisualOptionsStep: React.FC<
     scale,
     includePatternBG,
     transparent,
+    showViews,
+    showAreas,
+    showNotes,
     isExporting,
     errorCode,
     onExtentChange,
     onScaleChange,
     onIncludePatternBGChange,
     onTransparentChange,
+    onShowViewsChange,
+    onShowAreasChange,
+    onShowNotesChange,
 }) => {
     const { t } = useTranslation();
     const showScale = format !== 'svg';
@@ -87,14 +99,36 @@ export const ExportVisualOptionsStep: React.FC<
                 ) : null}
 
                 <ExportWizardCheckboxOption
-                    id="visual-pattern-checkbox"
-                    label={t('export_wizard.visual.options_step.pattern')}
+                    id="visual-show-views-checkbox"
+                    label={t('export_wizard.visual.options_step.show_views')}
                     description={t(
-                        'export_wizard.visual.options_step.pattern_description'
+                        'export_wizard.visual.options_step.show_views_description'
                     )}
-                    checked={includePatternBG}
+                    checked={showViews}
                     disabled={isExporting}
-                    onCheckedChange={onIncludePatternBGChange}
+                    onCheckedChange={onShowViewsChange}
+                />
+
+                <ExportWizardCheckboxOption
+                    id="visual-show-areas-checkbox"
+                    label={t('export_wizard.visual.options_step.show_areas')}
+                    description={t(
+                        'export_wizard.visual.options_step.show_areas_description'
+                    )}
+                    checked={showAreas}
+                    disabled={isExporting}
+                    onCheckedChange={onShowAreasChange}
+                />
+
+                <ExportWizardCheckboxOption
+                    id="visual-show-notes-checkbox"
+                    label={t('export_wizard.visual.options_step.show_notes')}
+                    description={t(
+                        'export_wizard.visual.options_step.show_notes_description'
+                    )}
+                    checked={showNotes}
+                    disabled={isExporting}
+                    onCheckedChange={onShowNotesChange}
                 />
 
                 {showTransparent ? (
@@ -109,6 +143,19 @@ export const ExportVisualOptionsStep: React.FC<
                         checked={transparent}
                         disabled={isExporting}
                         onCheckedChange={onTransparentChange}
+                    />
+                ) : null}
+
+                {!transparent ? (
+                    <ExportWizardCheckboxOption
+                        id="visual-pattern-checkbox"
+                        label={t('export_wizard.visual.options_step.pattern')}
+                        description={t(
+                            'export_wizard.visual.options_step.pattern_description'
+                        )}
+                        checked={includePatternBG}
+                        disabled={isExporting}
+                        onCheckedChange={onIncludePatternBGChange}
                     />
                 ) : null}
 

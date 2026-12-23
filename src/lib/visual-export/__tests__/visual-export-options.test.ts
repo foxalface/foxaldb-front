@@ -3,8 +3,10 @@ import {
     dataUrlToBlob,
     getDefaultIncludePattern,
     getExpectedRasterDimensions,
+    getVisualExportOutputDimensions,
     getVisualExportBackgroundColor,
     getVisualExportMimeType,
+    resolveVisualExportBackground,
     isUnsafeRasterDimension,
     toHtmlToImageType,
     VISUAL_EXPORT_RASTER_CANVAS_LIMIT,
@@ -38,6 +40,29 @@ describe('visual export option helpers', () => {
         );
     });
 
+    it('uses a shared effective background for transparent PNG', () => {
+        expect(
+            resolveVisualExportBackground({
+                format: 'png',
+                theme: 'dark',
+                transparent: true,
+                includePatternBG: true,
+            }).includePattern
+        ).toBe(false);
+        expect(
+            resolveVisualExportBackground({
+                format: 'png',
+                theme: 'dark',
+                transparent: false,
+                includePatternBG: true,
+            })
+        ).toEqual({
+            transparent: false,
+            includePattern: true,
+            backgroundColor: '#141414',
+        });
+    });
+
     it('allows transparent PNG and skips SVG background color', () => {
         expect(getVisualExportBackgroundColor('png', 'light', true)).toBe(
             'transparent'
@@ -51,6 +76,28 @@ describe('visual export option helpers', () => {
         expect(getDefaultIncludePattern('png')).toBe(true);
         expect(getDefaultIncludePattern('jpg')).toBe(true);
         expect(getDefaultIncludePattern('svg')).toBe(false);
+    });
+
+    it('rounds fractional layout dimensions after the raster scale multiplier', () => {
+        expect(
+            getVisualExportOutputDimensions(1023, 817.742_187_5, 'png', 2)
+        ).toEqual({
+            width: 2046,
+            height: 1635,
+        });
+        expect(getVisualExportOutputDimensions(100.4, 50.6, 'jpg', 4)).toEqual({
+            width: 402,
+            height: 202,
+        });
+    });
+
+    it('rounds fractional SVG layout dimensions without a scale multiplier', () => {
+        expect(
+            getVisualExportOutputDimensions(1023.7, 817.2, 'svg', 2)
+        ).toEqual({
+            width: 1024,
+            height: 817,
+        });
     });
 
     it('rejects raster dimensions above the html-to-image canvas limit', () => {

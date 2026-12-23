@@ -1611,10 +1611,26 @@ export const es: LanguageTranslation = {
                 },
             },
             visual: {
+                preview: {
+                    title: 'Preview',
+                    dimensions_raster: '{{width}} × {{height}} px',
+                    dimensions_svg: '{{width}} × {{height}} px',
+                    empty: 'No tables or views match the current export filter.',
+                },
                 options_step: {
                     description: 'Elija cómo exportar esta imagen {{format}}.',
                     explanation:
                         'Exporte una imagen del diagrama renderizado actualmente.',
+                    show_views: 'Show views',
+                    show_views_description:
+                        'Include database views when they pass the export filter.',
+                    show_areas: 'Show areas',
+                    show_areas_description:
+                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
+                    show_notes: 'Show notes',
+                    show_notes_description:
+                        'Include diagram notes on the exported image.',
+
                     filename_label: 'Nombre de archivo: {{filename}}',
                     extent_label: 'Área de exportación',
                     extent_diagram: 'Diagrama completo',

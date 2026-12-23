@@ -1568,11 +1568,27 @@ export const tr: LanguageTranslation = {
                 },
             },
             visual: {
+                preview: {
+                    title: 'Preview',
+                    dimensions_raster: '{{width}} × {{height}} px',
+                    dimensions_svg: '{{width}} × {{height}} px',
+                    empty: 'No tables or views match the current export filter.',
+                },
                 options_step: {
                     description:
                         'Bu {{format}} görselinin nasıl dışa aktarılacağını seçin.',
                     explanation:
                         'Şu anda çizilen diyagramın bir görselini dışa aktarın.',
+                    show_views: 'Show views',
+                    show_views_description:
+                        'Include database views when they pass the export filter.',
+                    show_areas: 'Show areas',
+                    show_areas_description:
+                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
+                    show_notes: 'Show notes',
+                    show_notes_description:
+                        'Include diagram notes on the exported image.',
+
                     filename_label: 'Dosya adı: {{filename}}',
                     extent_label: 'Dışa aktarma alanı',
                     extent_diagram: 'Tam diyagram',
