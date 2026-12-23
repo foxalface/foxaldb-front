@@ -1594,6 +1594,7 @@ export const pt_BR: LanguageTranslation = {
                     filename_label: 'Nome do arquivo: {{filename}}',
                     download: 'Baixar JSON',
                     loading: 'Carregando visualização JSON...',
+                    empty: 'Nenhuma tabela ou visão corresponde ao filtro de exportação atual.',
                 },
             },
             visual: {

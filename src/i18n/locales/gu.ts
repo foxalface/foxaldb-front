@@ -1558,6 +1558,7 @@ export const gu: LanguageTranslation = {
                     filename_label: 'ફાઇલનું નામ: {{filename}}',
                     download: 'JSON ડાઉનલોડ',
                     loading: 'JSON પૂર્વાવલોકન લોડ થઈ રહ્યું છે...',
+                    empty: 'વર્તમાન એક્સપોર્ટ ફિલ્ટર સાથે કોઈ ટેબલ અથવા વ્યૂ મેળ ખાતું નથી.',
                 },
             },
             visual: {

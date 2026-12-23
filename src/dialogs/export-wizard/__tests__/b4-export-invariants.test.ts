@@ -229,6 +229,7 @@ describe('B4 export inventory', () => {
         expect(wizard).not.toContain(
             'diagramToJSONOutput(structuralExportDiagram'
         );
+        expect(wizard).toContain('buildJsonExportOutput');
         expect(wizard).toContain('content: structuralExportDiagram');
         expect(wizard).toContain('exportLaravelMigrations(currentDiagram.id');
     });

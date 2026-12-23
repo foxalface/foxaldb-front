@@ -1588,6 +1588,7 @@ export const hr: LanguageTranslation = {
                     filename_label: 'Naziv datoteke: {{filename}}',
                     download: 'Preuzmi JSON',
                     loading: 'Učitavanje JSON pregleda...',
+                    empty: 'Nijedna tablica ili prikaz ne odgovara trenutačnom filtru izvoza.',
                 },
             },
             visual: {

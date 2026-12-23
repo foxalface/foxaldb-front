@@ -1583,6 +1583,7 @@ export const uk: LanguageTranslation = {
                     filename_label: 'Ім’я файлу: {{filename}}',
                     download: 'Завантажити JSON',
                     loading: 'Завантаження попереднього перегляду JSON...',
+                    empty: 'Жодна таблиця чи подання не відповідає поточному фільтру експорту.',
                 },
             },
             visual: {

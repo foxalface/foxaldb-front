@@ -1572,6 +1572,7 @@ export const ne: LanguageTranslation = {
                     filename_label: 'फाइलनाम: {{filename}}',
                     download: 'JSON डाउनलोड',
                     loading: 'JSON पूर्वावलोकन लोड हुँदैछ...',
+                    empty: 'हालको निर्यात फिल्टरसँग कुनै तालिका वा दृश्य मेल खाँदैन।',
                 },
             },
             visual: {

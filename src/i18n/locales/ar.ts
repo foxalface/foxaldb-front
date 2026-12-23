@@ -1560,6 +1560,7 @@ export const ar: LanguageTranslation = {
                     filename_label: 'اسم الملف: {{filename}}',
                     download: 'تنزيل JSON',
                     loading: 'جارٍ تحميل معاينة JSON...',
+                    empty: 'لا توجد جداول أو طرق عرض تطابق مرشح التصدير الحالي.',
                 },
             },
             visual: {

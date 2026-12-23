@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExportWizardDialog } from '../export-wizard-dialog';
@@ -84,9 +84,6 @@ vi.mock('@/components/code-snippet/code-snippet', () => ({
         return (
             <div data-testid="code-snippet" data-classname={className}>
                 <pre>{code}</pre>
-                <button type="button" data-testid="code-snippet-copy">
-                    copy
-                </button>
             </div>
         );
     },
@@ -133,6 +130,7 @@ describe('ExportWizardDialog JSON branch', () => {
             screen.getByTestId('export-json-preview-container')
         ).toBeInTheDocument();
         expect(screen.getByTestId('code-snippet-copy')).toBeInTheDocument();
+        expect(screen.getByTestId('export-filter-trigger')).toBeInTheDocument();
         expect(screen.getByTestId('export-json-download')).toBeInTheDocument();
         expect(screen.getByTestId('code-snippet')).toHaveTextContent(
             '"schemaVersion"'
@@ -141,6 +139,12 @@ describe('ExportWizardDialog JSON branch', () => {
 
     it('downloads the shared serializer output as application/json', async () => {
         await openJsonBranch();
+
+        await waitFor(() => {
+            expect(
+                screen.getByTestId('export-json-download')
+            ).toBeInTheDocument();
+        });
 
         await userEvent.click(screen.getByTestId('export-json-download'));
 

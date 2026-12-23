@@ -1607,6 +1607,7 @@ export const es: LanguageTranslation = {
                     filename_label: 'Nombre de archivo: {{filename}}',
                     download: 'Descargar JSON',
                     loading: 'Cargando vista previa JSON...',
+                    empty: 'Ninguna tabla ni vista coincide con el filtro de exportación actual.',
                 },
             },
             visual: {

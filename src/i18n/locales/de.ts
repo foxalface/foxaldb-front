@@ -1630,6 +1630,7 @@ export const de: LanguageTranslation = {
                     filename_label: 'Dateiname: {{filename}}',
                     download: 'JSON herunterladen',
                     loading: 'JSON-Vorschau wird geladen...',
+                    empty: 'Keine Tabellen oder Ansichten entsprechen dem aktuellen Exportfilter.',
                 },
             },
             visual: {

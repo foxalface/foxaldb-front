@@ -1578,6 +1578,7 @@ export const ko_KR: LanguageTranslation = {
                     filename_label: '파일 이름: {{filename}}',
                     download: 'JSON 다운로드',
                     loading: 'JSON 미리보기 로딩 중...',
+                    empty: '현재 내보내기 필터와 일치하는 테이블이나 뷰가 없습니다.',
                 },
             },
             visual: {

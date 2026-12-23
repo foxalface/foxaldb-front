@@ -1611,6 +1611,7 @@ export const ja: LanguageTranslation = {
                     filename_label: 'ファイル名: {{filename}}',
                     download: 'JSONをダウンロード',
                     loading: 'JSONプレビューを読み込み中...',
+                    empty: '現在のエクスポート フィルターに一致するテーブルまたはビューがありません。',
                 },
             },
             visual: {

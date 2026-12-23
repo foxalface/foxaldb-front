@@ -1588,6 +1588,7 @@ export const te: LanguageTranslation = {
                     filename_label: 'ఫైల్ పేరు: {{filename}}',
                     download: 'JSON డౌన్‌లోడ్',
                     loading: 'JSON ప్రివ్యూ లోడ్ అవుతోంది...',
+                    empty: 'ప్రస్తుత ఎగుమతి ఫిల్టర్‌కు ఏ పట్టికలు లేదా వీక్షణలు సరిపోలడం లేదు.',
                 },
             },
             visual: {

@@ -1573,6 +1573,7 @@ export const hi: LanguageTranslation = {
                     filename_label: 'फ़ाइल नाम: {{filename}}',
                     download: 'JSON डाउनलोड',
                     loading: 'JSON पूर्वावलोकन लोड हो रहा है...',
+                    empty: 'वर्तमान निर्यात फ़िल्टर से कोई तालिका या दृश्य मेल नहीं खाता।',
                 },
             },
             visual: {

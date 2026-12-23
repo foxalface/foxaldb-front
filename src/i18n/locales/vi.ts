@@ -1571,6 +1571,7 @@ export const vi: LanguageTranslation = {
                     filename_label: 'Tên tệp: {{filename}}',
                     download: 'Tải JSON',
                     loading: 'Đang tải xem trước JSON...',
+                    empty: 'Không có bảng hoặc khung nhìn nào khớp với bộ lọc xuất hiện tại.',
                 },
             },
             visual: {

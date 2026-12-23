@@ -1479,6 +1479,7 @@ export const zh_TW: LanguageTranslation = {
                     filename_label: '檔案名稱：{{filename}}',
                     download: '下載 JSON',
                     loading: '正在載入 JSON 預覽...',
+                    empty: '沒有符合目前匯出篩選條件的資料表或檢視。',
                 },
             },
             visual: {

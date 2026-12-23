@@ -1618,6 +1618,7 @@ export const fr: LanguageTranslation = {
                     filename_label: 'Nom du fichier : {{filename}}',
                     download: 'Télécharger le JSON',
                     loading: 'Chargement de l’aperçu JSON…',
+                    empty: 'Aucune table ni vue ne correspond au filtre d’export actuel.',
                 },
             },
             visual: {

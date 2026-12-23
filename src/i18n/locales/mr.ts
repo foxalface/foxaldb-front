@@ -1569,6 +1569,7 @@ export const mr: LanguageTranslation = {
                     filename_label: 'फाइलनाव: {{filename}}',
                     download: 'JSON डाउनलोड',
                     loading: 'JSON पूर्वावलोकन लोड होत आहे...',
+                    empty: 'सध्याच्या निर्यात फिल्टरशी कोणतीही टेबल किंवा दृश्य जुळत नाही.',
                 },
             },
             visual: {

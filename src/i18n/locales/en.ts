@@ -1571,6 +1571,7 @@ export const en = {
                     filename_label: 'Filename: {{filename}}',
                     download: 'Download JSON',
                     loading: 'Loading JSON preview...',
+                    empty: 'No tables or views match the current export filter.',
                 },
             },
             visual: {

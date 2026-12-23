@@ -1584,6 +1584,7 @@ export const ru: LanguageTranslation = {
                     filename_label: 'Имя файла: {{filename}}',
                     download: 'Скачать JSON',
                     loading: 'Загрузка предпросмотра JSON...',
+                    empty: 'Ни одна таблица или представление не соответствует текущему фильтру экспорта.',
                 },
             },
             visual: {

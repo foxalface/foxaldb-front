@@ -52,7 +52,7 @@ import type { ExportWizardFooterAction } from './export-wizard-footer-action';
 import { buildSqlExportFilename } from '@/lib/data/sql-export/build-sql-export-filename';
 import { buildDbmlExportFilename } from '@/lib/dbml/dbml-export/build-dbml-export-filename';
 import { buildDiagramJsonExportFilename } from '@/lib/build-diagram-json-export-filename';
-import { diagramToJSONOutput } from '@/lib/export-import-utils';
+import { buildJsonExportOutput } from '@/lib/export-import-utils';
 import { PRISMA_EXPORT_FILENAME } from '@/lib/export/prisma-export-constants';
 import { ExportDbmlPreviewStep } from './dbml/export-dbml-preview-step';
 import { ExportJsonDownloadStep } from './json/export-json-download-step';
@@ -144,6 +144,7 @@ const STRUCTURAL_EXPORT_CODE_FILTER_STEPS = new Set<ExportWizardStep>([
     ExportWizardStep.SQL_PREVIEW,
     ExportWizardStep.DBML_PREVIEW,
     ExportWizardStep.PRISMA_PREVIEW,
+    ExportWizardStep.JSON_DOWNLOAD,
 ]);
 
 const frameworkExportSatisfiedForGenerationKey = (
@@ -282,6 +283,12 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     const [prismaSyncedGenerationKey, setPrismaSyncedGenerationKey] = useState<
         string | null
     >(null);
+    const [jsonContent, setJsonContent] = useState<string | undefined>(
+        undefined
+    );
+    const [jsonSyncedGenerationKey, setJsonSyncedGenerationKey] = useState<
+        string | null
+    >(null);
     const [registeredFooterAction, setRegisteredFooterAction] =
         useState<ExportWizardFooterAction | null>(null);
 
@@ -398,6 +405,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         setSqlSyncedGenerationKey(null);
         setDbmlSyncedGenerationKey(null);
         setPrismaSyncedGenerationKey(null);
+        setJsonContent(undefined);
+        setJsonSyncedGenerationKey(null);
     }, [
         resetFilterSession,
         resetDbmlBranchState,
@@ -878,13 +887,15 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     }, [activeDbmlContent, currentDiagram.name]);
 
     const handleJsonDownload = useCallback(() => {
-        const json = diagramToJSONOutput(currentDiagram);
+        if (!jsonContent || jsonContent.length === 0) {
+            return;
+        }
 
         downloadBlob(
-            new Blob([json], { type: 'application/json' }),
+            new Blob([jsonContent], { type: 'application/json' }),
             buildDiagramJsonExportFilename(currentDiagram.name ?? 'diagram')
         );
-    }, [currentDiagram]);
+    }, [currentDiagram.name, jsonContent]);
 
     const handlePrismaDownload = useCallback(() => {
         if (!prismaSchema || prismaSchema.length === 0) {
@@ -1156,6 +1167,36 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         sqlScript,
         sqlSyncedGenerationKey,
         sqlTargetDatabaseType,
+        step,
+        structuralExportDiagram,
+    ]);
+
+    useEffect(() => {
+        if (step !== ExportWizardStep.JSON_DOWNLOAD) {
+            return;
+        }
+
+        if (exportFilterBlocked || !structuralExportDiagram) {
+            setJsonContent(undefined);
+            return;
+        }
+
+        const generationKey = exportFilterProjection.generationKey;
+        const content = buildJsonExportOutput(
+            currentDiagram,
+            structuralExportDiagram,
+            exportFilterProjection.filterActive
+        );
+
+        setJsonContent(content);
+        setJsonSyncedGenerationKey(generationKey);
+        markFilterOutputsFresh();
+    }, [
+        currentDiagram,
+        exportFilterBlocked,
+        exportFilterProjection.filterActive,
+        exportFilterProjection.generationKey,
+        markFilterOutputsFresh,
         step,
         structuralExportDiagram,
     ]);
@@ -1960,6 +2001,10 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         exportFilterOutputsReady &&
         prismaSyncedGenerationKey === exportFilterProjection.generationKey;
 
+    const jsonOutputsCurrent =
+        exportFilterOutputsReady &&
+        jsonSyncedGenerationKey === exportFilterProjection.generationKey;
+
     const staticFooterAction = useMemo((): ExportWizardFooterAction | null => {
         switch (step) {
             case ExportWizardStep.SQL_PREVIEW:
@@ -1987,11 +2032,15 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                       }
                     : null;
             case ExportWizardStep.JSON_DOWNLOAD:
-                return {
-                    type: 'export',
-                    onClick: handleJsonDownload,
-                    testId: 'export-json-download',
-                };
+                return jsonContent !== undefined &&
+                    jsonContent.length > 0 &&
+                    jsonOutputsCurrent
+                    ? {
+                          type: 'export',
+                          onClick: handleJsonDownload,
+                          testId: 'export-json-download',
+                      }
+                    : null;
             case ExportWizardStep.VISUAL_OPTIONS:
                 return {
                     type: 'export',
@@ -2050,6 +2099,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         handlePrismaDownload,
         handleSqlDownload,
         handleVisualExport,
+        jsonContent,
+        jsonOutputsCurrent,
         isDbmlGenerating,
         isEfCoreExporting,
         isLaravelExporting,
@@ -2155,6 +2206,11 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         exportOutputsStale ||
         exportFilterBlocked ||
         prismaSyncedGenerationKey !== exportFilterProjection.generationKey;
+
+    const jsonPreviewStale =
+        exportOutputsStale ||
+        exportFilterBlocked ||
+        jsonSyncedGenerationKey !== exportFilterProjection.generationKey;
 
     return (
         <Dialog {...dialog} onOpenChange={handleOpenChange}>
@@ -2302,7 +2358,17 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                     ) : null}
 
                     {step === ExportWizardStep.JSON_DOWNLOAD ? (
-                        <ExportJsonDownloadStep diagram={currentDiagram} />
+                        <ExportJsonDownloadStep
+                            json={jsonContent}
+                            isContentStale={jsonPreviewStale}
+                            filterPopoverOpen={filterPopoverOpen}
+                            blockedMessage={
+                                exportFilterBlocked
+                                    ? exportFilterBlockMessage
+                                    : null
+                            }
+                            filterAction={codeStructuralFilter}
+                        />
                     ) : null}
 
                     {step === ExportWizardStep.VISUAL_OPTIONS &&

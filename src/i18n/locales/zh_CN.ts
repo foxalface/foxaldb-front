@@ -1479,6 +1479,7 @@ export const zh_CN: LanguageTranslation = {
                     filename_label: '文件名：{{filename}}',
                     download: '下载 JSON',
                     loading: '正在加载 JSON 预览...',
+                    empty: '没有与当前导出筛选条件匹配的表或视图。',
                 },
             },
             visual: {

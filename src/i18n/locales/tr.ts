@@ -1564,6 +1564,7 @@ export const tr: LanguageTranslation = {
                     filename_label: 'Dosya adı: {{filename}}',
                     download: 'JSON indir',
                     loading: 'JSON önizlemesi yükleniyor...',
+                    empty: 'Geçerli dışa aktarma filtresiyle eşleşen tablo veya görünüm yok.',
                 },
             },
             visual: {

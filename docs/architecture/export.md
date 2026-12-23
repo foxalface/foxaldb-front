@@ -427,7 +427,7 @@ FoxalDB Export Wizard calls **`exportBaseSQL` only** (never `exportSQL`). Target
 
 Preview: the structural export diagram. Whole diagram is the current diagram. Current filter and Custom filter use `projectStructuralExport()`. Download: `buildSqlExportFilename()` + `downloadBlob` (`application/sql`).
 
-**Structural filter:** SQL, DBML, and framework exports share one memoized `projectStructuralExport(diagram, expression)`. The expression is a root group of AND/OR groups and conditions on table, field, relationship, or view. A direct table is exported complete. A direct field or relationship exports the matched object plus the identity fields, endpoint fields, and relationships required to keep the result valid. Unreferenced custom types are dropped. Areas, notes, and tag definitions stay on the in-memory diagram because those exporters do not serialize them. The source diagram is not mutated. JSON and PNG/JPG/SVG do not use this projection.
+**Structural filter:** SQL, DBML, framework, and **filtered Diagram JSON** share one memoized `projectStructuralExport(diagram, expression)` resolved by the export wizard filter session. The expression is a root group of AND/OR groups and conditions on table, field, relationship, or view. A direct table is exported complete. A direct field or relationship exports the matched object plus the identity fields, endpoint fields, and relationships required to keep the result valid. Unreferenced custom types are dropped. SQL, DBML, and framework generators ignore areas, notes, tag definitions, and saved filters. **Diagram JSON** applies `finalizeJsonExportDiagram()` on top of the structural projection when a filter is active. PNG/JPG/SVG do not use structural projection.
 
 ### Legacy dialog routing (`ExportSQLDialog`)
 
@@ -474,9 +474,10 @@ DBML is **first-class** in the Export wizard (`TARGET_PICKER` → `DBML_PREVIEW`
 
 JSON-B contract (`diagramToJSONOutput`):
 
-- Serializes a **portable clone snapshot** of the canonical `Diagram` (tables, relationships, dependencies, areas, notes, customTypes, `databaseType`, `databaseEdition`, timestamps).
-- Full current diagram. The editor filter and the structural projection do not apply.
-- Sibling root property **`schemaVersion: 1`**. No `{ diagram: ... }` wrapper. `schemaVersion` describes the Diagram-shaped document contract, not ID allocation.
+- Serializes a **portable clone snapshot** of the canonical `Diagram` (tables, relationships, dependencies, areas, notes, tags, tagAssignments, savedFilters, customTypes, `databaseType`, `databaseEdition`, timestamps).
+- **Whole diagram** (export wizard default): unrestricted serializer output; unused tags, empty areas, and all saved filter definitions remain.
+- **Filtered export:** `buildJsonExportOutput(source, structuralProjection, filterActive)` reuses the structural projection, then `finalizeJsonExportDiagram()` applies JSON metadata rules (areas, tags, tag assignments, saved filters, notes). All notes are kept. Areas are kept only when at least one retained table/view references them via `parentAreaId` (no geometric inference). Tag definitions stay when at least one retained assignment references them, including tags not named in the filter expression. Saved filters are kept only when every reference in the stored expression is valid against the **final** exported diagram; invalid definitions are omitted whole. Zero retained tables/views yields empty output (no silent fallback to the full diagram).
+- Sibling root property **`schemaVersion: 2`**. No `{ diagram: ... }` wrapper. `schemaVersion` describes the Diagram-shaped document contract, not ID allocation.
 - **Root file `id`** is the deterministic placeholder `"diagram"`. It is **not** the source diagram’s Dexie or Laravel persistence identity.
 - **Internal entity IDs are preserved in the FILE** (tables, fields, indexes, relationships, dependencies, areas, notes, customTypes, check constraints) together with nested references (`index.fieldIds`, relationship table/field ids, dependency table ids, `table.parentAreaId`).
 - **PK index names are preserved in the FILE.** Table→area membership is preserved in the FILE.
@@ -484,7 +485,7 @@ JSON-B contract (`diagramToJSONOutput`):
 - **Timestamps** in the FILE keep the source root `createdAt` / `updatedAt`; import resets them to `new Date()`.
 - **Compatibility:** legacy unversioned Diagram-shaped JSON, JSON-A `schemaVersion: 1` running-ID files, and JSON-B `schemaVersion: 1` stable-ID files all remain importable via `detect-format.ts` → `diagram_json` and `importDiagramFromJson()`. Wizard may override `databaseType`. Import is never restore-in-place. Diagram JSON is **not** the Sync/Diff protocol.
 - **Filename:** `{diagram-slug}.json`.
-- **Wizard:** `TARGET_PICKER` → `JSON_DOWNLOAD` (download-oriented; no full JSON preview).
+- **Wizard:** `TARGET_PICKER` → `JSON_DOWNLOAD` (Monaco preview with the same structural filter control as SQL/DBML/Prisma; copy + download share one memoized JSON string).
 - **Backup:** still uses `ExportDiagramDialog` and the same serializer/filename helper.
 
 **Tests:** serializer, filename, import compatibility (legacy / JSON-A / JSON-B), clone `parentAreaId`, wizard JSON branch.
@@ -599,7 +600,7 @@ Sync/Diff/Merge is **after Export**. No `ChangeSet` abstraction is implemented o
 2. Exporters must **not mutate** `Diagram`.
 3. Dialect conversion during export must **not mutate** canonical diagram state.
 4. Laravel-specific DTOs and assumptions stay in `backend/app/Services/LaravelMigrationExport/`.
-5. SQL **Whole diagram** exports the full structural diagram. SQL **Current filter** and **Custom filter** export the structural projection. Neither reads canvas visibility. PNG, JPG, and SVG capture the visible canvas and do not use that structural scope. JSON remains the full diagram.
+5. SQL, DBML, Prisma, framework ZIPs, and **filtered Diagram JSON** use the export wizard structural filter session (`Whole diagram`, `Current filter`, `Custom filter`, `Saved filter`). Neither structural exports nor JSON read canvas visibility. PNG, JPG, and SVG capture the visible canvas and do not use that structural scope.
 6. **JSON files preserve internal entity IDs** of the source Diagram, but import remaps them. Sync/Diff/Merge must not treat Diagram JSON as a restore-in-place or identity-preserving import protocol. Matching successive **files** from the same live diagram can use those file IDs; matching an imported clone requires structural comparison.
 7. Realtime editing conflict handling (LWW, editing awareness) is **completely separate** from schema Sync/Diff/Merge.
 
@@ -652,7 +653,7 @@ Verified in current code:
 - **Rails export** — requires authentication; generation remains backend-owned and stateless (no backend diagram ID required); ZIP is built in the browser; SQL Server / Oracle / CockroachDB / ClickHouse / GENERIC are disabled; Ruby/`rails` runtime QA is green (U3.4)
 - **Django export** — requires authentication; generation remains backend-owned and stateless (no backend diagram ID required); ZIP is built in the browser; SQL Server / Oracle / CockroachDB / ClickHouse / GENERIC are disabled; `0001_initial.py` is a current-schema baseline, not history; runtime Django QA is green (U3.5)
 - **Drizzle export** — requires authentication; generation remains backend-owned and stateless (no backend diagram ID required); ZIP is built in the browser; SQL Server / Oracle / CockroachDB / ClickHouse / GENERIC are disabled; frontend does not generate `schema.ts`; runtime drizzle-kit QA is green (U3.6; kit pin `0.31.11`; current proof Full Regression #15)
-- **Schema filter asymmetry** — SQL export filtered; JSON/DBML full diagram; images follow rendered canvas (filters/hidden nodes respected)
+- **Schema filter asymmetry** — images follow rendered canvas (filters/hidden nodes respected); structural/code exports and filtered JSON use the wizard structural projection
 - **SVG portability** — visual SVG remains html-to-image `foreignObject` HTML, not a native vector engine
 
 ---
@@ -723,7 +724,7 @@ Authoritative reference: [`backend/docs/export-runtime-qa.md`](../../../backend/
 - Legacy **AI** cross-dialect SQL (`exportSQL`) — ChartDB debt; **not** reachable from Export wizard (deterministic `exportBaseSQL` only)
 - Visual SVG: `html-to-image` `foreignObject` snapshot, not native editable vector
 - Diagram JSON: portable backup; **Restore** creates a new diagram (not restore-in-place)
-- Schema-filter asymmetry: SQL filtered; DBML/JSON full diagram; images follow rendered canvas
+- Schema-filter asymmetry: structural/code exports and filtered JSON use wizard projection; images follow rendered canvas
 
 ### Manual operator smoke (closure milestone)
 

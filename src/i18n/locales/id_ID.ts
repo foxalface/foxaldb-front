@@ -1584,6 +1584,7 @@ export const id_ID: LanguageTranslation = {
                     filename_label: 'Nama file: {{filename}}',
                     download: 'Unduh JSON',
                     loading: 'Memuat pratinjau JSON...',
+                    empty: 'Tidak ada tabel atau tampilan yang cocok dengan filter ekspor saat ini.',
                 },
             },
             visual: {

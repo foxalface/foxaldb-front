@@ -1,19 +1,41 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { diagramToJSONOutput } from '@/lib/export-import-utils';
-import type { Diagram } from '@/lib/domain/diagram';
 import { ExportCodePreviewBlock } from '../export-code-preview-block';
 
 interface ExportJsonDownloadStepProps {
-    diagram: Diagram;
+    json?: string;
+    isContentStale: boolean;
+    filterAction?: React.ReactNode;
+    filterPopoverOpen?: boolean;
+    blockedMessage?: string | null;
 }
 
 export const ExportJsonDownloadStep: React.FC<ExportJsonDownloadStepProps> = ({
-    diagram,
+    json,
+    isContentStale,
+    filterAction,
+    filterPopoverOpen,
+    blockedMessage,
 }) => {
     const { t } = useTranslation();
-    const json = useMemo(() => diagramToJSONOutput(diagram), [diagram]);
     const loadingLabel = t('export_wizard.json.download_step.loading');
+
+    const emptyFilterResult =
+        !blockedMessage &&
+        json !== undefined &&
+        json.length === 0 &&
+        !isContentStale;
+
+    const statusMessage =
+        blockedMessage || emptyFilterResult ? (
+            <p
+                className="text-sm text-muted-foreground"
+                role="alert"
+                data-testid="export-json-status"
+            >
+                {blockedMessage ?? t('export_wizard.json.download_step.empty')}
+            </p>
+        ) : null;
 
     return (
         <div
@@ -23,10 +45,15 @@ export const ExportJsonDownloadStep: React.FC<ExportJsonDownloadStepProps> = ({
             <ExportCodePreviewBlock
                 code={json}
                 isLoading={false}
+                isContentStale={isContentStale}
+                allowCopy={!blockedMessage}
                 language="json"
                 loadingAriaLabel={loadingLabel}
                 loadingTestId="export-json-generating"
                 containerTestId="export-json-preview-container"
+                filterAction={filterAction}
+                filterPopoverOpen={filterPopoverOpen}
+                statusMessage={statusMessage}
             />
         </div>
     );

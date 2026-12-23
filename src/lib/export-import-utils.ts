@@ -1,5 +1,9 @@
 import { cloneDiagram } from './clone';
 import type { Diagram } from './domain/diagram';
+import {
+    buildJsonExportDiagram,
+    jsonExportTableAndViewCount,
+} from './domain/json-export-projection';
 import { parseDiagramJsonContent } from './import/parse-diagram-json-content';
 
 export const DIAGRAM_JSON_SCHEMA_VERSION = 2 as const;
@@ -33,6 +37,24 @@ export const diagramToJSONOutput = (diagram: Diagram): string => {
         null,
         2
     );
+};
+
+export const buildJsonExportOutput = (
+    sourceDiagram: Diagram,
+    structuralDiagram: Diagram | null,
+    filterActive: boolean
+): string => {
+    const diagram = buildJsonExportDiagram(
+        sourceDiagram,
+        structuralDiagram,
+        filterActive
+    );
+
+    if (filterActive && jsonExportTableAndViewCount(diagram) === 0) {
+        return '';
+    }
+
+    return diagramToJSONOutput(diagram);
 };
 
 export const diagramFromJSONInput = (json: string): Diagram => {

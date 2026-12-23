@@ -1577,6 +1577,7 @@ export const bn: LanguageTranslation = {
                     filename_label: 'ফাইলের নাম: {{filename}}',
                     download: 'JSON ডাউনলোড',
                     loading: 'JSON প্রিভিউ লোড হচ্ছে...',
+                    empty: 'বর্তমান এক্সপোর্ট ফিল্টারের সাথে কোনো টেবিল বা ভিউ মেলে না।',
                 },
             },
             visual: {
