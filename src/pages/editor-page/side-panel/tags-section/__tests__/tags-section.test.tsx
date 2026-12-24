@@ -252,7 +252,7 @@ describe('TagsSection', () => {
         );
 
         await user.type(
-            screen.getByRole('textbox', { name: 'Search tags' }),
+            screen.getByRole('textbox', { name: 'Search...' }),
             'missing'
         );
         expect(
@@ -378,7 +378,7 @@ describe('TagsSection', () => {
             screen.queryByRole('button', { name: 'Tag actions' })
         ).not.toBeInTheDocument();
         expect(
-            screen.getByRole('textbox', { name: 'Search tags' })
+            screen.getByRole('textbox', { name: 'Search...' })
         ).toBeEnabled();
     });
 

@@ -262,7 +262,7 @@ describe('ConversationsSection', () => {
 
         renderSection();
 
-        await user.type(screen.getByPlaceholderText('Filter'), 'deploy');
+        await user.type(screen.getByPlaceholderText('Search...'), 'deploy');
 
         expect(screen.getByText('Deploy checklist')).toBeInTheDocument();
         expect(screen.queryByText('Other thread')).not.toBeInTheDocument();
@@ -277,7 +277,7 @@ describe('ConversationsSection', () => {
         renderSection();
 
         await user.type(
-            screen.getByPlaceholderText('Filter'),
+            screen.getByPlaceholderText('Search...'),
             'missing-thread'
         );
 

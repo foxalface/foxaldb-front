@@ -58,8 +58,42 @@ vi.mock('@/hooks/use-diagram-location', () => ({
 vi.mock('@/hooks/use-export-image', () => ({
     useExportImage: () => ({
         exportImage: exportImageMock,
+        getEditorViewportSnapshot: () => ({
+            x: 0,
+            y: 0,
+            zoom: 1,
+            containerWidth: 800,
+            containerHeight: 600,
+            capturedAt: 1,
+        }),
     }),
 }));
+
+vi.mock('../visual/visual-export-preview-panel', async () => {
+    const ReactModule = await import('react');
+    return {
+        VisualExportPreviewPanel: ({
+            stageRef,
+            onReadyChange,
+        }: {
+            stageRef: React.MutableRefObject<{
+                captureAndDownload: () => Promise<void>;
+            } | null>;
+            onReadyChange: (ready: boolean) => void;
+        }) => {
+            ReactModule.useEffect(() => {
+                onReadyChange(true);
+                stageRef.current = {
+                    captureAndDownload: async () => undefined,
+                };
+            }, [onReadyChange, stageRef]);
+
+            return ReactModule.createElement('div', {
+                'data-testid': 'visual-export-preview-panel',
+            });
+        },
+    };
+});
 
 vi.mock('@/lib/dbml/dbml-export/dbml-export', () => ({
     generateDBMLFromDiagram: vi.fn().mockResolvedValue({
