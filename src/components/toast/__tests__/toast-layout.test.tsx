@@ -58,6 +58,30 @@ describe('toast layout', () => {
         expect(toastRoot?.className).not.toContain('items-center');
     });
 
+    it('anchors the close control in the upper-end corner with reserved message space', () => {
+        dismiss();
+        render(<Toaster />);
+
+        const description =
+            'Problème de réseau. Vérifiez votre connexion et réessayez.';
+        show({
+            title: description,
+            variant: 'danger',
+        });
+
+        const toastRoot = openToasts()[0];
+        expect(toastRoot?.className).toContain('pe-10');
+        expect(toastRoot?.className).not.toContain('pr-6');
+
+        const close = screen.getByRole('button', { name: /close/i });
+        expect(close.className).toContain('absolute');
+        expect(close.className).toContain('end-0.5');
+        expect(close.className).toContain('top-0.5');
+        expect(close.className).toContain('z-10');
+        expect(close.className).not.toContain('top-1');
+        expect(close.className).not.toContain('end-1');
+    });
+
     it.each([
         ['success', 'bg-green-50', 'text-green-950'],
         ['warning', 'bg-amber-50', 'text-amber-950'],

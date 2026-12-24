@@ -23,7 +23,7 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 // eslint-disable-next-line tailwindcss/no-custom-classname
 const toastVariants = cva(
-    'group pointer-events-auto relative flex w-full items-start justify-start gap-2 overflow-hidden rounded-md border p-4 pr-6 shadow-lg transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full',
+    'group pointer-events-auto relative flex w-full items-start justify-start gap-2 overflow-hidden rounded-md border p-4 pe-10 shadow-lg transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full',
     {
         variants: {
             variant: {
@@ -81,7 +81,7 @@ const ToastClose = React.forwardRef<
     <ToastPrimitives.Close
         ref={ref}
         className={cn(
-            'absolute right-1 top-4 rounded-md p-1 text-current/70 hover:text-current focus:outline-none focus:ring-1 focus:ring-ring group-[.danger]:text-destructive-foreground/80 group-[.danger]:hover:text-destructive-foreground group-[.danger]:focus:ring-destructive-foreground',
+            'absolute end-0.5 top-0.5 z-10 rounded-md p-1 text-current/70 hover:text-current focus:outline-none focus:ring-1 focus:ring-ring group-[.danger]:text-destructive-foreground/80 group-[.danger]:hover:text-destructive-foreground group-[.danger]:focus:ring-destructive-foreground',
             className
         )}
         toast-close=""
