@@ -1589,24 +1589,24 @@ export const id_ID: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'Pratinjau',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'Tidak ada tabel atau tampilan yang cocok dengan filter ekspor saat ini.',
                 },
                 options_step: {
                     description: 'Pilih cara mengekspor gambar {{format}} ini.',
                     explanation:
-                        'Ekspor gambar dari diagram yang sedang ditampilkan.',
-                    show_views: 'Show views',
+                        'Ekspor gambar diagram terfilter dengan pratinjau langsung.',
+                    show_views: 'Tampilkan tampilan',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'Sertakan tampilan database yang lolos filter ekspor.',
+                    show_areas: 'Tampilkan area',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'Gambar bingkai area di sekitar tabel yang dikelompokkan. Menyembunyikan area tidak memindahkan tabel.',
+                    show_notes: 'Tampilkan catatan',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        'Sertakan catatan diagram pada gambar yang diekspor.',
 
                     filename_label: 'Nama file: {{filename}}',
                     extent_label: 'Area ekspor',

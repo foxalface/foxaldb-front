@@ -1589,25 +1589,25 @@ export const ru: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'Предпросмотр',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'Ни одна таблица или представление не соответствует текущему фильтру экспорта.',
                 },
                 options_step: {
                     description:
                         'Выберите, как экспортировать это изображение {{format}}.',
                     explanation:
-                        'Экспортируйте изображение текущей отрисованной диаграммы.',
-                    show_views: 'Show views',
+                        'Экспортируйте отфильтрованное изображение диаграммы с живым предпросмотром.',
+                    show_views: 'Показывать представления',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'Включать представления базы данных, проходящие фильтр экспорта.',
+                    show_areas: 'Показывать области',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'Рисовать рамки областей вокруг сгруппированных таблиц. Скрытие областей не перемещает таблицы.',
+                    show_notes: 'Показывать заметки',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        'Включать заметки диаграммы на экспортируемом изображении.',
 
                     filename_label: 'Имя файла: {{filename}}',
                     extent_label: 'Область экспорта',

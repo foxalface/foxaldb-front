@@ -40,8 +40,6 @@ const chartDbState = {
     },
 };
 
-const exportImageMock = vi.fn();
-
 vi.mock('@/hooks/use-dialog', () => ({
     useDialog: () => dialogMocks,
 }));
@@ -56,7 +54,7 @@ vi.mock('@/hooks/use-chartdb', () => ({
 
 vi.mock('@/hooks/use-export-image', () => ({
     useExportImage: () => ({
-        exportImage: exportImageMock,
+        getEditorViewportSnapshot: () => null,
     }),
 }));
 

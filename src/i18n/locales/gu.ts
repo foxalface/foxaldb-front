@@ -1563,25 +1563,25 @@ export const gu: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'પૂર્વાવલોકન',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'વર્તમાન એક્સપોર્ટ ફિલ્ટર સાથે કોઈ ટેબલ અથવા વ્યૂ મેળ ખાતું નથી.',
                 },
                 options_step: {
                     description:
                         'આ {{format}} છબી કેવી રીતે નિકાસ કરવી તે પસંદ કરો.',
                     explanation:
-                        'હાલમાં રેન્ડર થયેલ ડાયાગ્રામની છબી નિકાસ કરો.',
-                    show_views: 'Show views',
+                        'લાઇવ પૂર્વાવલોકન સાથે ફિલ્ટર કરેલ ડાયાગ્રામની છબી નિકાસ કરો.',
+                    show_views: 'વ્યૂ બતાવો',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'એક્સપોર્ટ ફિલ્ટર પાસ થતા ડેટાબેસ વ્યૂ શામેલ કરો.',
+                    show_areas: 'વિસ્તારો બતાવો',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'જૂથબદ્ધ ટેબલની આસપાસ વિસ્તાર ફ્રેમ દોરો. વિસ્તાર છુપાવવાથી ટેબલ ખસતી નથી.',
+                    show_notes: 'નોંધો બતાવો',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        'નિકાસ કરેલ છબી પર ડાયાગ્રામ નોંધો શામેલ કરો.',
 
                     filename_label: 'ફાઇલનું નામ: {{filename}}',
                     extent_label: 'નિકાસ વિસ્તાર',

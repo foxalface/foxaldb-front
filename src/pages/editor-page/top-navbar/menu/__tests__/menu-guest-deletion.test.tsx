@@ -116,7 +116,7 @@ vi.mock('@/hooks/use-dialog', () => ({
 
 vi.mock('@/hooks/use-export-image', () => ({
     useExportImage: () => ({
-        exportImage: vi.fn(),
+        getEditorViewportSnapshot: () => null,
     }),
 }));
 

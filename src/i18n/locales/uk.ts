@@ -1588,25 +1588,25 @@ export const uk: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'Попередній перегляд',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'Жодна таблиця чи подання не відповідає поточному фільтру експорту.',
                 },
                 options_step: {
                     description:
                         'Виберіть, як експортувати це зображення {{format}}.',
                     explanation:
-                        'Експортуйте зображення поточної відображеної діаграми.',
-                    show_views: 'Show views',
+                        'Експортуйте відфільтроване зображення діаграми з живим попереднім переглядом.',
+                    show_views: 'Показувати подання',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'Включати подання бази даних, що проходять фільтр експорту.',
+                    show_areas: 'Показувати області',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'Малювати рамки областей навколо згрупованих таблиць. Приховування областей не переміщує таблиці.',
+                    show_notes: 'Показувати нотатки',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        'Включати нотатки діаграми на експортованому зображенні.',
 
                     filename_label: 'Ім’я файлу: {{filename}}',
                     extent_label: 'Область експорту',

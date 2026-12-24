@@ -1578,25 +1578,25 @@ export const hi: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'पूर्वावलोकन',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'वर्तमान निर्यात फ़िल्टर से कोई तालिका या दृश्य मेल नहीं खाता।',
                 },
                 options_step: {
                     description:
                         'यह {{format}} छवि कैसे निर्यात करनी है, चुनें।',
                     explanation:
-                        'वर्तमान में रेंडर किए गए आरेख की छवि निर्यात करें।',
-                    show_views: 'Show views',
+                        'लाइव पूर्वावलोकन के साथ फ़िल्टर किया गया आरेख चित्र निर्यात करें।',
+                    show_views: 'दृश्य दिखाएँ',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'निर्यात फ़िल्टर पार करने वाले डेटाबेस दृश्य शामिल करें।',
+                    show_areas: 'क्षेत्र दिखाएँ',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'समूहित तालिकाओं के चारों ओर क्षेत्र फ़्रेम बनाएँ। क्षेत्र छिपाने से तालिकाएँ नहीं हिलतीं।',
+                    show_notes: 'नोट्स दिखाएँ',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        'निर्यात की गई छवि पर आरेख नोट्स शामिल करें।',
 
                     filename_label: 'फ़ाइल नाम: {{filename}}',
                     extent_label: 'निर्यात क्षेत्र',

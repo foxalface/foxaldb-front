@@ -1612,24 +1612,24 @@ export const es: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'Vista previa',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'Ninguna tabla ni vista coincide con el filtro de exportación actual.',
                 },
                 options_step: {
                     description: 'Elija cómo exportar esta imagen {{format}}.',
                     explanation:
-                        'Exporte una imagen del diagrama renderizado actualmente.',
-                    show_views: 'Show views',
+                        'Exporte una imagen filtrada del diagrama con vista previa en vivo.',
+                    show_views: 'Mostrar vistas',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'Incluir vistas de base de datos que cumplan el filtro de exportación.',
+                    show_areas: 'Mostrar áreas',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'Dibujar marcos de área alrededor de tablas agrupadas. Ocultar áreas no mueve las tablas.',
+                    show_notes: 'Mostrar notas',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        'Incluir las notas del diagrama en la imagen exportada.',
 
                     filename_label: 'Nombre de archivo: {{filename}}',
                     extent_label: 'Área de exportación',

@@ -29,8 +29,6 @@ const chartDbState = {
     },
 };
 
-const exportImageMock = vi.fn();
-
 const locationState = {
     location: null as DiagramLocation | null,
 };
@@ -57,7 +55,6 @@ vi.mock('@/hooks/use-diagram-location', () => ({
 
 vi.mock('@/hooks/use-export-image', () => ({
     useExportImage: () => ({
-        exportImage: exportImageMock,
         getEditorViewportSnapshot: () => ({
             x: 0,
             y: 0,
@@ -281,7 +278,6 @@ describe('ExportWizardDialog', () => {
             })
         );
         expect(dialogMocks.closeExportWizardDialog).not.toHaveBeenCalled();
-        expect(exportImageMock).not.toHaveBeenCalled();
         expect(
             screen.getByTestId('export-visual-options-step')
         ).toHaveAttribute('data-format', 'png');

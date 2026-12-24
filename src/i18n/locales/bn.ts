@@ -1582,25 +1582,25 @@ export const bn: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'প্রিভিউ',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'বর্তমান এক্সপোর্ট ফিল্টারের সাথে কোনো টেবিল বা ভিউ মেলে না।',
                 },
                 options_step: {
                     description:
                         'এই {{format}} ছবি কীভাবে রপ্তানি করবেন তা বেছে নিন।',
                     explanation:
-                        'বর্তমানে রেন্ডার করা ডায়াগ্রামের একটি ছবি রপ্তানি করুন।',
-                    show_views: 'Show views',
+                        'লাইভ প্রিভিউসহ ফিল্টার করা ডায়াগ্রামের ছবি রপ্তানি করুন।',
+                    show_views: 'ভিউ দেখান',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'এক্সপোর্ট ফিল্টার পাস করা ডাটাবেস ভিউ অন্তর্ভুক্ত করুন।',
+                    show_areas: 'এলাকা দেখান',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'গ্রুপ করা টেবিলের চারপাশে এলাকার ফ্রেম আঁকুন। এলাকা লুকালে টেবিল সরে না।',
+                    show_notes: 'নোট দেখান',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        'রপ্তানি করা ছবিতে ডায়াগ্রামের নোট অন্তর্ভুক্ত করুন।',
 
                     filename_label: 'ফাইলের নাম: {{filename}}',
                     extent_label: 'রপ্তানির এলাকা',

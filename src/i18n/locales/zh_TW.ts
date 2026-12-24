@@ -1484,23 +1484,22 @@ export const zh_TW: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: '預覽',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: '沒有符合目前匯出篩選條件的資料表或檢視。',
                 },
                 options_step: {
                     description: '選擇如何匯出此 {{format}} 圖片。',
-                    explanation: '匯出目前繪製圖表的圖片。',
-                    show_views: 'Show views',
+                    explanation: '匯出含即時預覽的篩選後圖表圖片。',
+                    show_views: '顯示檢視',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        '包含通過匯出篩選條件的資料庫檢視。',
+                    show_areas: '顯示區域',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
-                    show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        '在群組資料表周圍繪製區域框。隱藏區域不會移動資料表。',
+                    show_notes: '顯示備註',
+                    show_notes_description: '在匯出的圖片上包含圖表備註。',
 
                     filename_label: '檔案名稱：{{filename}}',
                     extent_label: '匯出範圍',

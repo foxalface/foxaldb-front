@@ -1565,23 +1565,23 @@ export const ar: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'معاينة',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'لا توجد جداول أو طرق عرض تطابق مرشح التصدير الحالي.',
                 },
                 options_step: {
                     description: 'اختر كيفية تصدير صورة {{format}} هذه.',
-                    explanation: 'صدّر صورة للمخطط المعروض حالياً.',
-                    show_views: 'Show views',
+                    explanation: 'صدّر صورة مخطط مُصفّاة مع معاينة مباشرة.',
+                    show_views: 'إظهار طرق العرض',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'تضمين طرق عرض قاعدة البيانات التي تمر عبر مرشح التصدير.',
+                    show_areas: 'إظهار المناطق',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'رسم إطارات مناطق حول الجداول المجمّعة. إخفاء المناطق لا ينقل الجداول.',
+                    show_notes: 'إظهار الملاحظات',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        'تضمين ملاحظات المخطط على الصورة المُصدَّرة.',
 
                     filename_label: 'اسم الملف: {{filename}}',
                     extent_label: 'منطقة التصدير',

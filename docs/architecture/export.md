@@ -498,12 +498,13 @@ JSON-B contract (`diagramToJSONOutput`):
 
 ## Image export
 
-- **Mechanism:** `html-to-image` (`toPng`, `toJpeg`, `toSvg`) on `.react-flow__viewport`.
-- **Browser-only;** requires `ExportImageProvider` mounted in the editor.
+- **Mechanism:** isolated wizard `VisualExportStage` (`frontend/src/dialogs/export-wizard/visual/`) renders a readonly diagram in its own `ReactFlowProvider`. Live preview is native React Flow in that stage; **`html-to-image`** (`captureVisualExportToBlob` in `frontend/src/lib/visual-export/visual-export-capture.ts`) runs **only** when the user clicks Export.
+- **Browser-only.** `ExportImageProvider` remains mounted in the editor solely to expose `getEditorViewportSnapshot()` for **Current view** extent (frozen editor pan/zoom + container size when entering the visual branch). It does **not** capture the live editor canvas.
 - **Independent** from canonical schema/code transformation. Do not route through SQL/DBML/JSON generators.
-- **Wizard-native:** `TARGET_PICKER` → `VISUAL_OPTIONS` → explicit Export. Default extent is complete rendered diagram; current viewport remains available. Complete-diagram framing uses measured node geometry and relationship paths after the isolated stage is ready.
+- **Filter session:** visual exports use the wizard **canvas** projection (`projectCanvasVisibility` / `resolveExportFilterProjection` visual branch), not `projectStructuralExport()`. Show views / areas / notes are export-local toggles.
+- **Wizard-native:** `TARGET_PICKER` → `VISUAL_OPTIONS` → explicit Export. Default extent is complete rendered diagram; current viewport uses the frozen snapshot. Complete-diagram bounds use measured export-visible nodes plus relationship path geometry (32px padding).
 - **No watermark.** No backend. No AI.
-- **SVG** is a `foreignObject` HTML snapshot (`skipFonts: true`); do not advertise it as a fully editable vector.
+- **SVG** is a `foreignObject` HTML snapshot (`skipFonts: true`); do not advertise it as a fully editable vector. Scoped SVG marker IDs and computed marker colors apply during capture only.
 
 ---
 
@@ -760,7 +761,7 @@ This document and implementation milestones do **not**:
 - `frontend/src/lib/data/sql-export/export-per-type/`
 - `frontend/src/lib/data/sql-export/cross-dialect/`
 - `frontend/src/lib/data/sql-export/deterministic-sql-export-capability.ts`
-- `frontend/src/lib/data/sql-export/get-filtered-diagram-for-sql-export.ts`
+- `frontend/src/lib/domain/structural-export-projection.ts`
 - `frontend/src/lib/data/sql-export/build-sql-export-filename.ts`
 - `frontend/src/dialogs/export-wizard/sql/`
 - `frontend/src/dialogs/export-sql-dialog/export-sql-dialog.tsx` (legacy)

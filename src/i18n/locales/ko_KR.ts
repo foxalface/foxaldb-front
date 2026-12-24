@@ -1583,25 +1583,25 @@ export const ko_KR: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: '미리보기',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: '현재 내보내기 필터와 일치하는 테이블이나 뷰가 없습니다.',
                 },
                 options_step: {
                     description:
                         '이 {{format}} 이미지를 내보내는 방법을 선택하세요.',
                     explanation:
-                        '현재 렌더링된 다이어그램의 이미지를 내보냅니다.',
-                    show_views: 'Show views',
+                        '라이브 미리보기와 함께 필터링된 다이어그램 이미지를 내보냅니다.',
+                    show_views: '뷰 표시',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        '내보내기 필터를 통과하는 데이터베이스 뷰를 포함합니다.',
+                    show_areas: '영역 표시',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        '그룹화된 테이블 주위에 영역 프레임을 그립니다. 영역을 숨겨도 테이블은 이동하지 않습니다.',
+                    show_notes: '메모 표시',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        '내보낸 이미지에 다이어그램 메모를 포함합니다.',
 
                     filename_label: '파일 이름: {{filename}}',
                     extent_label: '내보내기 영역',

@@ -1576,23 +1576,24 @@ export const vi: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'Xem trước',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'Không có bảng hoặc khung nhìn nào khớp với bộ lọc xuất hiện tại.',
                 },
                 options_step: {
                     description: 'Chọn cách xuất ảnh {{format}} này.',
-                    explanation: 'Xuất ảnh của sơ đồ đang được hiển thị.',
-                    show_views: 'Show views',
+                    explanation:
+                        'Xuất ảnh sơ đồ đã lọc với xem trước trực tiếp.',
+                    show_views: 'Hiển thị khung nhìn',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'Bao gồm các khung nhìn cơ sở dữ liệu khi chúng vượt qua bộ lọc xuất.',
+                    show_areas: 'Hiển thị vùng',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'Vẽ khung vùng quanh các bảng được nhóm. Ẩn vùng không di chuyển các bảng.',
+                    show_notes: 'Hiển thị ghi chú',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        'Bao gồm ghi chú sơ đồ trên ảnh được xuất.',
 
                     filename_label: 'Tên tệp: {{filename}}',
                     extent_label: 'Vùng xuất',

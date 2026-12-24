@@ -47,7 +47,7 @@ vi.mock('@/hooks/use-chartdb', () => ({
 
 vi.mock('@/hooks/use-export-image', () => ({
     useExportImage: () => ({
-        exportImage: vi.fn(),
+        getEditorViewportSnapshot: () => null,
     }),
 }));
 

@@ -1593,24 +1593,24 @@ export const hr: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'Pregled',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'Nijedna tablica ili prikaz ne odgovara trenutačnom filtru izvoza.',
                 },
                 options_step: {
                     description: 'Odaberite kako izvesti ovu {{format}} sliku.',
                     explanation:
-                        'Izvezite sliku trenutačno prikazanog dijagrama.',
-                    show_views: 'Show views',
+                        'Izvezite filtriranu sliku dijagrama s pregledom uživo.',
+                    show_views: 'Prikaži poglede',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'Uključite poglede baze podataka koji prolaze filtar izvoza.',
+                    show_areas: 'Prikaži područja',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'Nacrtajte okvire područja oko grupiranih tablica. Skrivanje područja ne pomiče tablice.',
+                    show_notes: 'Prikaži bilješke',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        'Uključite bilješke dijagrama na izvezenoj slici.',
 
                     filename_label: 'Naziv datoteke: {{filename}}',
                     extent_label: 'Područje izvoza',

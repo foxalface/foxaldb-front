@@ -1635,10 +1635,10 @@ export const de: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'Vorschau',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'Keine Tabellen oder Ansichten entsprechen dem aktuellen Exportfilter.',
                 },
                 options_step: {
                     description:

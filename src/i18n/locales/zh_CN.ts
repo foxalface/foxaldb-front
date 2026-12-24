@@ -1484,23 +1484,22 @@ export const zh_CN: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: '预览',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: '没有与当前导出筛选条件匹配的表或视图。',
                 },
                 options_step: {
                     description: '选择如何导出此 {{format}} 图片。',
-                    explanation: '导出当前渲染图表的图片。',
-                    show_views: 'Show views',
+                    explanation: '导出带实时预览的筛选后图表图片。',
+                    show_views: '显示视图',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        '包含通过导出筛选条件的数据库视图。',
+                    show_areas: '显示区域',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
-                    show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        '在分组表周围绘制区域框。隐藏区域不会移动表。',
+                    show_notes: '显示备注',
+                    show_notes_description: '在导出的图片上包含图表备注。',
 
                     filename_label: '文件名：{{filename}}',
                     extent_label: '导出范围',

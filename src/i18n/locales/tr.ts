@@ -1569,25 +1569,25 @@ export const tr: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'Önizleme',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'Geçerli dışa aktarma filtresiyle eşleşen tablo veya görünüm yok.',
                 },
                 options_step: {
                     description:
                         'Bu {{format}} görselinin nasıl dışa aktarılacağını seçin.',
                     explanation:
-                        'Şu anda çizilen diyagramın bir görselini dışa aktarın.',
-                    show_views: 'Show views',
+                        'Canlı önizleme ile filtrelenmiş diyagram görselini dışa aktarın.',
+                    show_views: 'Görünümleri göster',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'Dışa aktarma filtresini geçen veritabanı görünümlerini dahil et.',
+                    show_areas: 'Alanları göster',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'Gruplanmış tabloların etrafına alan çerçeveleri çiz. Alanları gizlemek tabloları taşımaz.',
+                    show_notes: 'Notları göster',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        'Dışa aktarılan görselde diyagram notlarını dahil et.',
 
                     filename_label: 'Dosya adı: {{filename}}',
                     extent_label: 'Dışa aktarma alanı',

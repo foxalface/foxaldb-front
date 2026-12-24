@@ -1593,25 +1593,25 @@ export const te: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'ప్రివ్యూ',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: 'ప్రస్తుత ఎగుమతి ఫిల్టర్‌కు ఏ పట్టికలు లేదా వీక్షణలు సరిపోలడం లేదు.',
                 },
                 options_step: {
                     description:
                         'ఈ {{format}} చిత్రాన్ని ఎలా ఎగుమతి చేయాలో ఎంచుకోండి.',
                     explanation:
-                        'ప్రస్తుతం రెండర్ అవుతున్న రేఖాచిత్రం యొక్క చిత్రాన్ని ఎగుమతి చేయండి.',
-                    show_views: 'Show views',
+                        'లైవ్ ప్రివ్యూతో ఫిల్టర్ చేసిన రేఖాచిత్ర చిత్రాన్ని ఎగుమతి చేయండి.',
+                    show_views: 'వీక్షణలను చూపు',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'ఎగుమతి ఫిల్టర్‌ను దాటిన డేటాబేస్ వీక్షణలను చేర్చండి.',
+                    show_areas: 'ప్రాంతాలను చూపు',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'సమూహీకృత పట్టికల చుట్టూ ప్రాంత ఫ్రేమ్‌లు గీయండి. ప్రాంతాలను దాచితే పట్టికలు కదలవు.',
+                    show_notes: 'గమనికలను చూపు',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        'ఎగుమతి చేసిన చిత్రంలో రేఖాచిత్ర గమనికలను చేర్చండి.',
 
                     filename_label: 'ఫైల్ పేరు: {{filename}}',
                     extent_label: 'ఎగుమతి ప్రాంతం',

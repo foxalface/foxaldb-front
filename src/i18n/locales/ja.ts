@@ -1616,25 +1616,25 @@ export const ja: LanguageTranslation = {
             },
             visual: {
                 preview: {
-                    title: 'Preview',
+                    title: 'プレビュー',
                     dimensions_raster: '{{width}} × {{height}} px',
                     dimensions_svg: '{{width}} × {{height}} px',
-                    empty: 'No tables or views match the current export filter.',
+                    empty: '現在のエクスポート フィルターに一致するテーブルまたはビューがありません。',
                 },
                 options_step: {
                     description:
                         'この {{format}} 画像の書き出し方法を選択してください。',
                     explanation:
-                        '現在描画されているダイアグラムの画像を書き出します。',
-                    show_views: 'Show views',
+                        'ライブプレビュー付きでフィルター済みのダイアグラム画像を書き出します。',
+                    show_views: 'ビューを表示',
                     show_views_description:
-                        'Include database views when they pass the export filter.',
-                    show_areas: 'Show areas',
+                        'エクスポート フィルターを通過するデータベース ビューを含めます。',
+                    show_areas: 'エリアを表示',
                     show_areas_description:
-                        'Draw area frames around grouped tables. Hiding areas does not move tables.',
-                    show_notes: 'Show notes',
+                        'グループ化されたテーブルの周りにエリア枠を描画します。エリアを非表示にしてもテーブルは移動しません。',
+                    show_notes: 'メモを表示',
                     show_notes_description:
-                        'Include diagram notes on the exported image.',
+                        '書き出す画像にダイアグラムのメモを含めます。',
 
                     filename_label: 'ファイル名: {{filename}}',
                     extent_label: '書き出し範囲',
