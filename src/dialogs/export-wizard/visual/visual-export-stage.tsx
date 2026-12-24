@@ -37,7 +37,7 @@ import type {
     VisualExportBounds,
     VisualExportCaptureLayout,
 } from '@/lib/visual-export/visual-export-capture-layout';
-import { visualExportViewportFromCaptureTransform } from '@/lib/visual-export/visual-export-viewport-snapshot';
+import { visualExportPresentationViewport } from '@/lib/visual-export/visual-export-viewport-snapshot';
 import type { VisualExportEditorViewportSnapshot } from '@/lib/visual-export/visual-export-viewport-snapshot';
 import { cn } from '@/lib/utils';
 import { VisualExportPreviewProviders } from './visual-export-preview-providers';
@@ -262,21 +262,6 @@ const VisualExportStageFlow = forwardRef<
         [edgeBounds, nodes, props.extent, props.viewportSnapshot]
     );
 
-    useEffect(() => {
-        if (!layout) {
-            return;
-        }
-
-        const viewport = visualExportViewportFromCaptureTransform(layout);
-        setViewport(viewport, { duration: 0 });
-    }, [layout, setViewport]);
-
-    const geometryReady =
-        flowElements.hasVisibleDiagramNode &&
-        layout !== null &&
-        nodesInitialized &&
-        (props.extent === 'viewport' || (nodesMeasured && edgeMeasureComplete));
-
     const presentationScale = useMemo(() => {
         if (!layout || props.presentationBoxWidth <= 0) {
             return 1;
@@ -290,6 +275,24 @@ const VisualExportStageFlow = forwardRef<
 
         return Number.isFinite(scale) && scale > 0 ? scale : 1;
     }, [layout, props.presentationBoxHeight, props.presentationBoxWidth]);
+
+    useEffect(() => {
+        if (!layout) {
+            return;
+        }
+
+        const viewport = visualExportPresentationViewport(
+            layout,
+            presentationScale
+        );
+        setViewport(viewport, { duration: 0 });
+    }, [layout, presentationScale, setViewport]);
+
+    const geometryReady =
+        flowElements.hasVisibleDiagramNode &&
+        layout !== null &&
+        nodesInitialized &&
+        (props.extent === 'viewport' || (nodesMeasured && edgeMeasureComplete));
 
     const outputDimensions = useMemo(() => {
         if (!layout) {
@@ -443,8 +446,6 @@ const VisualExportStageFlow = forwardRef<
     const stageHeight = layout
         ? layout.height * presentationScale
         : measuringHeight;
-    const flowWidth = layout?.width ?? measuringWidth;
-    const flowHeight = layout?.height ?? measuringHeight;
     const opaqueBackground =
         getVisualExportBackgroundColor(
             props.format === 'svg' ? 'png' : props.format,
@@ -480,48 +481,39 @@ const VisualExportStageFlow = forwardRef<
             data-transparent={background.transparent ? 'true' : 'false'}
             data-pattern={background.includePattern ? 'true' : 'false'}
         >
-            <div
-                className="absolute left-0 top-0 origin-top-left"
-                style={{
-                    width: flowWidth,
-                    height: flowHeight,
-                    transform: `scale(${presentationScale})`,
+            <ReactFlow
+                {...STAGE_FLOW_PROPS}
+                id="visual-export-stage"
+                colorMode={effectiveTheme}
+                className="size-full bg-transparent"
+                style={{ width: stageWidth, height: stageHeight }}
+                minZoom={0.001}
+                maxZoom={100}
+                nodes={nodes}
+                edges={edges}
+                onNodesChange={onNodesChange}
+                onEdgesChange={onEdgesChange}
+                nodeTypes={diagramFlowNodeTypes}
+                edgeTypes={diagramFlowEdgeTypes}
+                onlyRenderVisibleElements={false}
+                defaultEdgeOptions={{
+                    animated: false,
+                    type: 'relationship-edge',
                 }}
+                data-testid="visual-export-stage-canvas"
             >
-                <ReactFlow
-                    {...STAGE_FLOW_PROPS}
-                    id="visual-export-stage"
-                    colorMode={effectiveTheme}
-                    className="size-full bg-transparent"
-                    style={{ width: flowWidth, height: flowHeight }}
-                    minZoom={1}
-                    maxZoom={1}
-                    nodes={nodes}
-                    edges={edges}
-                    onNodesChange={onNodesChange}
-                    onEdgesChange={onEdgesChange}
-                    nodeTypes={diagramFlowNodeTypes}
-                    edgeTypes={diagramFlowEdgeTypes}
-                    onlyRenderVisibleElements={false}
-                    defaultEdgeOptions={{
-                        animated: false,
-                        type: 'relationship-edge',
-                    }}
-                    data-testid="visual-export-stage-canvas"
-                >
-                    {background.includePattern ? (
-                        <Background
-                            variant={BackgroundVariant.Dots}
-                            gap={16}
-                            size={1}
-                        />
-                    ) : null}
-                    <MarkerDefinitions
-                        className="absolute left-0 top-0 z-0 size-0"
-                        visualExportMarkers
+                {background.includePattern ? (
+                    <Background
+                        variant={BackgroundVariant.Dots}
+                        gap={16}
+                        size={1}
                     />
-                </ReactFlow>
-            </div>
+                ) : null}
+                <MarkerDefinitions
+                    className="absolute left-0 top-0 z-0 size-0"
+                    visualExportMarkers
+                />
+            </ReactFlow>
         </div>
     );
 });

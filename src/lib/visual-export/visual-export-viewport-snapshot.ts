@@ -27,3 +27,26 @@ export const visualExportViewportFromCaptureTransform = (
         zoom: Number.parseFloat(match[3]),
     };
 };
+
+/**
+ * Fits the capture framing into the preview panel with React Flow's viewport
+ * transform. Ancestor CSS scaling would contaminate handleBounds because
+ * React Flow measures handles with getBoundingClientRect and divides only by
+ * the viewport zoom.
+ */
+export const visualExportPresentationViewport = (
+    layout: VisualExportCaptureLayout,
+    presentationScale: number
+): { x: number; y: number; zoom: number } => {
+    const captureViewport = visualExportViewportFromCaptureTransform(layout);
+    const scale =
+        Number.isFinite(presentationScale) && presentationScale > 0
+            ? presentationScale
+            : 1;
+
+    return {
+        x: captureViewport.x * scale,
+        y: captureViewport.y * scale,
+        zoom: captureViewport.zoom * scale,
+    };
+};

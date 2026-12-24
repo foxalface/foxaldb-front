@@ -147,6 +147,8 @@ describe('visual export geometry', () => {
     });
 
     it('measures rendered edge paths in world space and includes marker extent', () => {
+        // jsdom does not provide authentic React Flow handleBounds or CSS
+        // transform layout. This assertion only covers SVG getBBox union math.
         const root = document.createElement('div');
         const svg = document.createElementNS(
             'http://www.w3.org/2000/svg',

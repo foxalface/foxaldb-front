@@ -115,6 +115,20 @@ describe('MergePreviewCanvas', () => {
         expect(screen.getByText('active_users')).toBeInTheDocument();
     });
 
+    it('keeps editor relationship handle identities on the isolated preview canvas', () => {
+        const flow = diagramToFlowElements(diagram, {
+            databaseType: diagram.databaseType,
+            forceShowTables: true,
+            showDBViews: true,
+        });
+        const relationship = flow.edges.find((edge) => edge.id === 'r1');
+
+        expect(relationship?.source).toBe('t-users');
+        expect(relationship?.target).toBe('t-users');
+        expect(relationship?.sourceHandle).toBe('left_rel_f-id');
+        expect(relationship?.targetHandle).toBe('target_rel_0_f-id');
+    });
+
     it('renders buildSchemaMergePreview output with decoration semantics', () => {
         const previewField = (
             id: string,
