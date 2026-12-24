@@ -93,6 +93,11 @@ const field = (
         after: null,
         changes,
         dependsOn: [],
+        conflictsWith: [],
+        requiresSelected: [],
+        defaultSelected: true,
+        blocked: false,
+        warnings: [],
     }) as DiffOperation;
 
 describe('merge operation copy', () => {
@@ -191,6 +196,11 @@ describe('merge operation copy', () => {
                 },
             ],
             dependsOn: [],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
         } as DiffOperation;
 
         expect(mergeOperationLabel(operation, context, text)).toBe(
@@ -217,10 +227,15 @@ describe('merge operation copy', () => {
             after: null,
             changes: [],
             dependsOn: [],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
         } as DiffOperation;
         const hidden = buildMergeLabelContext([plain], 'public');
 
-        expect(mergeOperationLabel(plain, hidden, text)).toBe('Table invoices');
+        expect(mergeOperationLabel(plain, hidden, text)).toBe('invoices');
         expect(mergeOperationSelectLabel(plain, hidden, text)).toBe(
             'Select change: Add Table invoices'
         );
@@ -246,7 +261,7 @@ describe('merge operation copy', () => {
             'public.users'
         );
         expect(mergeOperationLabel(billing, qualified, text)).toBe(
-            'Table billing.users'
+            'billing.users'
         );
     });
 
@@ -277,10 +292,49 @@ describe('merge operation copy', () => {
             after: null,
             changes: [],
             dependsOn: [],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
         } as DiffOperation;
 
         expect(mergeOperationLabel(renamedTable, context, text)).toBe(
             'users → accounts'
+        );
+
+        const renamedIndex = {
+            id: 'rename-index',
+            category: 'index',
+            type: 'rename',
+            entityId: 'idx-old',
+            renameTo: {
+                kind: 'index',
+                schema: 'public',
+                table: 'warehouses',
+                parentKind: 'table',
+                name: 'idx_warehouse_code',
+            },
+            identity: {
+                kind: 'index',
+                schema: 'public',
+                table: 'warehouses',
+                parentKind: 'table',
+                name: 'idx_old_code',
+            },
+            before: null,
+            after: null,
+            changes: [],
+            dependsOn: [],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
+        } as DiffOperation;
+
+        expect(mergeOperationLabel(renamedIndex, context, text)).toBe(
+            'warehouses.idx_old_code → idx_warehouse_code'
         );
 
         const deleted = {
@@ -294,10 +348,15 @@ describe('merge operation copy', () => {
             after: null,
             changes: [],
             dependsOn: [],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
         } as DiffOperation;
 
         expect(mergeOperationLabel(deleted, context, text)).toBe(
-            'Table legacy_users'
+            'legacy_users'
         );
 
         const view = {
@@ -318,11 +377,14 @@ describe('merge operation copy', () => {
                 },
             ],
             dependsOn: [],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
         } as DiffOperation;
 
-        expect(mergeOperationLabel(view, context, text)).toBe(
-            'View open_invoices'
-        );
+        expect(mergeOperationLabel(view, context, text)).toBe('open_invoices');
         expect(formatMergeOperationDetail(view, text)).toBe(
             'Checks changed · Dependencies changed'
         );

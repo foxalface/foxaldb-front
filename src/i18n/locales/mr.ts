@@ -2461,7 +2461,54 @@ export const mr: LanguageTranslation = {
                     table: 'तक्ते',
                     field: 'फील्ड',
                     relationship: 'संबंध',
+                    index: 'निर्देशांक',
+                    check: 'CHECK निर्बंध',
                     view: 'दृश्ये',
+                },
+                merge_disabled_empty: 'विलीन करण्यासाठी किमान एक बदल निवडा.',
+                merge_disabled_conflict:
+                    'विलीन करण्यापूर्वी निवडलेला संघर्ष सोडवा.',
+                merge_disabled_conflicts_one:
+                    'विलीन करण्यापूर्वी {{count}} संघर्ष सोडवावा लागेल.',
+                merge_disabled_conflicts_other:
+                    'विलीन करण्यापूर्वी {{count}} संघर्ष सोडवावे लागतील.',
+                section_conflict: 'या श्रेणीत सोडवायचा संघर्ष आहे.',
+                pk_confirm_title: 'प्राथमिक की बदलाची पुष्टी करा',
+                pk_confirm_description:
+                    'हे विलीनीकरण संमिश्र प्राथमिक की कमी करते आणि तक्त्याचे अद्वितीयता नियम बदलू शकते.',
+                pk_confirm_tables: 'प्रभावित तक्ते: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'हटवणे बंद असल्याने विद्यमान CHECK निर्बंध राहतो. हा जोड फक्त स्वतंत्र असेल तरच निवडा.',
+                    ambiguous_index_replacement:
+                        'हटवणे बंद असल्याने विद्यमान निर्देशांक राहतो. हा जोड फक्त स्वतंत्र असेल तरच निवडा.',
+                    invalid_check:
+                        'ही CHECK अभिव्यक्ती अवैध आहे आणि लागू करता येत नाही.',
+                    unresolved_check:
+                        'या निर्बंधाने वापरलेले स्तंभ ठरवता आले नाहीत.',
+                    check_resource_limit:
+                        'ही CHECK अभिव्यक्ती विश्लेषणासाठी खूप मोठी आहे आणि लागू करता येत नाही.',
+                    surviving_check_requires_deletion:
+                        'या बदलासाठी CHECK निर्बंध हटवावा लागेल.',
+                    surviving_check_blocks_field_change:
+                        'उरलेला CHECK निर्बंध हटवता येत नसल्याने हा बदल अवरोधित आहे.',
+                    unresolved_check_requires_deletion:
+                        'या बदलासाठी अनिर्णीत CHECK निर्बंध हटवावा लागेल.',
+                    unresolved_check_blocks_field_change:
+                        'अनिर्णीत CHECK निर्बंधाची सुसंगतता सिद्ध करता येत नसल्याने हा बदल अवरोधित आहे.',
+                    unresolved_check_conflicts_with_field_change:
+                        'ही क्रिया दुसऱ्या निवडलेल्या बदलाशी विसंगत आहे.',
+                    mutual_field_check:
+                        'या नवीन फील्ड तपासण्या एकमेकांवर अवलंबून आहेत आणि दोन्ही निवडाव्या लागतील.',
+                    blocked_prerequisite:
+                        'हा बदल अवरोधित क्रियेवर अवलंबून आहे.',
+                    composite_primary_key_reduction:
+                        'हा बदल संमिश्र प्राथमिक की कमी करतो.',
+                    composite_primary_key_change:
+                        'हा बदल संमिश्र प्राथमिक की बदलतो.',
+                    active_conflict:
+                        'ही क्रिया दुसऱ्या निवडलेल्या बदलाशी विसंगत आहे.',
+                    blocked: 'ही क्रिया लागू करता येत नाही.',
                 },
                 change: {
                     add: 'जोडा',

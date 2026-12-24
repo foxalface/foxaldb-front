@@ -13,5 +13,6 @@ export interface SchemaMergeApplyRequest {
     includeDeletions: boolean;
     source: SchemaMergeCompareSource;
     selectedOperationIds: readonly string[];
+    mergeContract: 'index-check-v1';
     clientOperationId?: string;
 }

@@ -66,6 +66,11 @@ const table = (
         after: null,
         changes: [],
         dependsOn: [],
+        conflictsWith: [],
+        requiresSelected: [],
+        defaultSelected: true,
+        blocked: false,
+        warnings: [],
         ...extra,
     } as DiffOperation);
 
@@ -85,6 +90,7 @@ const renderResult = (
             baseContentHash: hash,
             baseUpdatedAt: null,
             viewsCompared,
+            mergeContract: 'index-check-v1',
             operations,
         },
     };
@@ -118,6 +124,11 @@ const mixed = (): DiffOperation[] => [
     table('opaque-table-rename', 'users', 'rename'),
     table('opaque-table-delete', 'legacy_users', 'delete', {
         dependsOn: ['opaque-relationship-delete'],
+        conflictsWith: [],
+        requiresSelected: [],
+        defaultSelected: true,
+        blocked: false,
+        warnings: [],
     }),
     {
         id: 'opaque-field-modify',
@@ -141,6 +152,11 @@ const mixed = (): DiffOperation[] => [
             },
         ],
         dependsOn: [],
+        conflictsWith: [],
+        requiresSelected: [],
+        defaultSelected: true,
+        blocked: false,
+        warnings: [],
     } as DiffOperation,
     {
         id: 'opaque-field-rename',
@@ -163,6 +179,11 @@ const mixed = (): DiffOperation[] => [
         after: null,
         changes: [],
         dependsOn: [],
+        conflictsWith: [],
+        requiresSelected: [],
+        defaultSelected: true,
+        blocked: false,
+        warnings: [],
     } as DiffOperation,
     {
         id: 'opaque-field-delete',
@@ -180,6 +201,11 @@ const mixed = (): DiffOperation[] => [
         after: null,
         changes: [],
         dependsOn: ['opaque-table-modify'],
+        conflictsWith: [],
+        requiresSelected: [],
+        defaultSelected: true,
+        blocked: false,
+        warnings: [],
     } as DiffOperation,
     table('opaque-table-modify', 'users', 'modify', {
         changes: [
@@ -212,11 +238,16 @@ const mixed = (): DiffOperation[] => [
             { attribute: 'onDelete', before: 'restrict', after: 'cascade' },
         ],
         dependsOn: [],
+        conflictsWith: [],
+        requiresSelected: [],
+        defaultSelected: true,
+        blocked: false,
+        warnings: [],
     } as DiffOperation,
 ];
 
 describe('Merge result step', () => {
-    it('renders four expanded sections and preserves backend order', () => {
+    it('renders non-empty expanded sections and preserves backend order', () => {
         renderResult([
             {
                 id: 'field-zeta',
@@ -234,6 +265,11 @@ describe('Merge result step', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation,
             table('table-alpha', 'alpha', 'add'),
             {
@@ -252,6 +288,11 @@ describe('Merge result step', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation,
         ]);
 
@@ -268,25 +309,11 @@ describe('Merge result step', () => {
             })
         ).toHaveAttribute('aria-expanded', 'true');
         expect(
-            screen.getByRole('button', {
-                name: /merge_wizard.result.sections.relationship/,
-            })
-        ).toHaveAttribute('aria-expanded', 'true');
+            screen.queryByTestId('merge-result-section-relationship')
+        ).not.toBeInTheDocument();
         expect(
-            screen.getByRole('button', {
-                name: /merge_wizard.result.sections.view/,
-            })
-        ).toHaveAttribute('aria-expanded', 'true');
-        expect(
-            within(
-                screen.getByTestId('merge-result-section-relationship')
-            ).getByText('merge_wizard.result.empty_section')
-        ).toBeInTheDocument();
-        expect(
-            within(screen.getByTestId('merge-result-section-view')).getByText(
-                'merge_wizard.result.empty_section'
-            )
-        ).toBeInTheDocument();
+            screen.queryByTestId('merge-result-section-view')
+        ).not.toBeInTheDocument();
     });
 
     it('shows why views were not compared', () => {
@@ -343,9 +370,7 @@ describe('Merge result step', () => {
     it('renders add, modify, rename, and delete rows without internal ids', () => {
         renderResult(mixed());
 
-        expect(
-            screen.getByText('merge_wizard.result.entity.table name:invoices')
-        ).toBeInTheDocument();
+        expect(screen.getByText('invoices')).toBeInTheDocument();
         expect(screen.getByText('users.email')).toBeInTheDocument();
 
         const emailRow = screen.getByTestId(
@@ -365,11 +390,7 @@ describe('Merge result step', () => {
         expect(
             screen.getByText('users.id → posts.user_id')
         ).toBeInTheDocument();
-        expect(
-            screen.getByText(
-                'merge_wizard.result.entity.table name:legacy_users'
-            )
-        ).toBeInTheDocument();
+        expect(screen.getByText('legacy_users')).toBeInTheDocument();
         expect(screen.getByText('posts.legacy_code')).toBeInTheDocument();
 
         const tableModifyRow = screen.getByTestId(
@@ -543,6 +564,7 @@ describe('Merge result step', () => {
                 baseContentHash: hash,
                 baseUpdatedAt: null,
                 viewsCompared: true,
+                mergeContract: 'index-check-v1',
                 operations: [table('only', 'only', 'modify')],
             },
         };

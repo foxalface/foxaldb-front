@@ -2461,7 +2461,55 @@ export const bn: LanguageTranslation = {
                     table: 'টেবিল',
                     field: 'ক্ষেত্র',
                     relationship: 'সম্পর্ক',
+                    index: 'ইনডেক্স',
+                    check: 'CHECK সীমাবদ্ধতা',
                     view: 'ভিউ',
+                },
+                merge_disabled_empty:
+                    'মার্জ করতে অন্তত একটি পরিবর্তন নির্বাচন করুন।',
+                merge_disabled_conflict:
+                    'মার্জ করার আগে নির্বাচিত দ্বন্দ্ব সমাধান করুন।',
+                merge_disabled_conflicts_one:
+                    'মার্জ করার আগে {{count}}টি দ্বন্দ্ব সমাধান করতে হবে।',
+                merge_disabled_conflicts_other:
+                    'মার্জ করার আগে {{count}}টি দ্বন্দ্ব সমাধান করতে হবে।',
+                section_conflict: 'এই বিভাগে সমাধানযোগ্য দ্বন্দ্ব আছে।',
+                pk_confirm_title: 'প্রাথমিক কী পরিবর্তন নিশ্চিত করুন',
+                pk_confirm_description:
+                    'এই মার্জ যৌগিক প্রাথমিক কী কমায় এবং টেবিলের অনন্যতার নিয়ম বদলাতে পারে।',
+                pk_confirm_tables: 'প্রভাবিত টেবিল: {{tables}}।',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'মুছে ফেলা বন্ধ থাকায় বিদ্যমান CHECK সীমাবদ্ধতা থাকে। এটি শুধু তখনই নির্বাচন করুন যদি এটি স্বাধীন হয়।',
+                    ambiguous_index_replacement:
+                        'মুছে ফেলা বন্ধ থাকায় বিদ্যমান ইনডেক্স থাকে। এটি শুধু তখনই নির্বাচন করুন যদি এটি স্বাধীন হয়।',
+                    invalid_check:
+                        'এই CHECK এক্সপ্রেশন অবৈধ এবং প্রয়োগ করা যায় না।',
+                    unresolved_check:
+                        'এই সীমাবদ্ধতা যে কলাম ব্যবহার করে তা নির্ধারণ করা যায়নি।',
+                    check_resource_limit:
+                        'এই CHECK এক্সপ্রেশন বিশ্লেষণের জন্য খুব বড় এবং প্রয়োগ করা যায় না।',
+                    surviving_check_requires_deletion:
+                        'এই পরিবর্তনের জন্য একটি CHECK সীমাবদ্ধতা মুছতে হবে।',
+                    surviving_check_blocks_field_change:
+                        'অবশিষ্ট CHECK সীমাবদ্ধতা মুছা যায় না বলে এই পরিবর্তন আটকে আছে।',
+                    unresolved_check_requires_deletion:
+                        'এই পরিবর্তনের জন্য অমীমাংসিত CHECK সীমাবদ্ধতা মুছতে হবে।',
+                    unresolved_check_blocks_field_change:
+                        'অমীমাংসিত CHECK সীমাবদ্ধতার সামঞ্জস্য প্রমাণ করা যায় না বলে এই পরিবর্তন আটকে আছে।',
+                    unresolved_check_conflicts_with_field_change:
+                        'এই কাজ অন্য নির্বাচিত পরিবর্তনের সাথে অসামঞ্জস্যপূর্ণ।',
+                    mutual_field_check:
+                        'এই নতুন ফিল্ড পরীক্ষাগুলো একে অপরের উপর নির্ভরশীল এবং দুটোই নির্বাচন করতে হবে।',
+                    blocked_prerequisite:
+                        'এই পরিবর্তন একটি আটকে থাকা কাজের উপর নির্ভর করে।',
+                    composite_primary_key_reduction:
+                        'এই পরিবর্তন যৌগিক প্রাথমিক কী কমায়।',
+                    composite_primary_key_change:
+                        'এই পরিবর্তন যৌগিক প্রাথমিক কী বদলায়।',
+                    active_conflict:
+                        'এই কাজ অন্য নির্বাচিত পরিবর্তনের সাথে অসামঞ্জস্যপূর্ণ।',
+                    blocked: 'এই কাজ প্রয়োগ করা যায় না।',
                 },
                 change: {
                     add: 'যোগ',

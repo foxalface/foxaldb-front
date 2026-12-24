@@ -53,18 +53,21 @@ describe('schema merge diff contract', () => {
         expect(isChangeType('conflict')).toBe(false);
     });
 
-    it('locks the four entity categories', () => {
+    it('locks the six entity categories', () => {
         expect(ENTITY_CATEGORIES).toEqual([
             'table',
             'field',
             'relationship',
+            'index',
+            'check',
             'view',
         ]);
         expect(isEntityCategory('table')).toBe(true);
         expect(isEntityCategory('field')).toBe(true);
         expect(isEntityCategory('relationship')).toBe(true);
         expect(isEntityCategory('view')).toBe(true);
-        expect(isEntityCategory('index')).toBe(false);
+        expect(isEntityCategory('index')).toBe(true);
+        expect(isEntityCategory('check')).toBe(true);
         expect(isEntityCategory('custom_type')).toBe(false);
         expect(isEntityCategory('area')).toBe(false);
         expect(isEntityCategory('note')).toBe(false);
@@ -100,6 +103,11 @@ describe('schema merge diff contract', () => {
             after: { kind: 'table', schema: 'public', name: 'users' },
             changes: [],
             dependsOn: [],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
         } satisfies TableDiffOperation;
 
         expect(operation.identity).toEqual({
@@ -143,6 +151,11 @@ describe('schema merge diff contract', () => {
                 },
             ],
             dependsOn: ['table_modify_opaque'],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
         } satisfies FieldDiffOperation;
 
         expect(operation.changes[0]?.attribute).toBe('type');
@@ -188,6 +201,11 @@ describe('schema merge diff contract', () => {
                 },
             ],
             dependsOn: [],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
         } satisfies FieldDiffOperation;
 
         expect(operation.before?.name).toBe('name');
@@ -218,6 +236,11 @@ describe('schema merge diff contract', () => {
                 },
             ],
             dependsOn: ['field_modify_opaque'],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
         } satisfies RelationshipDiffOperation;
 
         expect(endpointFields(operation.identity)).toEqual(['user_id', 'id']);
@@ -256,6 +279,11 @@ describe('schema merge diff contract', () => {
             },
             changes: [],
             dependsOn: [],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
         } satisfies ViewDiffOperation;
 
         expect(operation.identity.kind).toBe('view');

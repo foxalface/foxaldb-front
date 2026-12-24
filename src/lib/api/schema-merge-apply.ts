@@ -116,6 +116,7 @@ export const applySchemaMerge = async (
             kind: request.source.kind,
         },
         selectedOperationIds: [...request.selectedOperationIds],
+        mergeContract: request.mergeContract,
         clientId: getClientId(),
         clientOperationId:
             request.clientOperationId ?? generateClientOperationId(),

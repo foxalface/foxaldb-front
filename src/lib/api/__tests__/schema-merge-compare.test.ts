@@ -60,6 +60,7 @@ const successBody = {
     baseContentHash: hash,
     baseUpdatedAt: null,
     viewsCompared: false,
+    mergeContract: 'index-check-v1',
     operations: [],
 };
 

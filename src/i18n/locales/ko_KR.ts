@@ -2462,7 +2462,53 @@ export const ko_KR: LanguageTranslation = {
                     table: '테이블',
                     field: '필드',
                     relationship: '관계',
+                    index: '인덱스',
+                    check: 'CHECK 제약 조건',
                     view: '뷰',
+                },
+                merge_disabled_empty: '병합할 변경을 하나 이상 선택하세요.',
+                merge_disabled_conflict:
+                    '병합하기 전에 선택한 충돌을 해결하세요.',
+                merge_disabled_conflicts_one:
+                    '병합하기 전에 충돌 {{count}}개를 해결해야 합니다.',
+                merge_disabled_conflicts_other:
+                    '병합하기 전에 충돌 {{count}}개를 해결해야 합니다.',
+                section_conflict: '이 범주에 해결해야 할 충돌이 있습니다.',
+                pk_confirm_title: '기본 키 변경 확인',
+                pk_confirm_description:
+                    '이 병합은 복합 기본 키를 줄이며 테이블 고유성 규칙을 바꿀 수 있습니다.',
+                pk_confirm_tables: '영향받는 테이블: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        '삭제가 꺼져 있어 기존 CHECK 제약 조건이 유지됩니다. 독립적인 추가일 때만 선택하세요.',
+                    ambiguous_index_replacement:
+                        '삭제가 꺼져 있어 기존 인덱스가 유지됩니다. 독립적인 추가일 때만 선택하세요.',
+                    invalid_check:
+                        '이 CHECK 식은 유효하지 않아 적용할 수 없습니다.',
+                    unresolved_check:
+                        '이 제약 조건이 사용하는 열을 확인할 수 없습니다.',
+                    check_resource_limit:
+                        '이 CHECK 식은 너무 커서 분석할 수 없으며 적용할 수 없습니다.',
+                    surviving_check_requires_deletion:
+                        '이 변경에는 CHECK 제약 조건 삭제가 필요합니다.',
+                    surviving_check_blocks_field_change:
+                        '유지되는 CHECK 제약 조건을 삭제할 수 없어 이 변경이 차단되었습니다.',
+                    unresolved_check_requires_deletion:
+                        '이 변경에는 확인되지 않은 CHECK 제약 조건 삭제가 필요합니다.',
+                    unresolved_check_blocks_field_change:
+                        '확인되지 않은 CHECK 제약 조건의 호환성을 입증할 수 없어 이 변경이 차단되었습니다.',
+                    unresolved_check_conflicts_with_field_change:
+                        '이 작업은 선택된 다른 변경과 호환되지 않습니다.',
+                    mutual_field_check:
+                        '이 새 필드 검사는 서로 의존하므로 둘 다 선택해야 합니다.',
+                    blocked_prerequisite: '이 변경은 차단된 작업에 의존합니다.',
+                    composite_primary_key_reduction:
+                        '이 변경은 복합 기본 키를 줄입니다.',
+                    composite_primary_key_change:
+                        '이 변경은 복합 기본 키를 수정합니다.',
+                    active_conflict:
+                        '이 작업은 선택된 다른 변경과 호환되지 않습니다.',
+                    blocked: '이 작업은 적용할 수 없습니다.',
                 },
                 change: {
                     add: '추가',

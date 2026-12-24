@@ -59,7 +59,16 @@ export const buildOperationSelectionGraph = (
 
 export const initialOperationSelection = (
     operations: readonly DiffOperation[]
-): Set<string> => new Set(operations.map((operation) => operation.id));
+): Set<string> =>
+    new Set(
+        operations
+            .filter(
+                (operation) =>
+                    operation.defaultSelected !== false &&
+                    operation.blocked !== true
+            )
+            .map((operation) => operation.id)
+    );
 
 export const selectedOperationIdsInCompareOrder = (
     selected: ReadonlySet<string>,
@@ -215,6 +224,10 @@ export const selectOperations = (
         }
 
         for (const id of reached) {
+            if (graph.byId.get(id)?.blocked === true) {
+                continue;
+            }
+
             next.add(id);
         }
     }

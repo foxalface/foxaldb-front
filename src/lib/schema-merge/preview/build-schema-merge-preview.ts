@@ -3,6 +3,8 @@ import type { DBDependency } from '@/lib/domain/db-dependency';
 import type { DBField } from '@/lib/domain/db-field';
 import type { DBRelationship } from '@/lib/domain/db-relationship';
 import type { DBTable } from '@/lib/domain/db-table';
+import type { DBIndex } from '@/lib/domain/db-index';
+import type { CheckIdentity } from '../diff-types';
 import { snapshotMergeBaseDiagram } from '../snapshot-merge-base-diagram';
 import type {
     AttributeChange,
@@ -17,9 +19,7 @@ import {
     applyFieldAttributeChange,
     applyRelationshipAttributeChange,
     applyTableAttributeChange,
-    checksFromSemanticChange,
     extractCustomTypeFromFieldTypeChange,
-    indexesFromSemanticChange,
 } from './apply-preview-attributes';
 import {
     fieldExistsOnTable,
@@ -90,61 +90,256 @@ const cloneTableFromIncoming = (
     };
 };
 
-const materializeAddedTableChildren = (
-    table: DBTable,
-    incoming: DBTable
-): void => {
-    const previewFieldIdByIncomingId = new Map<string, string>();
+const materializeAddedTableChildren = (table: DBTable): void => {
+    table.indexes = [];
+    table.checkConstraints = table.checkConstraints
+        ? []
+        : table.checkConstraints;
+};
 
-    for (const incomingField of incoming.fields) {
-        const previewField = table.fields.find(
-            (field) => field.name === incomingField.name
+const findPreviewTable = (
+    diagram: Diagram,
+    schema: string | null,
+    name: string,
+    registry: PreviewIdentityRegistry,
+    defaultSchema: string | null
+): DBTable | null => {
+    const tableId = registry.resolveTableOrViewId(
+        resolvePreviewSchema(schema, defaultSchema),
+        name
+    );
+
+    return tableId ? findTableByEntityId(diagram, tableId) : null;
+};
+
+const indexFieldsFromOperation = (operation: DiffOperation): string[] => {
+    const change = operation.changes.find(
+        (item) => item.attribute === 'fields'
+    );
+
+    if (Array.isArray(change?.after)) {
+        return change.after.filter(
+            (item): item is string => typeof item === 'string'
         );
-
-        if (previewField) {
-            previewFieldIdByIncomingId.set(incomingField.id, previewField.id);
-        }
     }
 
-    table.indexes = (incoming.indexes ?? []).flatMap((index) => {
+    return operation.category === 'index'
+        ? (operation.identity.fields ?? [])
+        : [];
+};
+
+const applyIndexOperations = (
+    diagram: Diagram,
+    selected: readonly DiffOperation[],
+    registry: PreviewIdentityRegistry,
+    defaultSchema: string | null
+): void => {
+    for (const operation of selected) {
+        if (operation.category !== 'index') {
+            continue;
+        }
+
+        const identity =
+            operation.type === 'rename'
+                ? operation.renameTo
+                : operation.identity;
+        const table = findPreviewTable(
+            diagram,
+            identity.schema,
+            identity.table,
+            registry,
+            defaultSchema
+        );
+
+        if (!table) {
+            continue;
+        }
+
+        if (operation.type === 'delete' && operation.entityId) {
+            table.indexes = table.indexes.filter(
+                (index) => index.id !== operation.entityId
+            );
+            continue;
+        }
+
         const fieldIds: string[] = [];
+        let missing = false;
 
-        for (const incomingFieldId of index.fieldIds) {
-            const previewFieldId =
-                previewFieldIdByIncomingId.get(incomingFieldId);
+        for (const name of indexFieldsFromOperation(operation)) {
+            const field = table.fields.find(
+                (candidate) => candidate.name === name
+            );
 
-            if (!previewFieldId) {
-                return [];
+            if (!field) {
+                missing = true;
+                break;
             }
 
-            fieldIds.push(previewFieldId);
+            fieldIds.push(field.id);
         }
 
-        if (fieldIds.length === 0) {
-            return [];
+        if (missing || fieldIds.length === 0) {
+            continue;
         }
 
-        return [
-            {
-                ...structuredClone(index),
-                id: previewIndexId(
-                    `${table.id}:${index.name}:${fieldIds.join(',')}`
+        const nameChange = operation.changes.find(
+            (change) => change.attribute === 'name'
+        );
+        const uniqueChange = operation.changes.find(
+            (change) => change.attribute === 'unique'
+        );
+        const typeChange = operation.changes.find(
+            (change) => change.attribute === 'type'
+        );
+        const commentChange = operation.changes.find(
+            (change) => change.attribute === 'comment'
+        );
+        const next: DBIndex = {
+            id:
+                operation.entityId ??
+                previewIndexId(
+                    `${table.id}:${identity.name}:${fieldIds.join(',')}`
                 ),
-                fieldIds,
+            name:
+                typeof nameChange?.after === 'string'
+                    ? nameChange.after
+                    : identity.name,
+            unique: uniqueChange
+                ? uniqueChange.after === true
+                : identity.unique === true,
+            fieldIds,
+            createdAt: 0,
+            type:
+                typeof typeChange?.after === 'string' && typeChange.after !== ''
+                    ? (typeChange.after as DBIndex['type'])
+                    : null,
+            isPrimaryKey: false,
+            comments:
+                typeof commentChange?.after === 'string'
+                    ? commentChange.after
+                    : null,
+        };
+
+        if (operation.type === 'add') {
+            table.indexes = [...table.indexes, next];
+            continue;
+        }
+
+        table.indexes = table.indexes.map((index) =>
+            index.id === operation.entityId
+                ? {
+                      ...index,
+                      ...next,
+                      id: index.id,
+                      createdAt: index.createdAt,
+                  }
+                : index
+        );
+    }
+};
+
+const applyCheckOperations = (
+    diagram: Diagram,
+    selected: readonly DiffOperation[],
+    registry: PreviewIdentityRegistry,
+    defaultSchema: string | null
+): void => {
+    for (const operation of selected) {
+        if (operation.category !== 'check') {
+            continue;
+        }
+
+        const identity = operation.identity as CheckIdentity;
+        const table = findPreviewTable(
+            diagram,
+            identity.schema,
+            identity.table,
+            registry,
+            defaultSchema
+        );
+
+        if (!table) {
+            continue;
+        }
+
+        if (operation.type === 'delete' && operation.entityId) {
+            table.checkConstraints = (table.checkConstraints ?? []).filter(
+                (check) => check.id !== operation.entityId
+            );
+            continue;
+        }
+
+        if (operation.type !== 'add') {
+            continue;
+        }
+
+        table.checkConstraints = [
+            ...(table.checkConstraints ?? []),
+            {
+                id: previewCheckId(
+                    `${table.id}:${identity.expression}:${identity.occurrence}`
+                ),
+                expression: identity.expression,
+                createdAt: 0,
             },
         ];
-    });
+    }
+};
 
-    table.checkConstraints = incoming.checkConstraints
-        ? incoming.checkConstraints
-              .filter((check) => check.expression.trim().length > 0)
-              .map((check, index) => ({
-                  ...structuredClone(check),
-                  id: previewCheckId(
-                      `${table.id}:${check.expression}:${index}`
-                  ),
-              }))
-        : incoming.checkConstraints;
+const primaryKeyFieldIds = (table: DBTable): string[] =>
+    table.fields.filter((field) => field.primaryKey).map((field) => field.id);
+
+const syncPreviewPrimaryKeyIndexes = (
+    diagram: Diagram,
+    initialPrimaryKeyFieldIds: ReadonlyMap<string, readonly string[]>
+): void => {
+    for (const table of diagram.tables ?? []) {
+        const pkFieldIds = primaryKeyFieldIds(table);
+        const initial = initialPrimaryKeyFieldIds.get(table.id);
+
+        if (
+            initial &&
+            initial.length === pkFieldIds.length &&
+            initial.every((id, index) => id === pkFieldIds[index])
+        ) {
+            continue;
+        }
+        const existing = table.indexes.find((index) => index.isPrimaryKey);
+
+        if (pkFieldIds.length === 0) {
+            if (existing) {
+                table.indexes = table.indexes.filter(
+                    (index) => !index.isPrimaryKey
+                );
+            }
+            continue;
+        }
+
+        if (existing) {
+            if (
+                existing.fieldIds.length === pkFieldIds.length &&
+                existing.fieldIds.every((id, index) => id === pkFieldIds[index])
+            ) {
+                continue;
+            }
+
+            existing.fieldIds = pkFieldIds;
+            existing.unique = true;
+            continue;
+        }
+
+        table.indexes = [
+            ...table.indexes,
+            {
+                id: previewIndexId(`${table.id}:pk`),
+                name: 'pk',
+                unique: true,
+                fieldIds: pkFieldIds,
+                createdAt: 0,
+                isPrimaryKey: true,
+            },
+        ];
+    }
 };
 
 const isJsonRecord = (
@@ -252,19 +447,6 @@ const applyTableCollectionChanges = (
     defaultSchema: string | null
 ): void => {
     for (const change of changes) {
-        if (change.attribute === 'indexes') {
-            table.indexes = indexesFromSemanticChange(table, change.after);
-            continue;
-        }
-
-        if (change.attribute === 'checks') {
-            table.checkConstraints = checksFromSemanticChange(
-                table.id,
-                change.after
-            );
-            continue;
-        }
-
         if (change.attribute === 'dependencies') {
             replaceTableDependencies(
                 diagram,
@@ -418,11 +600,96 @@ const byCategoryThenId = (
     return left.id.localeCompare(right.id);
 };
 
+const incomingFieldOrder = (
+    table: DBTable,
+    incomingDiagram: Diagram,
+    defaultSchema: string | null
+): Map<string, number> => {
+    const incoming = table.isView
+        ? findIncomingView(
+              incomingDiagram,
+              {
+                  kind: 'view',
+                  schema: table.schema ?? null,
+                  name: table.name,
+              },
+              defaultSchema
+          )
+        : findIncomingTable(
+              incomingDiagram,
+              {
+                  kind: 'table',
+                  schema: table.schema ?? null,
+                  name: table.name,
+              },
+              defaultSchema
+          );
+    const order = new Map<string, number>();
+
+    incoming?.fields.forEach((field, index) => {
+        order.set(field.name, index);
+    });
+
+    return order;
+};
+
+const compareIncomingFieldOrder = (
+    left: DBField,
+    right: DBField,
+    order: Map<string, number>
+): number =>
+    (order.get(left.name) ?? Number.MAX_SAFE_INTEGER) -
+    (order.get(right.name) ?? Number.MAX_SAFE_INTEGER);
+
+const orderPreviewFields = (
+    diagram: Diagram,
+    baseDiagram: Diagram,
+    incomingDiagram: Diagram,
+    addedPreviewIds: readonly string[],
+    defaultSchema: string | null
+): void => {
+    const addedIds = new Set(addedPreviewIds);
+    const baseTables = new Map(
+        (baseDiagram.tables ?? []).map((table) => [table.id, table])
+    );
+
+    for (const table of diagram.tables ?? []) {
+        const order = incomingFieldOrder(table, incomingDiagram, defaultSchema);
+
+        if (addedIds.has(table.id)) {
+            table.fields = [...table.fields].sort((left, right) =>
+                compareIncomingFieldOrder(left, right, order)
+            );
+            continue;
+        }
+
+        const originalIds = new Set(
+            (baseTables.get(table.id)?.fields ?? []).map((field) => field.id)
+        );
+        const surviving = table.fields.filter((field) =>
+            originalIds.has(field.id)
+        );
+        const added = table.fields
+            .filter((field) => !originalIds.has(field.id))
+            .sort((left, right) =>
+                compareIncomingFieldOrder(left, right, order)
+            );
+
+        table.fields = [...surviving, ...added];
+    }
+};
+
 export const buildSchemaMergePreview = (
     input: BuildSchemaMergePreviewInput
 ): SchemaMergePreviewResult => {
     const diagram = snapshotMergeBaseDiagram(input.baseDiagram);
     const decorations = emptyMergePreviewDecorations();
+    const initialPrimaryKeyFieldIds = new Map(
+        (diagram.tables ?? []).map((table) => [
+            table.id,
+            primaryKeyFieldIds(table),
+        ])
+    );
 
     if (input.selectedOperationIds.size === 0) {
         return { diagram, decorations };
@@ -677,7 +944,7 @@ export const buildSchemaMergePreview = (
         const table = findTableByEntityId(diagram, tableId);
 
         if (table) {
-            materializeAddedTableChildren(table, incoming);
+            materializeAddedTableChildren(table);
             projectAddedTableDependencies(
                 diagram,
                 input.incomingDiagram,
@@ -891,6 +1158,20 @@ export const buildSchemaMergePreview = (
         }
     }
 
+    applyIndexOperations(
+        diagram,
+        selected,
+        identityRegistry,
+        input.defaultSchema
+    );
+    applyCheckOperations(
+        diagram,
+        selected,
+        identityRegistry,
+        input.defaultSchema
+    );
+    syncPreviewPrimaryKeyIndexes(diagram, initialPrimaryKeyFieldIds);
+
     for (const operation of deletes) {
         if (operation.category === 'table' || operation.category === 'view') {
             if (!operation.entityId) {
@@ -957,6 +1238,14 @@ export const buildSchemaMergePreview = (
             );
         }
     }
+
+    orderPreviewFields(
+        diagram,
+        input.baseDiagram,
+        input.incomingDiagram,
+        addedPreviewIds,
+        input.defaultSchema
+    );
 
     for (const tableId of addedPreviewIds) {
         const table = findTableByEntityId(diagram, tableId);

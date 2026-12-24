@@ -1,6 +1,13 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { AlertCircle, AlertTriangle } from 'lucide-react';
 import { Checkbox } from '@/components/checkbox/checkbox';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/tooltip/tooltip';
 import type { DiffOperation } from '@/lib/schema-merge/diff-types';
 import { formatMergeOperationDetail } from './format-merge-change';
 import type { MergeText } from './format-merge-change';
@@ -18,6 +25,10 @@ export const MergeResultRow: React.FC<{
     labelContext: MergeLabelContext;
     text: MergeText;
     disabled?: boolean;
+    status?: {
+        severity: 'blocked' | 'conflict' | 'warning';
+        message: string;
+    } | null;
     highlighted?: boolean;
     onHighlight?: () => void;
     onClearHighlight?: () => void;
@@ -29,6 +40,7 @@ export const MergeResultRow: React.FC<{
     labelContext,
     text,
     disabled = false,
+    status = null,
     highlighted = false,
     onHighlight,
     onClearHighlight,
@@ -84,6 +96,38 @@ export const MergeResultRow: React.FC<{
                 </p>
                 {operation.type === 'modify' && detail ? (
                     <MergeOperationDetailInfo detail={detail} text={text} />
+                ) : null}
+                {status ? (
+                    <TooltipProvider delayDuration={0}>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <button
+                                    type="button"
+                                    className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm"
+                                    aria-label={status.message}
+                                    data-testid={`merge-result-status-${operation.id}`}
+                                    onPointerDown={(event) => {
+                                        event.stopPropagation();
+                                    }}
+                                >
+                                    {status.severity === 'conflict' ? (
+                                        <AlertCircle
+                                            className="size-3.5 text-destructive"
+                                            aria-hidden="true"
+                                        />
+                                    ) : (
+                                        <AlertTriangle
+                                            className="size-3.5 text-amber-600 dark:text-amber-500"
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                </button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top">
+                                {status.message}
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
                 ) : null}
             </div>
         </div>

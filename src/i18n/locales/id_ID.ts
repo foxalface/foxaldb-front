@@ -2478,7 +2478,56 @@ export const id_ID: LanguageTranslation = {
                     table: 'Tabel',
                     field: 'Kolom',
                     relationship: 'Relasi',
+                    index: 'Indeks',
+                    check: 'Batasan CHECK',
                     view: 'Tampilan',
+                },
+                merge_disabled_empty:
+                    'Pilih setidaknya satu perubahan untuk digabung.',
+                merge_disabled_conflict:
+                    'Selesaikan konflik yang dipilih sebelum menggabungkan.',
+                merge_disabled_conflicts_one:
+                    '{{count}} konflik harus diselesaikan sebelum menggabungkan.',
+                merge_disabled_conflicts_other:
+                    '{{count}} konflik harus diselesaikan sebelum menggabungkan.',
+                section_conflict:
+                    'Kategori ini berisi konflik yang harus diselesaikan.',
+                pk_confirm_title: 'Konfirmasi perubahan kunci utama',
+                pk_confirm_description:
+                    'Penggabungan ini mengurangi kunci utama gabungan dan dapat mengubah aturan keunikan tabel.',
+                pk_confirm_tables: 'Tabel yang terdampak: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'Batasan CHECK yang ada tetap karena penghapusan dinonaktifkan. Pilih penambahan ini hanya jika independen.',
+                    ambiguous_index_replacement:
+                        'Indeks yang ada tetap karena penghapusan dinonaktifkan. Pilih penambahan ini hanya jika independen.',
+                    invalid_check:
+                        'Ekspresi CHECK ini tidak valid dan tidak dapat diterapkan.',
+                    unresolved_check:
+                        'Kolom yang digunakan batasan ini tidak dapat ditentukan.',
+                    check_resource_limit:
+                        'Ekspresi CHECK ini terlalu besar untuk dianalisis dan tidak dapat diterapkan.',
+                    surviving_check_requires_deletion:
+                        'Perubahan ini memerlukan penghapusan batasan CHECK.',
+                    surviving_check_blocks_field_change:
+                        'Perubahan ini diblokir karena batasan CHECK yang tersisa tidak dapat dihapus.',
+                    unresolved_check_requires_deletion:
+                        'Perubahan ini memerlukan penghapusan batasan CHECK yang belum terselesaikan.',
+                    unresolved_check_blocks_field_change:
+                        'Perubahan ini diblokir karena batasan CHECK yang belum terselesaikan tidak dapat dibuktikan kompatibel.',
+                    unresolved_check_conflicts_with_field_change:
+                        'Operasi ini tidak kompatibel dengan perubahan lain yang dipilih.',
+                    mutual_field_check:
+                        'Pemeriksaan bidang baru ini saling bergantung dan keduanya harus dipilih.',
+                    blocked_prerequisite:
+                        'Perubahan ini bergantung pada operasi yang diblokir.',
+                    composite_primary_key_reduction:
+                        'Perubahan ini mengurangi kunci utama gabungan.',
+                    composite_primary_key_change:
+                        'Perubahan ini mengubah kunci utama gabungan.',
+                    active_conflict:
+                        'Operasi ini tidak kompatibel dengan perubahan lain yang dipilih.',
+                    blocked: 'Operasi ini tidak dapat diterapkan.',
                 },
                 change: {
                     add: 'Tambah',

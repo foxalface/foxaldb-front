@@ -2280,7 +2280,47 @@ export const zh_TW: LanguageTranslation = {
                     table: '資料表',
                     field: '欄位',
                     relationship: '關聯',
+                    index: '索引',
+                    check: 'CHECK 條件約束',
                     view: '檢視',
+                },
+                merge_disabled_empty: '請至少選擇一項要合併的變更。',
+                merge_disabled_conflict: '合併前請先解決所選衝突。',
+                merge_disabled_conflicts_one:
+                    '合併前必須解決 {{count}} 個衝突。',
+                merge_disabled_conflicts_other:
+                    '合併前必須解決 {{count}} 個衝突。',
+                section_conflict: '此類別包含必須解決的衝突。',
+                pk_confirm_title: '確認主鍵變更',
+                pk_confirm_description:
+                    '此次合併會縮小複合主鍵，並可能改變資料表的唯一性規則。',
+                pk_confirm_tables: '受影響的資料表：{{tables}}。',
+                warnings: {
+                    ambiguous_check_replacement:
+                        '由於刪除已關閉，現有 CHECK 條件約束會保留。僅在該新增獨立時才選擇它。',
+                    ambiguous_index_replacement:
+                        '由於刪除已關閉，現有索引會保留。僅在該新增獨立時才選擇它。',
+                    invalid_check: '此 CHECK 運算式無效，無法套用。',
+                    unresolved_check: '無法判斷此條件約束使用的欄位。',
+                    check_resource_limit:
+                        '此 CHECK 運算式過大，無法分析，因此無法套用。',
+                    surviving_check_requires_deletion:
+                        '此變更需要刪除一個 CHECK 條件約束。',
+                    surviving_check_blocks_field_change:
+                        '由於無法刪除仍保留的 CHECK 條件約束，此變更已被封鎖。',
+                    unresolved_check_requires_deletion:
+                        '此變更需要刪除一個未解析的 CHECK 條件約束。',
+                    unresolved_check_blocks_field_change:
+                        '由於無法證明未解析的 CHECK 條件約束相容，此變更已被封鎖。',
+                    unresolved_check_conflicts_with_field_change:
+                        '此操作與另一項已選變更不相容。',
+                    mutual_field_check:
+                        '這些新的欄位檢查互相依賴，必須同時選取。',
+                    blocked_prerequisite: '此變更依賴被封鎖的操作。',
+                    composite_primary_key_reduction: '此變更會縮小複合主鍵。',
+                    composite_primary_key_change: '此變更會修改複合主鍵。',
+                    active_conflict: '此操作與另一項已選變更不相容。',
+                    blocked: '此操作無法套用。',
                 },
                 change: {
                     add: '新增',

@@ -1,0 +1,537 @@
+{
+    "baseContentHash": "8eaa24c8fe7361b498f23329e7943a93ef02fd92a6907d46252bd68b5e45ea77",
+    "baseUpdatedAt": "2026-12-24T16:24:30.000000Z",
+    "viewsCompared": true,
+    "mergeContract": "index-check-v1",
+    "operations": [
+        {
+            "id": "table_add_fae7b2d6c3829d954bfcfa83631059b761b58d3e51c515eabc264ec5d0c66a07",
+            "category": "table",
+            "type": "add",
+            "entityId": null,
+            "identity": {
+                "kind": "table",
+                "schema": "public",
+                "name": "products"
+            },
+            "renameTo": null,
+            "before": null,
+            "after": {
+                "kind": "table",
+                "schema": "public",
+                "name": "products"
+            },
+            "changes": [],
+            "dependsOn": [],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": true,
+            "blocked": false,
+            "warnings": []
+        },
+        {
+            "id": "field_rename_23dc8f6f6cc78319b583e62c264454a0de4652d9dbc3a12cea038626400258a3",
+            "category": "field",
+            "type": "rename",
+            "entityId": "inks08qkxdu78xui8meim9789",
+            "identity": {
+                "kind": "field",
+                "schema": "public",
+                "table": "rates",
+                "name": "price"
+            },
+            "renameTo": {
+                "kind": "field",
+                "schema": "public",
+                "table": "rates",
+                "name": "amount"
+            },
+            "before": {
+                "kind": "field",
+                "schema": "public",
+                "table": "rates",
+                "name": "price"
+            },
+            "after": {
+                "kind": "field",
+                "schema": "public",
+                "table": "rates",
+                "name": "amount"
+            },
+            "changes": [],
+            "dependsOn": [],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": false,
+            "blocked": true,
+            "warnings": [
+                "surviving_check_requires_deletion"
+            ]
+        },
+        {
+            "id": "field_add_135b7acca4247790d474db7f58e28394954553d5ffd78b933e0c99f14fccd283",
+            "category": "field",
+            "type": "add",
+            "entityId": null,
+            "identity": {
+                "kind": "field",
+                "schema": "public",
+                "table": "products",
+                "name": "discount"
+            },
+            "renameTo": null,
+            "before": null,
+            "after": {
+                "kind": "field",
+                "schema": "public",
+                "table": "products",
+                "name": "discount"
+            },
+            "changes": [],
+            "dependsOn": [
+                "table_add_fae7b2d6c3829d954bfcfa83631059b761b58d3e51c515eabc264ec5d0c66a07"
+            ],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": true,
+            "blocked": false,
+            "warnings": []
+        },
+        {
+            "id": "field_add_4bbf2f70c68387d64dd1f23e628edfd5bbdd325c58995e6c899bc08597adb9aa",
+            "category": "field",
+            "type": "add",
+            "entityId": null,
+            "identity": {
+                "kind": "field",
+                "schema": "public",
+                "table": "products",
+                "name": "id"
+            },
+            "renameTo": null,
+            "before": null,
+            "after": {
+                "kind": "field",
+                "schema": "public",
+                "table": "products",
+                "name": "id"
+            },
+            "changes": [],
+            "dependsOn": [
+                "table_add_fae7b2d6c3829d954bfcfa83631059b761b58d3e51c515eabc264ec5d0c66a07"
+            ],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": true,
+            "blocked": false,
+            "warnings": []
+        },
+        {
+            "id": "field_add_c1b1bed790a30c248d49fca4b1ea5ed81a8b67c4173090ecb897549172674ff3",
+            "category": "field",
+            "type": "add",
+            "entityId": null,
+            "identity": {
+                "kind": "field",
+                "schema": "public",
+                "table": "products",
+                "name": "price"
+            },
+            "renameTo": null,
+            "before": null,
+            "after": {
+                "kind": "field",
+                "schema": "public",
+                "table": "products",
+                "name": "price"
+            },
+            "changes": [],
+            "dependsOn": [
+                "table_add_fae7b2d6c3829d954bfcfa83631059b761b58d3e51c515eabc264ec5d0c66a07"
+            ],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": true,
+            "blocked": false,
+            "warnings": []
+        },
+        {
+            "id": "field_add_560b981d7682e6cb11cad3f1098645653ac1005ef5a5c68892398e8827df3cca",
+            "category": "field",
+            "type": "add",
+            "entityId": null,
+            "identity": {
+                "kind": "field",
+                "schema": "public",
+                "table": "products",
+                "name": "warehouse_id"
+            },
+            "renameTo": null,
+            "before": null,
+            "after": {
+                "kind": "field",
+                "schema": "public",
+                "table": "products",
+                "name": "warehouse_id"
+            },
+            "changes": [],
+            "dependsOn": [
+                "table_add_fae7b2d6c3829d954bfcfa83631059b761b58d3e51c515eabc264ec5d0c66a07"
+            ],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": true,
+            "blocked": false,
+            "warnings": []
+        },
+        {
+            "id": "field_modify_ffcc4d44d79cd57a059bbbc17be59bef0650ef14e7766ad0aea94b6c19d2500d",
+            "category": "field",
+            "type": "modify",
+            "entityId": "wcwmkfh0zj23i0nshc7d4mqus",
+            "identity": {
+                "kind": "field",
+                "schema": "public",
+                "table": "memberships",
+                "name": "tenant_id"
+            },
+            "renameTo": null,
+            "before": {
+                "kind": "field",
+                "schema": "public",
+                "table": "memberships",
+                "name": "tenant_id"
+            },
+            "after": {
+                "kind": "field",
+                "schema": "public",
+                "table": "memberships",
+                "name": "tenant_id"
+            },
+            "changes": [
+                {
+                    "attribute": "primaryKey",
+                    "before": true,
+                    "after": false
+                }
+            ],
+            "dependsOn": [],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": true,
+            "blocked": false,
+            "warnings": [
+                "composite_primary_key_reduction"
+            ]
+        },
+        {
+            "id": "field_modify_d3f51d872f39978721750ae3e3d0fec7df17c8694391bc69b238325fe31d42fc",
+            "category": "field",
+            "type": "modify",
+            "entityId": "fogibe5orc7xh3v1kfr6dnqj7",
+            "identity": {
+                "kind": "field",
+                "schema": "public",
+                "table": "memberships",
+                "name": "user_id"
+            },
+            "renameTo": null,
+            "before": {
+                "kind": "field",
+                "schema": "public",
+                "table": "memberships",
+                "name": "user_id"
+            },
+            "after": {
+                "kind": "field",
+                "schema": "public",
+                "table": "memberships",
+                "name": "user_id"
+            },
+            "changes": [
+                {
+                    "attribute": "unique",
+                    "before": false,
+                    "after": true
+                }
+            ],
+            "dependsOn": [],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": true,
+            "blocked": false,
+            "warnings": []
+        },
+        {
+            "id": "relationship_add_287c744f4e19fcbedcdbfebf4648f39ebaba1c0d42a1bac5579a1565e3fe3e8e",
+            "category": "relationship",
+            "type": "add",
+            "entityId": null,
+            "identity": {
+                "kind": "relationship",
+                "source": {
+                    "schema": "public",
+                    "table": "warehouses",
+                    "field": "id"
+                },
+                "target": {
+                    "schema": "public",
+                    "table": "products",
+                    "field": "warehouse_id"
+                }
+            },
+            "renameTo": null,
+            "before": null,
+            "after": {
+                "kind": "relationship",
+                "name": "fk_products_warehouse_id_warehouses"
+            },
+            "changes": [],
+            "dependsOn": [
+                "table_add_fae7b2d6c3829d954bfcfa83631059b761b58d3e51c515eabc264ec5d0c66a07",
+                "field_add_560b981d7682e6cb11cad3f1098645653ac1005ef5a5c68892398e8827df3cca"
+            ],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": true,
+            "blocked": false,
+            "warnings": []
+        },
+        {
+            "id": "index_rename_334e487b8d62e9ee947834b706cb05a0cb21244f40ba1ebb092a6fd202e8c231",
+            "category": "index",
+            "type": "rename",
+            "entityId": "5diqkmakcw2aa61pnqtv4kt6n",
+            "identity": {
+                "kind": "index",
+                "schema": "public",
+                "table": "warehouses",
+                "parentKind": "table",
+                "name": "idx_old_code"
+            },
+            "renameTo": {
+                "kind": "index",
+                "schema": "public",
+                "table": "warehouses",
+                "parentKind": "table",
+                "name": "idx_warehouse_code"
+            },
+            "before": {
+                "kind": "index",
+                "schema": "public",
+                "table": "warehouses",
+                "name": "idx_old_code"
+            },
+            "after": {
+                "kind": "index",
+                "schema": "public",
+                "table": "warehouses",
+                "name": "idx_warehouse_code"
+            },
+            "changes": [
+                {
+                    "attribute": "name",
+                    "before": "idx_old_code",
+                    "after": "idx_warehouse_code"
+                }
+            ],
+            "dependsOn": [],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": true,
+            "blocked": false,
+            "warnings": []
+        },
+        {
+            "id": "index_add_b11b98f6f1316ac306f73eebfb364bd6b542b91a626dd28e2a89beb35a9ef0c5",
+            "category": "index",
+            "type": "add",
+            "entityId": null,
+            "identity": {
+                "kind": "index",
+                "schema": "public",
+                "table": "products",
+                "parentKind": "table",
+                "name": "idx_products_price_discount"
+            },
+            "renameTo": null,
+            "before": null,
+            "after": {
+                "kind": "index",
+                "schema": "public",
+                "table": "products",
+                "name": "idx_products_price_discount"
+            },
+            "changes": [
+                {
+                    "attribute": "name",
+                    "before": null,
+                    "after": "idx_products_price_discount"
+                },
+                {
+                    "attribute": "unique",
+                    "before": null,
+                    "after": false
+                },
+                {
+                    "attribute": "type",
+                    "before": null,
+                    "after": null
+                },
+                {
+                    "attribute": "fields",
+                    "before": null,
+                    "after": [
+                        "price",
+                        "discount"
+                    ]
+                },
+                {
+                    "attribute": "comment",
+                    "before": null,
+                    "after": null
+                }
+            ],
+            "dependsOn": [
+                "table_add_fae7b2d6c3829d954bfcfa83631059b761b58d3e51c515eabc264ec5d0c66a07",
+                "field_add_135b7acca4247790d474db7f58e28394954553d5ffd78b933e0c99f14fccd283",
+                "field_add_c1b1bed790a30c248d49fca4b1ea5ed81a8b67c4173090ecb897549172674ff3"
+            ],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": true,
+            "blocked": false,
+            "warnings": []
+        },
+        {
+            "id": "check_add_9cdcdedfbeb259283195ca4e0ae8c8255c11b50d1d41678e3b63cf97f5454b51",
+            "category": "check",
+            "type": "add",
+            "entityId": null,
+            "identity": {
+                "kind": "check",
+                "schema": "public",
+                "table": "inventory",
+                "parentKind": "table",
+                "expression": "quantity >= 0",
+                "occurrence": 0
+            },
+            "renameTo": null,
+            "before": null,
+            "after": {
+                "kind": "check",
+                "schema": "public",
+                "table": "inventory",
+                "name": "quantity >= 0"
+            },
+            "changes": [],
+            "dependsOn": [],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": false,
+            "blocked": false,
+            "warnings": [
+                "ambiguous_check_replacement"
+            ]
+        },
+        {
+            "id": "check_add_4a6693f89e17ded64f07957a1bac861f406589d1079b7d516d1c70547a768ab5",
+            "category": "check",
+            "type": "add",
+            "entityId": null,
+            "identity": {
+                "kind": "check",
+                "schema": "public",
+                "table": "products",
+                "parentKind": "table",
+                "expression": "COALESCE(discount, 0) <= price",
+                "occurrence": 0
+            },
+            "renameTo": null,
+            "before": null,
+            "after": {
+                "kind": "check",
+                "schema": "public",
+                "table": "products",
+                "name": "COALESCE(discount, 0) <= price"
+            },
+            "changes": [],
+            "dependsOn": [
+                "table_add_fae7b2d6c3829d954bfcfa83631059b761b58d3e51c515eabc264ec5d0c66a07",
+                "field_add_135b7acca4247790d474db7f58e28394954553d5ffd78b933e0c99f14fccd283",
+                "field_add_c1b1bed790a30c248d49fca4b1ea5ed81a8b67c4173090ecb897549172674ff3"
+            ],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": true,
+            "blocked": false,
+            "warnings": []
+        },
+        {
+            "id": "check_add_975f5efc48bc6cdc75a257b75e7933ef6e9f1ccb24a50c9a3ad038503b5d3af9",
+            "category": "check",
+            "type": "add",
+            "entityId": null,
+            "identity": {
+                "kind": "check",
+                "schema": "public",
+                "table": "products",
+                "parentKind": "table",
+                "expression": "price > 0",
+                "occurrence": 0
+            },
+            "renameTo": null,
+            "before": null,
+            "after": {
+                "kind": "check",
+                "schema": "public",
+                "table": "products",
+                "name": "price > 0"
+            },
+            "changes": [],
+            "dependsOn": [
+                "table_add_fae7b2d6c3829d954bfcfa83631059b761b58d3e51c515eabc264ec5d0c66a07",
+                "field_add_c1b1bed790a30c248d49fca4b1ea5ed81a8b67c4173090ecb897549172674ff3"
+            ],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": true,
+            "blocked": false,
+            "warnings": []
+        },
+        {
+            "id": "check_add_88c27a77d786c51d68ada53bf95fb38c17fb4c01477988b1ae026c79c354cd3c",
+            "category": "check",
+            "type": "add",
+            "entityId": null,
+            "identity": {
+                "kind": "check",
+                "schema": "public",
+                "table": "rates",
+                "parentKind": "table",
+                "expression": "amount > 0",
+                "occurrence": 0
+            },
+            "renameTo": null,
+            "before": null,
+            "after": {
+                "kind": "check",
+                "schema": "public",
+                "table": "rates",
+                "name": "amount > 0"
+            },
+            "changes": [],
+            "dependsOn": [
+                "field_rename_23dc8f6f6cc78319b583e62c264454a0de4652d9dbc3a12cea038626400258a3"
+            ],
+            "conflictsWith": [],
+            "requiresSelected": [],
+            "defaultSelected": false,
+            "blocked": true,
+            "warnings": [
+                "ambiguous_check_replacement",
+                "blocked_prerequisite"
+            ]
+        }
+    ]
+}

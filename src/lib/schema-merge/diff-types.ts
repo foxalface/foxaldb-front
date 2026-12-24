@@ -16,8 +16,12 @@ export const ENTITY_CATEGORIES = [
     'table',
     'field',
     'relationship',
+    'index',
+    'check',
     'view',
 ] as const;
+
+export const SCHEMA_MERGE_CONTRACT = 'index-check-v1';
 
 export type EntityCategory = (typeof ENTITY_CATEGORIES)[number];
 
@@ -100,11 +104,34 @@ export interface RelationshipIdentity {
     target: RelationshipEndpointIdentity;
 }
 
+export interface IndexIdentity {
+    kind: 'index';
+    schema: string | null;
+    table: string;
+    parentKind: 'table' | 'view';
+    name: string;
+    fields?: string[];
+    unique?: boolean;
+    type?: string | null;
+    occurrence?: number;
+}
+
+export interface CheckIdentity {
+    kind: 'check';
+    schema: string | null;
+    table: string;
+    parentKind: 'table' | 'view';
+    expression: string;
+    occurrence: number;
+}
+
 export type SemanticIdentity =
     | TableIdentity
     | ViewIdentity
     | FieldIdentity
-    | RelationshipIdentity;
+    | RelationshipIdentity
+    | IndexIdentity
+    | CheckIdentity;
 
 export interface TableSummary {
     kind: 'table';
@@ -130,11 +157,27 @@ export interface RelationshipSummary {
     name: string | null;
 }
 
+export interface IndexSummary {
+    kind: 'index';
+    schema: string | null;
+    table: string;
+    name: string;
+}
+
+export interface CheckSummary {
+    kind: 'check';
+    schema: string | null;
+    table: string;
+    name: string;
+}
+
 export type DiffSummary =
     | TableSummary
     | ViewSummary
     | FieldSummary
-    | RelationshipSummary;
+    | RelationshipSummary
+    | IndexSummary
+    | CheckSummary;
 
 interface DiffOperationBase<
     TCategory extends EntityCategory,
@@ -148,6 +191,11 @@ interface DiffOperationBase<
     after: TSummary | null;
     changes: AttributeChange[];
     dependsOn: string[];
+    conflictsWith: string[];
+    requiresSelected: string[];
+    defaultSelected: boolean;
+    blocked: boolean;
+    warnings: string[];
 }
 
 type AddOperation = {
@@ -196,10 +244,26 @@ export type RelationshipDiffOperation = DiffOperationBase<
 > &
     (AddOperation | UpdateOperation);
 
+export type IndexDiffOperation = DiffOperationBase<
+    'index',
+    IndexIdentity,
+    IndexSummary
+> &
+    (AddOperation | UpdateOperation | RenameOperation<IndexIdentity>);
+
+export type CheckDiffOperation = DiffOperationBase<
+    'check',
+    CheckIdentity,
+    CheckSummary
+> &
+    (AddOperation | UpdateOperation);
+
 export type DiffOperation =
     | TableDiffOperation
     | FieldDiffOperation
     | RelationshipDiffOperation
+    | IndexDiffOperation
+    | CheckDiffOperation
     | ViewDiffOperation;
 
 export const relationshipIdentity = (

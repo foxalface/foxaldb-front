@@ -2520,7 +2520,55 @@ export const ja: LanguageTranslation = {
                     table: 'テーブル',
                     field: 'フィールド',
                     relationship: 'リレーション',
+                    index: 'インデックス',
+                    check: 'CHECK 制約',
                     view: 'ビュー',
+                },
+                merge_disabled_empty:
+                    'マージする変更を少なくとも 1 つ選択してください。',
+                merge_disabled_conflict:
+                    'マージする前に選択中の競合を解消してください。',
+                merge_disabled_conflicts_one:
+                    'マージする前に {{count}} 件の競合を解消する必要があります。',
+                merge_disabled_conflicts_other:
+                    'マージする前に {{count}} 件の競合を解消する必要があります。',
+                section_conflict:
+                    'このカテゴリには解消が必要な競合があります。',
+                pk_confirm_title: '主キーの変更を確認',
+                pk_confirm_description:
+                    'このマージは複合主キーを縮小し、テーブルの一意性ルールを変える可能性があります。',
+                pk_confirm_tables: '対象テーブル: {{tables}}。',
+                warnings: {
+                    ambiguous_check_replacement:
+                        '削除が無効なため、既存の CHECK 制約は残ります。独立した追加である場合のみ選択してください。',
+                    ambiguous_index_replacement:
+                        '削除が無効なため、既存のインデックスは残ります。独立した追加である場合のみ選択してください。',
+                    invalid_check: 'この CHECK 式は無効なため適用できません。',
+                    unresolved_check:
+                        'この制約が使用する列を特定できませんでした。',
+                    check_resource_limit:
+                        'この CHECK 式は大きすぎて解析できず、適用できません。',
+                    surviving_check_requires_deletion:
+                        'この変更には CHECK 制約の削除が必要です。',
+                    surviving_check_blocks_field_change:
+                        '残っている CHECK 制約を削除できないため、この変更はブロックされています。',
+                    unresolved_check_requires_deletion:
+                        'この変更には未解決の CHECK 制約の削除が必要です。',
+                    unresolved_check_blocks_field_change:
+                        '未解決の CHECK 制約の互換性を確認できないため、この変更はブロックされています。',
+                    unresolved_check_conflicts_with_field_change:
+                        'この操作は選択中の別の変更と両立しません。',
+                    mutual_field_check:
+                        'これらの新しいフィールド検査は相互に依存しており、両方を選択する必要があります。',
+                    blocked_prerequisite:
+                        'この変更はブロックされた操作に依存しています。',
+                    composite_primary_key_reduction:
+                        'この変更は複合主キーを縮小します。',
+                    composite_primary_key_change:
+                        'この変更は複合主キーを変更します。',
+                    active_conflict:
+                        'この操作は選択中の別の変更と両立しません。',
+                    blocked: 'この操作は適用できません。',
                 },
                 change: {
                     add: '追加',

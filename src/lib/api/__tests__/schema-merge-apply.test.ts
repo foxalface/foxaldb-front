@@ -81,7 +81,14 @@ const successBody = {
     appliedOperationIds: ['second', 'first'],
     summary: {
         selected: 1,
-        categories: { table: 1, field: 0, relationship: 0, view: 0 },
+        categories: {
+            table: 1,
+            field: 0,
+            relationship: 0,
+            index: 0,
+            check: 0,
+            view: 0,
+        },
         types: { add: 1, modify: 0, rename: 0, delete: 0 },
     },
 };
@@ -101,6 +108,7 @@ describe('applySchemaMerge', () => {
             includeDeletions: false,
             source: { kind: 'sql' },
             selectedOperationIds: ['second', 'first'],
+            mergeContract: 'index-check-v1',
         });
 
         expect(apiRequestMock).toHaveBeenCalledWith(
@@ -113,6 +121,7 @@ describe('applySchemaMerge', () => {
                     includeDeletions: false,
                     source: { kind: 'sql' },
                     selectedOperationIds: ['second', 'first'],
+                    mergeContract: 'index-check-v1',
                     clientId: 'client-1',
                     clientOperationId: expect.any(String),
                 },
@@ -128,6 +137,7 @@ describe('applySchemaMerge', () => {
             'clientOperationId',
             'includeDeletions',
             'incomingDiagram',
+            'mergeContract',
             'selectedOperationIds',
             'source',
         ]);
@@ -164,6 +174,7 @@ describe('applySchemaMerge', () => {
                 includeDeletions: false,
                 source: { kind: 'sql' },
                 selectedOperationIds: ['first'],
+                mergeContract: 'index-check-v1',
             })
         ).rejects.toBeInstanceOf(SchemaMergeApplyResponseError);
     });

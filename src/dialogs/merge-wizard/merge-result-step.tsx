@@ -34,6 +34,18 @@ import { selectedOperationIdsInCompareOrder } from '@/lib/schema-merge/operation
 import { mergeApplyBlocksRetry, mergeApplyErrorKey } from './merge-apply-error';
 import type { MergeWizardApplyContext } from './merge-wizard-apply-context';
 import { useMergeOperationSelection } from './use-merge-operation-selection';
+import {
+    evaluateMergeSelectionStatus,
+    projectedCompositePrimaryKeyReduction,
+} from '@/lib/schema-merge/selection-status';
+import { mergeOperationStatusCopy } from './merge-warning-copy';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/tooltip/tooltip';
+import { useAlert } from '@/context/alert-context/alert-context';
 
 const MERGE_PREVIEW_OPERATION_ATTR = 'data-merge-preview-operation-id';
 
@@ -175,6 +187,14 @@ export const MergeResultStep: React.FC<{
     const grouped = groupMergeOperations(operations);
     const labelContext = buildMergeLabelContext(operations, defaultSchema);
     const selection = useMergeOperationSelection(operations);
+    const { showAlert } = useAlert();
+    const [openSections, setOpenSections] = useState<string[]>([
+        ...MERGE_RESULT_SECTION_ORDER,
+    ]);
+    const selectionStatus = useMemo(
+        () => evaluateMergeSelectionStatus(operations, selection.selected),
+        [operations, selection.selected]
+    );
     const [highlightedOperationId, setHighlightedOperationId] = useState<
         string | null
     >(null);
@@ -247,7 +267,20 @@ export const MergeResultStep: React.FC<{
         !retryBlocked &&
         operations.length > 0 &&
         selection.selectedCount > 0 &&
-        !selection.hasAnalysisError;
+        !selection.hasAnalysisError &&
+        !selectionStatus.blocking;
+
+    const mergeDisabledReason = !canMerge
+        ? selection.selectedCount === 0
+            ? text('merge_wizard.result.merge_disabled_empty')
+            : selectionStatus.conflicts.length === 1
+              ? text('merge_wizard.result.merge_disabled_conflict')
+              : selectionStatus.conflicts.length > 1
+                ? text('merge_wizard.result.merge_disabled_conflicts', {
+                      count: selectionStatus.conflicts.length,
+                  })
+                : null
+        : null;
 
     const previewProjection = useMemo(() => {
         if (!showPreviewWorkspace) {
@@ -271,6 +304,37 @@ export const MergeResultStep: React.FC<{
         selection.selected,
         showPreviewWorkspace,
     ]);
+
+    const submitMerge = () => {
+        const ids = selectedOperationIdsInCompareOrder(
+            selection.selected,
+            operations
+        );
+        const reduction = previewProjection
+            ? projectedCompositePrimaryKeyReduction(
+                  applyContext.baseDiagram,
+                  previewProjection.diagram
+              )
+            : { reduced: false, tables: [] };
+
+        if (reduction.reduced) {
+            showAlert({
+                title: text('merge_wizard.result.pk_confirm_title'),
+                description:
+                    reduction.tables.length > 0
+                        ? `${text('merge_wizard.result.pk_confirm_description')} ${text('merge_wizard.result.pk_confirm_tables', { tables: reduction.tables.join(', ') })}`
+                        : text('merge_wizard.result.pk_confirm_description'),
+                actionLabel: text('merge_wizard.result.merge', {
+                    count: selection.selectedCount,
+                }),
+                closeLabel: text('merge_wizard.cancel'),
+                onAction: () => onMerge(ids),
+            });
+            return;
+        }
+
+        onMerge(ids);
+    };
 
     const highlightTarget = useMemo(() => {
         if (!highlightedOperationId || !previewProjection) {
@@ -302,10 +366,16 @@ export const MergeResultStep: React.FC<{
     const changesList = (
         <Accordion
             type="multiple"
-            defaultValue={[...MERGE_RESULT_SECTION_ORDER]}
+            value={openSections}
+            onValueChange={setOpenSections}
             className="flex w-full flex-col gap-1"
         >
-            {MERGE_RESULT_SECTION_ORDER.map((category) => (
+            {MERGE_RESULT_SECTION_ORDER.filter(
+                (category) =>
+                    grouped[category].length > 0 ||
+                    (category === 'view' &&
+                        !applyContext.response.viewsCompared)
+            ).map((category) => (
                 <MergeResultSection
                     key={category}
                     category={category}
@@ -318,6 +388,25 @@ export const MergeResultStep: React.FC<{
                     labelContext={labelContext}
                     text={text}
                     disabled={isApplying}
+                    expanded={openSections.includes(category)}
+                    operationStatus={(operation) =>
+                        mergeOperationStatusCopy(
+                            operation,
+                            selection.selected,
+                            selectionStatus,
+                            labelContext,
+                            text
+                        )
+                    }
+                    collapsedConflictLabel={
+                        grouped[category].some((operation) =>
+                            selectionStatus.conflicts.some((conflict) =>
+                                conflict.operationIds.includes(operation.id)
+                            )
+                        )
+                            ? text('merge_wizard.result.section_conflict')
+                            : null
+                    }
                     highlightedOperationId={highlightedOperationId}
                     onHighlightOperation={setHighlightedOperationId}
                     onClearHighlight={clearPreviewHighlight}
@@ -470,28 +559,37 @@ export const MergeResultStep: React.FC<{
                         {text('merge_wizard.result.done')}
                     </Button>
                 ) : (
-                    <Button
-                        type="button"
-                        disabled={!canMerge}
-                        aria-busy={isApplying}
-                        onClick={() => {
-                            onMerge(
-                                selectedOperationIdsInCompareOrder(
-                                    selection.selected,
-                                    operations
-                                )
-                            );
-                        }}
-                    >
-                        {isApplying ? (
-                            <Spinner className="mr-1 size-5 text-primary-foreground" />
-                        ) : null}
-                        {isApplying
-                            ? text('merge_wizard.applying')
-                            : text('merge_wizard.result.merge', {
-                                  count: selection.selectedCount,
-                              })}
-                    </Button>
+                    <TooltipProvider delayDuration={0}>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <span className="inline-flex" tabIndex={0}>
+                                    <Button
+                                        type="button"
+                                        disabled={!canMerge}
+                                        aria-busy={isApplying}
+                                        onClick={submitMerge}
+                                    >
+                                        {isApplying ? (
+                                            <Spinner className="mr-1 size-5 text-primary-foreground" />
+                                        ) : null}
+                                        {isApplying
+                                            ? text('merge_wizard.applying')
+                                            : text(
+                                                  'merge_wizard.result.merge',
+                                                  {
+                                                      count: selection.selectedCount,
+                                                  }
+                                              )}
+                                    </Button>
+                                </span>
+                            </TooltipTrigger>
+                            {mergeDisabledReason ? (
+                                <TooltipContent side="top">
+                                    {mergeDisabledReason}
+                                </TooltipContent>
+                            ) : null}
+                        </Tooltip>
+                    </TooltipProvider>
                 )}
             </DialogFooter>
         </>

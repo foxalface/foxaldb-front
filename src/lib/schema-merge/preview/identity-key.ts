@@ -36,8 +36,27 @@ const identityPayload = (
                 source: endpointPayload(identity.source),
                 target: endpointPayload(identity.target),
             };
-        default:
-            return identity as Record<string, unknown>;
+        case 'index':
+            return {
+                kind: 'index',
+                schema: identity.schema,
+                table: identity.table,
+                parentKind: identity.parentKind,
+                name: identity.name,
+                fields: identity.fields,
+                unique: identity.unique,
+                type: identity.type,
+                occurrence: identity.occurrence,
+            };
+        case 'check':
+            return {
+                kind: 'check',
+                schema: identity.schema,
+                table: identity.table,
+                parentKind: identity.parentKind,
+                expression: identity.expression,
+                occurrence: identity.occurrence,
+            };
     }
 };
 

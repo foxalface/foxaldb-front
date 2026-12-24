@@ -2527,7 +2527,56 @@ export const fr: LanguageTranslation = {
                     table: 'Tables',
                     field: 'Champs',
                     relationship: 'Relations',
+                    index: 'Index',
+                    check: 'Contraintes CHECK',
                     view: 'Vues',
+                },
+                merge_disabled_empty:
+                    'Sélectionnez au moins une modification à fusionner.',
+                merge_disabled_conflict:
+                    'Résolvez le conflit sélectionné avant de fusionner.',
+                merge_disabled_conflicts_one:
+                    '{{count}} conflit doit être résolu avant de pouvoir fusionner.',
+                merge_disabled_conflicts_other:
+                    '{{count}} conflits doivent être résolus avant de pouvoir fusionner.',
+                section_conflict:
+                    'Cette catégorie contient un conflit à résoudre.',
+                pk_confirm_title: 'Confirmer le changement de clé primaire',
+                pk_confirm_description:
+                    'Cette fusion réduit une clé primaire composite et peut modifier les règles d’unicité de la table.',
+                pk_confirm_tables: 'Tables concernées : {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'La contrainte CHECK existante est conservée car les suppressions sont désactivées. Sélectionnez cet ajout seulement s’il est indépendant.',
+                    ambiguous_index_replacement:
+                        'L’index existant est conservé car les suppressions sont désactivées. Sélectionnez cet ajout seulement s’il est indépendant.',
+                    invalid_check:
+                        'Cette expression CHECK est invalide et ne peut pas être appliquée.',
+                    unresolved_check:
+                        'Les colonnes utilisées par cette contrainte n’ont pas pu être déterminées.',
+                    check_resource_limit:
+                        'Cette expression CHECK est trop volumineuse pour être analysée et ne peut pas être appliquée.',
+                    surviving_check_requires_deletion:
+                        'Cette modification nécessite la suppression d’une contrainte CHECK.',
+                    surviving_check_blocks_field_change:
+                        'Cette modification est bloquée car une contrainte CHECK conservée ne peut pas être supprimée.',
+                    unresolved_check_requires_deletion:
+                        'Cette modification nécessite la suppression d’une contrainte CHECK non résolue.',
+                    unresolved_check_blocks_field_change:
+                        'Cette modification est bloquée car une contrainte CHECK non résolue ne peut pas être prouvée compatible.',
+                    unresolved_check_conflicts_with_field_change:
+                        'Cette opération est incompatible avec une autre modification sélectionnée.',
+                    mutual_field_check:
+                        'Ces nouvelles contraintes de champ dépendent l’une de l’autre et doivent toutes deux être sélectionnées.',
+                    blocked_prerequisite:
+                        'Cette modification dépend d’une opération bloquée.',
+                    composite_primary_key_reduction:
+                        'Cette modification réduit une clé primaire composite.',
+                    composite_primary_key_change:
+                        'Cette modification modifie une clé primaire composite.',
+                    active_conflict:
+                        'Cette opération est incompatible avec une autre modification sélectionnée.',
+                    blocked: 'Cette opération ne peut pas être appliquée.',
                 },
                 change: {
                     add: 'Ajouter',

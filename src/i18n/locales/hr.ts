@@ -2478,7 +2478,56 @@ export const hr: LanguageTranslation = {
                     table: 'Tablice',
                     field: 'Polja',
                     relationship: 'Relacije',
+                    index: 'Indeksi',
+                    check: 'CHECK ograničenja',
                     view: 'Pogledi',
+                },
+                merge_disabled_empty:
+                    'Odaberite barem jednu promjenu za spajanje.',
+                merge_disabled_conflict:
+                    'Riješite odabrani sukob prije spajanja.',
+                merge_disabled_conflicts_one:
+                    'Prije spajanja treba riješiti {{count}} sukob.',
+                merge_disabled_conflicts_other:
+                    'Prije spajanja treba riješiti {{count}} sukoba.',
+                section_conflict:
+                    'Ova kategorija sadrži sukob koji treba riješiti.',
+                pk_confirm_title: 'Potvrdite promjenu primarnog ključa',
+                pk_confirm_description:
+                    'Ovo spajanje smanjuje složeni primarni ključ i može promijeniti pravila jedinstvenosti tablice.',
+                pk_confirm_tables: 'Zahvaćene tablice: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'Postojeće CHECK ograničenje ostaje jer su brisanja isključena. Odaberite ovaj dodatak samo ako je neovisan.',
+                    ambiguous_index_replacement:
+                        'Postojeći indeks ostaje jer su brisanja isključena. Odaberite ovaj dodatak samo ako je neovisan.',
+                    invalid_check:
+                        'Ovaj CHECK izraz nije valjan i ne može se primijeniti.',
+                    unresolved_check:
+                        'Stupci koje ovo ograničenje koristi nisu se mogli odrediti.',
+                    check_resource_limit:
+                        'Ovaj CHECK izraz je prevelik za analizu i ne može se primijeniti.',
+                    surviving_check_requires_deletion:
+                        'Ova promjena zahtijeva brisanje CHECK ograničenja.',
+                    surviving_check_blocks_field_change:
+                        'Ova je promjena blokirana jer se preostalo CHECK ograničenje ne može ukloniti.',
+                    unresolved_check_requires_deletion:
+                        'Ova promjena zahtijeva brisanje nerazriješenog CHECK ograničenja.',
+                    unresolved_check_blocks_field_change:
+                        'Ova je promjena blokirana jer se kompatibilnost nerazriješenog CHECK ograničenja ne može dokazati.',
+                    unresolved_check_conflicts_with_field_change:
+                        'Ova je operacija nespojiva s drugom odabranom promjenom.',
+                    mutual_field_check:
+                        'Ove nove provjere polja ovise jedna o drugoj i obje moraju biti odabrane.',
+                    blocked_prerequisite:
+                        'Ova promjena ovisi o blokiranoj operaciji.',
+                    composite_primary_key_reduction:
+                        'Ova promjena smanjuje složeni primarni ključ.',
+                    composite_primary_key_change:
+                        'Ova promjena mijenja složeni primarni ključ.',
+                    active_conflict:
+                        'Ova je operacija nespojiva s drugom odabranom promjenom.',
+                    blocked: 'Ova se operacija ne može primijeniti.',
                 },
                 change: {
                     add: 'Dodaj',

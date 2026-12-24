@@ -136,6 +136,11 @@ describe('relationship preview decoration pipeline', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             },
             {
                 id: deleteId,
@@ -156,6 +161,11 @@ describe('relationship preview decoration pipeline', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             },
         ] as DiffOperation[];
 

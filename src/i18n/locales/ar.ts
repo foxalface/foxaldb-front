@@ -2425,7 +2425,51 @@ export const ar: LanguageTranslation = {
                     table: 'الجداول',
                     field: 'الحقول',
                     relationship: 'العلاقات',
+                    index: 'الفهارس',
+                    check: 'قيود CHECK',
                     view: 'العروض',
+                },
+                merge_disabled_empty: 'حدد تغييرًا واحدًا على الأقل للدمج.',
+                merge_disabled_conflict: 'حل التعارض المحدد قبل الدمج.',
+                merge_disabled_conflicts_one:
+                    'يجب حل تعارض واحد ({{count}}) قبل الدمج.',
+                merge_disabled_conflicts_other:
+                    'يجب حل {{count}} تعارضات قبل الدمج.',
+                section_conflict: 'تحتوي هذه الفئة على تعارض يجب حله.',
+                pk_confirm_title: 'تأكيد تغيير المفتاح الأساسي',
+                pk_confirm_description:
+                    'هذا الدمج يقلص مفتاحًا أساسيًا مركبًا وقد يغيّر قواعد التفرد في الجدول.',
+                pk_confirm_tables: 'الجداول المتأثرة: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'يبقى قيد CHECK الحالي لأن الحذف معطّل. حدّد هذه الإضافة فقط إذا كانت مستقلة.',
+                    ambiguous_index_replacement:
+                        'يبقى الفهرس الحالي لأن الحذف معطّل. حدّد هذه الإضافة فقط إذا كانت مستقلة.',
+                    invalid_check: 'تعبير CHECK هذا غير صالح ولا يمكن تطبيقه.',
+                    unresolved_check:
+                        'تعذر تحديد الأعمدة التي يستخدمها هذا القيد.',
+                    check_resource_limit:
+                        'تعبير CHECK هذا كبير جدًا بحيث لا يمكن تحليله ولا يمكن تطبيقه.',
+                    surviving_check_requires_deletion:
+                        'يتطلب هذا التغيير حذف قيد CHECK.',
+                    surviving_check_blocks_field_change:
+                        'هذا التغيير محظور لأنه لا يمكن حذف قيد CHECK المتبقي.',
+                    unresolved_check_requires_deletion:
+                        'يتطلب هذا التغيير حذف قيد CHECK غير محلول.',
+                    unresolved_check_blocks_field_change:
+                        'هذا التغيير محظور لأنه لا يمكن إثبات توافق قيد CHECK غير المحلول.',
+                    unresolved_check_conflicts_with_field_change:
+                        'هذه العملية غير متوافقة مع تغيير محدد آخر.',
+                    mutual_field_check:
+                        'تعتمد فحوصات الحقول الجديدة هذه على بعضها ويجب تحديدهما معًا.',
+                    blocked_prerequisite: 'يعتمد هذا التغيير على عملية محظورة.',
+                    composite_primary_key_reduction:
+                        'هذا التغيير يقلص مفتاحًا أساسيًا مركبًا.',
+                    composite_primary_key_change:
+                        'هذا التغيير يعدّل مفتاحًا أساسيًا مركبًا.',
+                    active_conflict:
+                        'هذه العملية غير متوافقة مع تغيير محدد آخر.',
+                    blocked: 'لا يمكن تطبيق هذه العملية.',
                 },
                 change: {
                     add: 'إضافة',

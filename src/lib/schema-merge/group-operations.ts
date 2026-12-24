@@ -4,6 +4,8 @@ export const MERGE_RESULT_SECTION_ORDER = [
     'table',
     'field',
     'relationship',
+    'index',
+    'check',
     'view',
 ] as const satisfies readonly EntityCategory[];
 
@@ -11,6 +13,8 @@ export interface GroupedMergeOperations {
     readonly table: readonly DiffOperation[];
     readonly field: readonly DiffOperation[];
     readonly relationship: readonly DiffOperation[];
+    readonly index: readonly DiffOperation[];
+    readonly check: readonly DiffOperation[];
     readonly view: readonly DiffOperation[];
 }
 
@@ -25,11 +29,15 @@ export const groupMergeOperations = (
         table: DiffOperation[];
         field: DiffOperation[];
         relationship: DiffOperation[];
+        index: DiffOperation[];
+        check: DiffOperation[];
         view: DiffOperation[];
     } = {
         table: [],
         field: [],
         relationship: [],
+        index: [],
+        check: [],
         view: [],
     };
 

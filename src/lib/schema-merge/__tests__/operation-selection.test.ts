@@ -30,6 +30,11 @@ const table = (
         after: null,
         changes: [],
         dependsOn,
+        conflictsWith: [],
+        requiresSelected: [],
+        defaultSelected: true,
+        blocked: false,
+        warnings: [],
     }) as DiffOperation;
 
 const field = (id: string, dependsOn: string[] = []): DiffOperation =>
@@ -49,6 +54,11 @@ const field = (id: string, dependsOn: string[] = []): DiffOperation =>
         after: null,
         changes: [],
         dependsOn,
+        conflictsWith: [],
+        requiresSelected: [],
+        defaultSelected: true,
+        blocked: false,
+        warnings: [],
     }) as DiffOperation;
 
 const relationship = (id: string): DiffOperation =>
@@ -67,12 +77,17 @@ const relationship = (id: string): DiffOperation =>
         after: null,
         changes: [],
         dependsOn: [],
+        conflictsWith: [],
+        requiresSelected: [],
+        defaultSelected: true,
+        blocked: false,
+        warnings: [],
     }) as DiffOperation;
 
 const ids = (selected: ReadonlySet<string>): string[] => [...selected];
 
 describe('schema merge operation selection', () => {
-    it('selects every operation in backend order by default', () => {
+    it('selects default-selected operations in backend order', () => {
         const operations = [
             field('field-delete', ['table-modify']),
             table('table-modify', 'users'),
@@ -346,6 +361,11 @@ describe('schema merge operation selection', () => {
                 ...relationship('table-3-rel'),
                 type: 'add',
                 dependsOn: ['table-3', 'table-b', 'table-3-id'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation,
         ];
         const graph = buildOperationSelectionGraph(operations);
@@ -394,6 +414,11 @@ describe('schema merge operation selection', () => {
                 ...relationship('table-3-rel'),
                 type: 'add',
                 dependsOn: ['table-3', 'table-b'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation,
         ];
         const graph = buildOperationSelectionGraph(operations);
@@ -432,7 +457,29 @@ describe('schema merge operation selection', () => {
         expect(ids(explicit.selected)).toEqual(['table-3', 'table-b']);
     });
 
-    it('groups operations into four sections without resorting them', () => {
+    it('starts from backend default selection and skips blocked operations', () => {
+        const operations = [
+            {
+                ...table('keep', 'users'),
+                defaultSelected: true,
+                blocked: false,
+            } as DiffOperation,
+            {
+                ...table('skip', 'posts'),
+                defaultSelected: false,
+                blocked: false,
+            } as DiffOperation,
+            {
+                ...table('blocked', 'legacy'),
+                defaultSelected: true,
+                blocked: true,
+            } as DiffOperation,
+        ];
+
+        expect([...initialOperationSelection(operations)]).toEqual(['keep']);
+    });
+
+    it('groups operations into six sections without resorting them', () => {
         const operations = [
             field('field-b'),
             table('table-a', 'alpha'),

@@ -1,5 +1,12 @@
 import React from 'react';
+import { AlertCircle } from 'lucide-react';
 import { Checkbox } from '@/components/checkbox/checkbox';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/tooltip/tooltip';
 import {
     AccordionContent,
     AccordionItem,
@@ -17,6 +24,8 @@ const SECTION_TITLE_KEY: Record<EntityCategory, string> = {
     table: 'merge_wizard.result.sections.table',
     field: 'merge_wizard.result.sections.field',
     relationship: 'merge_wizard.result.sections.relationship',
+    index: 'merge_wizard.result.sections.index',
+    check: 'merge_wizard.result.sections.check',
     view: 'merge_wizard.result.sections.view',
 };
 
@@ -29,6 +38,12 @@ export const MergeResultSection: React.FC<{
     labelContext: MergeLabelContext;
     text: MergeText;
     disabled?: boolean;
+    expanded?: boolean;
+    operationStatus?: (operation: DiffOperation) => {
+        severity: 'blocked' | 'conflict' | 'warning';
+        message: string;
+    } | null;
+    collapsedConflictLabel?: string | null;
     highlightedOperationId?: string | null;
     onHighlightOperation?: (operationId: string) => void;
     onClearHighlight?: () => void;
@@ -43,6 +58,9 @@ export const MergeResultSection: React.FC<{
     labelContext,
     text,
     disabled = false,
+    expanded = true,
+    operationStatus,
+    collapsedConflictLabel = null,
     highlightedOperationId = null,
     onHighlightOperation,
     onClearHighlight,
@@ -68,6 +86,30 @@ export const MergeResultSection: React.FC<{
                                 <span className="min-w-0 flex-1 text-left text-sm font-medium">
                                     {title}
                                 </span>
+                                {!expanded && collapsedConflictLabel ? (
+                                    <TooltipProvider delayDuration={0}>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <span
+                                                    className="inline-flex shrink-0 items-center"
+                                                    role="img"
+                                                    aria-label={
+                                                        collapsedConflictLabel
+                                                    }
+                                                    data-testid={`merge-result-section-conflict-${category}`}
+                                                >
+                                                    <AlertCircle
+                                                        className="size-3.5 text-destructive"
+                                                        aria-hidden="true"
+                                                    />
+                                                </span>
+                                            </TooltipTrigger>
+                                            <TooltipContent side="top">
+                                                {collapsedConflictLabel}
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                ) : null}
                                 <span className="shrink-0 tabular-nums text-muted-foreground">
                                     {text('merge_wizard.result.counter', {
                                         selected: operations.filter(
@@ -122,7 +164,12 @@ export const MergeResultSection: React.FC<{
                                         }
                                         labelContext={labelContext}
                                         text={text}
-                                        disabled={disabled}
+                                        disabled={disabled || operation.blocked}
+                                        status={
+                                            expanded
+                                                ? operationStatus?.(operation)
+                                                : null
+                                        }
                                         onHighlight={() =>
                                             onHighlightOperation?.(operation.id)
                                         }

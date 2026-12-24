@@ -2518,7 +2518,56 @@ export const es: LanguageTranslation = {
                     table: 'Tablas',
                     field: 'Campos',
                     relationship: 'Relaciones',
+                    index: 'Índices',
+                    check: 'Restricciones CHECK',
                     view: 'Vistas',
+                },
+                merge_disabled_empty:
+                    'Seleccione al menos un cambio para fusionar.',
+                merge_disabled_conflict:
+                    'Resuelva el conflicto seleccionado antes de fusionar.',
+                merge_disabled_conflicts_one:
+                    'Debe resolverse {{count}} conflicto antes de fusionar.',
+                merge_disabled_conflicts_other:
+                    'Deben resolverse {{count}} conflictos antes de fusionar.',
+                section_conflict:
+                    'Esta categoría contiene un conflicto que debe resolverse.',
+                pk_confirm_title: 'Confirmar cambio de clave primaria',
+                pk_confirm_description:
+                    'Esta fusión reduce una clave primaria compuesta y puede cambiar las reglas de unicidad de la tabla.',
+                pk_confirm_tables: 'Tablas afectadas: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'La restricción CHECK existente se conserva porque las eliminaciones están desactivadas. Seleccione esta adición solo si es independiente.',
+                    ambiguous_index_replacement:
+                        'El índice existente se conserva porque las eliminaciones están desactivadas. Seleccione esta adición solo si es independiente.',
+                    invalid_check:
+                        'Esta expresión CHECK no es válida y no se puede aplicar.',
+                    unresolved_check:
+                        'No se pudieron determinar las columnas usadas por esta restricción.',
+                    check_resource_limit:
+                        'Esta expresión CHECK es demasiado grande para analizarla y no se puede aplicar.',
+                    surviving_check_requires_deletion:
+                        'Este cambio requiere eliminar una restricción CHECK.',
+                    surviving_check_blocks_field_change:
+                        'Este cambio está bloqueado porque no se puede eliminar una restricción CHECK conservada.',
+                    unresolved_check_requires_deletion:
+                        'Este cambio requiere eliminar una restricción CHECK no resuelta.',
+                    unresolved_check_blocks_field_change:
+                        'Este cambio está bloqueado porque no se puede demostrar que una restricción CHECK no resuelta sea compatible.',
+                    unresolved_check_conflicts_with_field_change:
+                        'Esta operación es incompatible con otro cambio seleccionado.',
+                    mutual_field_check:
+                        'Estas nuevas comprobaciones de campo dependen entre sí y deben seleccionarse ambas.',
+                    blocked_prerequisite:
+                        'Este cambio depende de una operación bloqueada.',
+                    composite_primary_key_reduction:
+                        'Este cambio reduce una clave primaria compuesta.',
+                    composite_primary_key_change:
+                        'Este cambio modifica una clave primaria compuesta.',
+                    active_conflict:
+                        'Esta operación es incompatible con otro cambio seleccionado.',
+                    blocked: 'Esta operación no se puede aplicar.',
                 },
                 change: {
                     add: 'Añadir',

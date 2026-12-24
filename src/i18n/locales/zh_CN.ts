@@ -2281,7 +2281,47 @@ export const zh_CN: LanguageTranslation = {
                     table: '表',
                     field: '字段',
                     relationship: '关系',
+                    index: '索引',
+                    check: 'CHECK 约束',
                     view: '视图',
+                },
+                merge_disabled_empty: '请至少选择一项要合并的更改。',
+                merge_disabled_conflict: '合并前请先解决所选冲突。',
+                merge_disabled_conflicts_one:
+                    '合并前必须解决 {{count}} 个冲突。',
+                merge_disabled_conflicts_other:
+                    '合并前必须解决 {{count}} 个冲突。',
+                section_conflict: '此类别包含必须解决的冲突。',
+                pk_confirm_title: '确认主键更改',
+                pk_confirm_description:
+                    '此次合并会缩小复合主键，并可能改变表的唯一性规则。',
+                pk_confirm_tables: '受影响的表：{{tables}}。',
+                warnings: {
+                    ambiguous_check_replacement:
+                        '由于删除已关闭，现有 CHECK 约束会保留。仅在该新增独立时才选择它。',
+                    ambiguous_index_replacement:
+                        '由于删除已关闭，现有索引会保留。仅在该新增独立时才选择它。',
+                    invalid_check: '此 CHECK 表达式无效，无法应用。',
+                    unresolved_check: '无法确定此约束使用的列。',
+                    check_resource_limit:
+                        '此 CHECK 表达式过大，无法分析，因此无法应用。',
+                    surviving_check_requires_deletion:
+                        '此更改需要删除一个 CHECK 约束。',
+                    surviving_check_blocks_field_change:
+                        '由于无法删除仍保留的 CHECK 约束，此更改已被阻止。',
+                    unresolved_check_requires_deletion:
+                        '此更改需要删除一个未解析的 CHECK 约束。',
+                    unresolved_check_blocks_field_change:
+                        '由于无法证明未解析的 CHECK 约束兼容，此更改已被阻止。',
+                    unresolved_check_conflicts_with_field_change:
+                        '此操作与另一项已选更改不兼容。',
+                    mutual_field_check:
+                        '这些新的字段检查相互依赖，必须同时选择。',
+                    blocked_prerequisite: '此更改依赖于被阻止的操作。',
+                    composite_primary_key_reduction: '此更改会缩小复合主键。',
+                    composite_primary_key_change: '此更改会修改复合主键。',
+                    active_conflict: '此操作与另一项已选更改不兼容。',
+                    blocked: '此操作无法应用。',
                 },
                 change: {
                     add: '添加',

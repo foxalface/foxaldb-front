@@ -191,6 +191,7 @@ const emptyCompare = {
     baseContentHash: hash,
     baseUpdatedAt: '2026-01-01T00:00:00.000000Z',
     viewsCompared: true,
+    mergeContract: 'index-check-v1',
     operations: [],
 };
 
@@ -750,6 +751,11 @@ describe('Merge wizard shell', () => {
                     after: null,
                     changes: [],
                     dependsOn: [],
+                    conflictsWith: [],
+                    requiresSelected: [],
+                    defaultSelected: true,
+                    blocked: false,
+                    warnings: [],
                 },
             ],
         };
@@ -772,6 +778,11 @@ describe('Merge wizard shell', () => {
                     after: null,
                     changes: [],
                     dependsOn: [],
+                    conflictsWith: [],
+                    requiresSelected: [],
+                    defaultSelected: true,
+                    blocked: false,
+                    warnings: [],
                 },
             ],
         };
@@ -826,11 +837,7 @@ describe('Merge wizard shell', () => {
         await waitFor(() => expect(compareAgain).toBeEnabled());
         await user.click(compareAgain);
 
-        expect(
-            await screen.findByText(
-                'merge_wizard.result.entity.table name:invoices'
-            )
-        ).toBeInTheDocument();
+        expect(await screen.findByText('invoices')).toBeInTheDocument();
         expect(screen.queryByText('users.email')).not.toBeInTheDocument();
         expect(
             screen.getByRole('checkbox', { name: /invoices/ })
@@ -1032,6 +1039,7 @@ describe('Merge wizard shell', () => {
                         baseContentHash: hash,
                         baseUpdatedAt: null,
                         viewsCompared: true,
+                        mergeContract: 'index-check-v1',
                         operations: [
                             {
                                 id: 'keep-me',
@@ -1048,6 +1056,11 @@ describe('Merge wizard shell', () => {
                                 after: null,
                                 changes: [],
                                 dependsOn: [],
+                                conflictsWith: [],
+                                requiresSelected: [],
+                                defaultSelected: true,
+                                blocked: false,
+                                warnings: [],
                             },
                             {
                                 id: 'drop-me',
@@ -1064,6 +1077,11 @@ describe('Merge wizard shell', () => {
                                 after: null,
                                 changes: [],
                                 dependsOn: [],
+                                conflictsWith: [],
+                                requiresSelected: [],
+                                defaultSelected: true,
+                                blocked: false,
+                                warnings: [],
                             },
                         ],
                     });
@@ -1080,6 +1098,8 @@ describe('Merge wizard shell', () => {
                             table: 1,
                             field: 0,
                             relationship: 0,
+                            index: 0,
+                            check: 0,
                             view: 0,
                         },
                         types: { add: 1, modify: 0, rename: 0, delete: 0 },
@@ -1179,6 +1199,11 @@ describe('Merge wizard shell', () => {
                             after: null,
                             changes: [],
                             dependsOn: [],
+                            conflictsWith: [],
+                            requiresSelected: [],
+                            defaultSelected: true,
+                            blocked: false,
+                            warnings: [],
                         },
                     ],
                 });
@@ -1233,6 +1258,11 @@ describe('Merge wizard shell', () => {
                             after: null,
                             changes: [],
                             dependsOn: [],
+                            conflictsWith: [],
+                            requiresSelected: [],
+                            defaultSelected: true,
+                            blocked: false,
+                            warnings: [],
                         },
                     ],
                 });
@@ -1280,6 +1310,11 @@ describe('Merge wizard shell', () => {
                     after: null,
                     changes: [],
                     dependsOn: [],
+                    conflictsWith: [],
+                    requiresSelected: [],
+                    defaultSelected: true,
+                    blocked: false,
+                    warnings: [],
                 },
             ],
         };
@@ -1364,6 +1399,11 @@ describe('Merge wizard shell', () => {
                             after: null,
                             changes: [],
                             dependsOn: [],
+                            conflictsWith: [],
+                            requiresSelected: [],
+                            defaultSelected: true,
+                            blocked: false,
+                            warnings: [],
                         },
                     ],
                 });
@@ -1382,6 +1422,8 @@ describe('Merge wizard shell', () => {
                                 table: 1,
                                 field: 0,
                                 relationship: 0,
+                                index: 0,
+                                check: 0,
                                 view: 0,
                             },
                             types: {
@@ -1474,6 +1516,11 @@ const sparseOperation = (
         after: null,
         changes: [],
         dependsOn: [],
+        conflictsWith: [],
+        requiresSelected: [],
+        defaultSelected: true,
+        blocked: false,
+        warnings: [],
     };
 };
 
@@ -1492,7 +1539,14 @@ const representativeOperations = [
 
 const applySummary = {
     selected: representativeOperations.length,
-    categories: { table: 4, field: 5, relationship: 1, view: 0 },
+    categories: {
+        table: 4,
+        field: 5,
+        relationship: 1,
+        index: 0,
+        check: 0,
+        view: 0,
+    },
     types: { add: 2, modify: 4, rename: 2, delete: 2 },
 };
 
@@ -1529,6 +1583,7 @@ describe('B4 merge online invariants', () => {
         baseContentHash: preMergeHash,
         baseUpdatedAt: '2026-01-01T00:00:00.000000Z',
         viewsCompared: false,
+        mergeContract: 'index-check-v1',
         operations: representativeOperations,
     };
 
@@ -1578,6 +1633,7 @@ describe('B4 merge online invariants', () => {
         expect(applyCall?.[1].data.selectedOperationIds).toEqual(
             representativeOperations.map((operation) => operation.id)
         );
+        expect(applyCall?.[1].data.mergeContract).toBe('index-check-v1');
         expect(chartState.replaceDiagram).toHaveBeenCalledWith(
             expect.objectContaining({
                 id: '42',
@@ -1730,6 +1786,8 @@ describe('B4 merge online invariants', () => {
                                 table: 1,
                                 field: 0,
                                 relationship: 0,
+                                index: 0,
+                                check: 0,
                                 view: 0,
                             },
                             types: { add: 1, modify: 0, rename: 0, delete: 0 },

@@ -12,6 +12,9 @@ import {
     type SemanticIdentity,
     type TableIdentity,
     type ViewIdentity,
+    type IndexIdentity,
+    type CheckIdentity,
+    SCHEMA_MERGE_CONTRACT,
 } from './diff-types';
 
 /**
@@ -23,6 +26,7 @@ export interface SchemaMergeCompareResponse {
     baseContentHash: string;
     baseUpdatedAt: string | null;
     viewsCompared: boolean;
+    mergeContract: typeof SCHEMA_MERGE_CONTRACT;
     operations: DiffOperation[];
 }
 
@@ -133,6 +137,75 @@ const decodeFieldIdentity = (
     };
 };
 
+const decodeIndexIdentity = (
+    value: Record<string, unknown>
+): IndexIdentity | null => {
+    if (
+        value.kind !== 'index' ||
+        typeof value.table !== 'string' ||
+        typeof value.name !== 'string' ||
+        !isNullableString(value.schema) ||
+        (value.parentKind !== 'table' && value.parentKind !== 'view')
+    ) {
+        return null;
+    }
+
+    const identity: IndexIdentity = {
+        kind: 'index',
+        schema: value.schema,
+        table: value.table,
+        parentKind: value.parentKind,
+        name: value.name,
+    };
+
+    if (value.fields !== undefined) {
+        if (
+            !isStringList(value.fields) ||
+            typeof value.unique !== 'boolean' ||
+            !isNullableString(value.type) ||
+            typeof value.occurrence !== 'number' ||
+            !Number.isInteger(value.occurrence) ||
+            value.occurrence < 0
+        ) {
+            return null;
+        }
+
+        identity.fields = value.fields;
+        identity.unique = value.unique;
+        identity.type = value.type;
+        identity.occurrence = value.occurrence;
+    }
+
+    return identity;
+};
+
+const decodeCheckIdentity = (
+    value: Record<string, unknown>
+): CheckIdentity | null => {
+    if (
+        value.kind !== 'check' ||
+        typeof value.table !== 'string' ||
+        typeof value.expression !== 'string' ||
+        value.expression.length === 0 ||
+        !isNullableString(value.schema) ||
+        (value.parentKind !== 'table' && value.parentKind !== 'view') ||
+        typeof value.occurrence !== 'number' ||
+        !Number.isInteger(value.occurrence) ||
+        value.occurrence < 0
+    ) {
+        return null;
+    }
+
+    return {
+        kind: 'check',
+        schema: value.schema,
+        table: value.table,
+        parentKind: value.parentKind,
+        expression: value.expression,
+        occurrence: value.occurrence,
+    };
+};
+
 const decodeRelationshipIdentity = (
     value: Record<string, unknown>
 ): RelationshipIdentity | null => {
@@ -171,6 +244,10 @@ const decodeIdentity = (
             return decodeFieldIdentity(value);
         case 'relationship':
             return decodeRelationshipIdentity(value);
+        case 'index':
+            return decodeIndexIdentity(value);
+        case 'check':
+            return decodeCheckIdentity(value);
         default: {
             const unreachable: never = category;
             return unreachable;
@@ -197,9 +274,31 @@ const decodeSummary = (
         };
     }
 
+    if (category === 'index' || category === 'check') {
+        if (
+            typeof value.table !== 'string' ||
+            typeof value.name !== 'string' ||
+            !isNullableString(value.schema)
+        ) {
+            return null;
+        }
+
+        return {
+            kind: category,
+            schema: value.schema,
+            table: value.table,
+            name: value.name,
+        };
+    }
+
     const identity = decodeIdentity(value, category);
 
-    if (!identity || identity.kind === 'relationship') {
+    if (
+        !identity ||
+        identity.kind === 'relationship' ||
+        identity.kind === 'index' ||
+        identity.kind === 'check'
+    ) {
         return null;
     }
 
@@ -280,9 +379,26 @@ const decodeOperation = (value: unknown): DiffOperation | null => {
     const identity = decodeIdentity(value.identity, category);
     const changes = decodeChanges(value.changes);
 
-    if (!identity || !changes || !isStringList(value.dependsOn)) {
+    if (
+        !identity ||
+        !changes ||
+        !isStringList(value.dependsOn) ||
+        !isStringList(value.conflictsWith) ||
+        !isStringList(value.requiresSelected) ||
+        !isStringList(value.warnings) ||
+        typeof value.defaultSelected !== 'boolean' ||
+        typeof value.blocked !== 'boolean'
+    ) {
         return null;
     }
+
+    const metadata = {
+        conflictsWith: value.conflictsWith,
+        requiresSelected: value.requiresSelected,
+        defaultSelected: value.defaultSelected,
+        blocked: value.blocked,
+        warnings: value.warnings,
+    };
 
     if (!isNullableString(value.entityId)) {
         return null;
@@ -311,6 +427,7 @@ const decodeOperation = (value: unknown): DiffOperation | null => {
             after,
             changes,
             dependsOn: value.dependsOn,
+            ...metadata,
         } as DiffOperation;
     }
 
@@ -319,13 +436,17 @@ const decodeOperation = (value: unknown): DiffOperation | null => {
     }
 
     if (type === 'rename') {
-        if (category === 'relationship') {
+        if (category === 'relationship' || category === 'check') {
             return null;
         }
 
         const renameTo = decodeIdentity(value.renameTo, category);
 
-        if (!renameTo || renameTo.kind === 'relationship') {
+        if (
+            !renameTo ||
+            renameTo.kind === 'relationship' ||
+            renameTo.kind === 'check'
+        ) {
             return null;
         }
 
@@ -340,6 +461,7 @@ const decodeOperation = (value: unknown): DiffOperation | null => {
             after,
             changes,
             dependsOn: value.dependsOn,
+            ...metadata,
         } as DiffOperation;
     }
 
@@ -358,6 +480,7 @@ const decodeOperation = (value: unknown): DiffOperation | null => {
         after,
         changes,
         dependsOn: value.dependsOn,
+        ...metadata,
     } as DiffOperation;
 };
 
@@ -380,6 +503,7 @@ export const decodeSchemaMergeCompareResponse = (
 
     if (
         typeof value.viewsCompared !== 'boolean' ||
+        value.mergeContract !== SCHEMA_MERGE_CONTRACT ||
         !Array.isArray(value.operations)
     ) {
         return null;
@@ -397,10 +521,25 @@ export const decodeSchemaMergeCompareResponse = (
         operations.push(decoded);
     }
 
+    const ids = new Set(operations.map((operation) => operation.id));
+
+    for (const operation of operations) {
+        for (const reference of [
+            ...operation.dependsOn,
+            ...operation.conflictsWith,
+            ...operation.requiresSelected,
+        ]) {
+            if (!ids.has(reference) || reference === operation.id) {
+                return null;
+            }
+        }
+    }
+
     return {
         baseContentHash: value.baseContentHash,
         baseUpdatedAt: value.baseUpdatedAt,
         viewsCompared: value.viewsCompared,
+        mergeContract: SCHEMA_MERGE_CONTRACT,
         operations,
     };
 };

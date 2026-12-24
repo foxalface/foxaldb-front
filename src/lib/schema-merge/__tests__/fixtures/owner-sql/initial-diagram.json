@@ -1,0 +1,251 @@
+{
+  "id": "test-workspaceqe1z",
+  "name": "SQL Import (postgresql)",
+  "databaseType": "postgresql",
+  "tables": [
+    {
+      "id": "zhpio27hzg8iueff8qsprhrba",
+      "name": "inventory",
+      "schema": "public",
+      "order": 3,
+      "fields": [
+        {
+          "id": "2veobywk7497lrvq28hwt8xhp",
+          "name": "id",
+          "type": {
+            "name": "bigint",
+            "id": "bigint"
+          },
+          "nullable": false,
+          "primaryKey": true,
+          "unique": true,
+          "default": "",
+          "createdAt": 1798129388406,
+          "increment": false
+        },
+        {
+          "id": "gvhgs7jvyz6lcm6ul34hfbw31",
+          "name": "quantity",
+          "type": {
+            "id": "int",
+            "name": "int"
+          },
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "default": "",
+          "createdAt": 1798129388406,
+          "increment": false
+        }
+      ],
+      "indexes": [
+        {
+          "id": "zhcw236qrqnw4siexk14nh897",
+          "name": "",
+          "fieldIds": [
+            "2veobywk7497lrvq28hwt8xhp"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1798129388407
+        }
+      ],
+      "checkConstraints": [
+        {
+          "id": "0paerfgz1g2dmgy3jzouaxwlv",
+          "expression": "quantity > 0",
+          "createdAt": 1798129388406
+        }
+      ],
+      "x": 1072,
+      "y": 300,
+      "color": "#8eb7ff",
+      "isView": false,
+      "createdAt": 1798129388406
+    },
+    {
+      "id": "jaslr1grn0n57n2ymtj3z2ks1",
+      "name": "memberships",
+      "schema": "public",
+      "order": 1,
+      "fields": [
+        {
+          "id": "wcwmkfh0zj23i0nshc7d4mqus",
+          "name": "tenant_id",
+          "type": {
+            "name": "bigint",
+            "id": "bigint"
+          },
+          "nullable": false,
+          "primaryKey": true,
+          "unique": false,
+          "default": "",
+          "createdAt": 1798129388406,
+          "increment": false
+        },
+        {
+          "id": "fogibe5orc7xh3v1kfr6dnqj7",
+          "name": "user_id",
+          "type": {
+            "name": "bigint",
+            "id": "bigint"
+          },
+          "nullable": false,
+          "primaryKey": true,
+          "unique": false,
+          "default": "",
+          "createdAt": 1798129388406,
+          "increment": false
+        }
+      ],
+      "indexes": [
+        {
+          "id": "x67afkgvzwo007i4exb7sy98a",
+          "name": "",
+          "fieldIds": [
+            "wcwmkfh0zj23i0nshc7d4mqus",
+            "fogibe5orc7xh3v1kfr6dnqj7"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1798129388407
+        }
+      ],
+      "x": 424,
+      "y": 300,
+      "color": "#8eb7ff",
+      "isView": false,
+      "createdAt": 1798129388406
+    },
+    {
+      "id": "k6wdbhtjr63b5rvmof86wo3gl",
+      "name": "rates",
+      "schema": "public",
+      "order": 2,
+      "fields": [
+        {
+          "id": "lgn74lzjxcdt536ryfggu99ef",
+          "name": "id",
+          "type": {
+            "name": "bigint",
+            "id": "bigint"
+          },
+          "nullable": false,
+          "primaryKey": true,
+          "unique": true,
+          "default": "",
+          "createdAt": 1798129388406,
+          "increment": false
+        },
+        {
+          "id": "inks08qkxdu78xui8meim9789",
+          "name": "price",
+          "type": {
+            "id": "int",
+            "name": "int"
+          },
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "default": "",
+          "createdAt": 1798129388406,
+          "increment": false
+        }
+      ],
+      "indexes": [
+        {
+          "id": "ce05d8v52r7365o7gmebgjhrs",
+          "name": "",
+          "fieldIds": [
+            "lgn74lzjxcdt536ryfggu99ef"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1798129388407
+        }
+      ],
+      "checkConstraints": [
+        {
+          "id": "jc4a5vk6patrttzpv41p4nljw",
+          "expression": "price > 0",
+          "createdAt": 1798129388406
+        }
+      ],
+      "x": 748,
+      "y": 300,
+      "color": "#8eb7ff",
+      "isView": false,
+      "createdAt": 1798129388406
+    },
+    {
+      "id": "ewevhft133hrkry8mj03ufzgc",
+      "name": "warehouses",
+      "schema": "public",
+      "order": 0,
+      "fields": [
+        {
+          "id": "fwxmhidc55kcd5xytufbog5dp",
+          "name": "id",
+          "type": {
+            "name": "bigint",
+            "id": "bigint"
+          },
+          "nullable": false,
+          "primaryKey": true,
+          "unique": true,
+          "default": "",
+          "createdAt": 1798129388406,
+          "increment": false
+        },
+        {
+          "id": "0fmaac0j5f0mqzuklm8o3uhow",
+          "name": "code",
+          "type": {
+            "name": "varchar",
+            "id": "varchar",
+            "fieldAttributes": {
+              "hasCharMaxLength": true
+            },
+            "usageLevel": 1
+          },
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "default": "",
+          "createdAt": 1798129388406,
+          "increment": false,
+          "characterMaximumLength": "32"
+        }
+      ],
+      "indexes": [
+        {
+          "id": "j3wk19djg5joxp4nhsrkcvurt",
+          "name": "",
+          "fieldIds": [
+            "fwxmhidc55kcd5xytufbog5dp"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1798129388407
+        },
+        {
+          "id": "5diqkmakcw2aa61pnqtv4kt6n",
+          "name": "idx_old_code",
+          "fieldIds": [
+            "0fmaac0j5f0mqzuklm8o3uhow"
+          ],
+          "unique": false,
+          "createdAt": 1798129388406
+        }
+      ],
+      "x": 100,
+      "y": 300,
+      "color": "#8eb7ff",
+      "isView": false,
+      "createdAt": 1798129388406
+    }
+  ],
+  "relationships": [],
+  "createdAt": "2026-12-24T16:23:08.406Z",
+  "updatedAt": "2026-12-24T16:23:08.406Z"
+}

@@ -2550,7 +2550,56 @@ export const de: LanguageTranslation = {
                     table: 'Tabellen',
                     field: 'Felder',
                     relationship: 'Beziehungen',
+                    index: 'Indizes',
+                    check: 'CHECK-Einschränkungen',
                     view: 'Ansichten',
+                },
+                merge_disabled_empty:
+                    'Wählen Sie mindestens eine Änderung zum Zusammenführen.',
+                merge_disabled_conflict:
+                    'Lösen Sie den ausgewählten Konflikt vor dem Zusammenführen.',
+                merge_disabled_conflicts_one:
+                    '{{count}} Konflikt muss vor dem Zusammenführen gelöst werden.',
+                merge_disabled_conflicts_other:
+                    '{{count}} Konflikte müssen vor dem Zusammenführen gelöst werden.',
+                section_conflict:
+                    'Diese Kategorie enthält einen zu lösenden Konflikt.',
+                pk_confirm_title: 'Änderung des Primärschlüssels bestätigen',
+                pk_confirm_description:
+                    'Diese Zusammenführung verkleinert einen zusammengesetzten Primärschlüssel und kann die Eindeutigkeitsregeln der Tabelle ändern.',
+                pk_confirm_tables: 'Betroffene Tabellen: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'Die vorhandene CHECK-Einschränkung bleibt erhalten, weil Löschungen deaktiviert sind. Wählen Sie diese Ergänzung nur, wenn sie unabhängig ist.',
+                    ambiguous_index_replacement:
+                        'Der vorhandene Index bleibt erhalten, weil Löschungen deaktiviert sind. Wählen Sie diese Ergänzung nur, wenn sie unabhängig ist.',
+                    invalid_check:
+                        'Dieser CHECK-Ausdruck ist ungültig und kann nicht angewendet werden.',
+                    unresolved_check:
+                        'Die von dieser Einschränkung verwendeten Spalten konnten nicht ermittelt werden.',
+                    check_resource_limit:
+                        'Dieser CHECK-Ausdruck ist zu groß zur Analyse und kann nicht angewendet werden.',
+                    surviving_check_requires_deletion:
+                        'Diese Änderung erfordert das Löschen einer CHECK-Einschränkung.',
+                    surviving_check_blocks_field_change:
+                        'Diese Änderung ist blockiert, weil eine beibehaltene CHECK-Einschränkung nicht entfernt werden kann.',
+                    unresolved_check_requires_deletion:
+                        'Diese Änderung erfordert das Löschen einer nicht aufgelösten CHECK-Einschränkung.',
+                    unresolved_check_blocks_field_change:
+                        'Diese Änderung ist blockiert, weil eine nicht aufgelöste CHECK-Einschränkung nicht als kompatibel bestätigt werden kann.',
+                    unresolved_check_conflicts_with_field_change:
+                        'Dieser Vorgang ist mit einer anderen ausgewählten Änderung unvereinbar.',
+                    mutual_field_check:
+                        'Diese neuen Feldprüfungen hängen voneinander ab und müssen beide ausgewählt werden.',
+                    blocked_prerequisite:
+                        'Diese Änderung hängt von einem blockierten Vorgang ab.',
+                    composite_primary_key_reduction:
+                        'Diese Änderung verkleinert einen zusammengesetzten Primärschlüssel.',
+                    composite_primary_key_change:
+                        'Diese Änderung ändert einen zusammengesetzten Primärschlüssel.',
+                    active_conflict:
+                        'Dieser Vorgang ist mit einer anderen ausgewählten Änderung unvereinbar.',
+                    blocked: 'Dieser Vorgang kann nicht angewendet werden.',
                 },
                 change: {
                     add: 'Hinzufügen',

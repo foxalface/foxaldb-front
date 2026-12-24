@@ -2485,7 +2485,55 @@ export const te: LanguageTranslation = {
                     table: 'పట్టికలు',
                     field: 'ఫీల్డ్‌లు',
                     relationship: 'సంబంధాలు',
+                    index: 'సూచికలు',
+                    check: 'CHECK నియంత్రణలు',
                     view: 'వీక్షణలు',
+                },
+                merge_disabled_empty:
+                    'విలీనం చేయడానికి కనీసం ఒక మార్పును ఎంచుకోండి.',
+                merge_disabled_conflict:
+                    'విలీనం చేయడానికి ముందు ఎంచుకున్న వైరుధ్యాన్ని పరిష్కరించండి.',
+                merge_disabled_conflicts_one:
+                    'విలీనం చేయడానికి ముందు {{count}} వైరుధ్యాన్ని పరిష్కరించాలి.',
+                merge_disabled_conflicts_other:
+                    'విలీనం చేయడానికి ముందు {{count}} వైరుధ్యాలను పరిష్కరించాలి.',
+                section_conflict: 'ఈ వర్గంలో పరిష్కరించాల్సిన వైరుధ్యం ఉంది.',
+                pk_confirm_title: 'ప్రాథమిక కీ మార్పును నిర్ధారించండి',
+                pk_confirm_description:
+                    'ఈ విలీనం సంయుక్త ప్రాథమిక కీని తగ్గిస్తుంది మరియు పట్టిక ప్రత్యేకత నియమాలను మార్చవచ్చు.',
+                pk_confirm_tables: 'ప్రభావిత పట్టికలు: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'తొలగింపులు ఆఫ్‌లో ఉన్నందున ఉన్న CHECK నియంత్రణ ఉంటుంది. ఇది స్వతంత్రమైతేనే ఈ జోడింపును ఎంచుకోండి.',
+                    ambiguous_index_replacement:
+                        'తొలగింపులు ఆఫ్‌లో ఉన్నందున ఉన్న సూచిక ఉంటుంది. ఇది స్వతంత్రమైతేనే ఈ జోడింపును ఎంచుకోండి.',
+                    invalid_check:
+                        'ఈ CHECK వ్యక్తీకరణ చెల్లదు మరియు వర్తింపజేయలేము.',
+                    unresolved_check:
+                        'ఈ నియంత్రణ ఉపయోగించే నిలువు వరుసలను నిర్ణయించలేకపోయాము.',
+                    check_resource_limit:
+                        'ఈ CHECK వ్యక్తీకరణ విశ్లేషించడానికి చాలా పెద్దది మరియు వర్తింపజేయలేము.',
+                    surviving_check_requires_deletion:
+                        'ఈ మార్పుకు CHECK నియంత్రణను తొలగించాలి.',
+                    surviving_check_blocks_field_change:
+                        'మిగిలిన CHECK నియంత్రణను తొలగించలేనందున ఈ మార్పు నిరోధించబడింది.',
+                    unresolved_check_requires_deletion:
+                        'ఈ మార్పుకు పరిష్కరించని CHECK నియంత్రణను తొలగించాలి.',
+                    unresolved_check_blocks_field_change:
+                        'పరిష్కరించని CHECK నియంత్రణ అనుకూలతను నిరూపించలేనందున ఈ మార్పు నిరోధించబడింది.',
+                    unresolved_check_conflicts_with_field_change:
+                        'ఈ చర్య ఎంచుకున్న మరో మార్పుతో అనుకూలంగా లేదు.',
+                    mutual_field_check:
+                        'ఈ కొత్త ఫీల్డ్ తనిఖీలు ఒకదానిపై ఒకటి ఆధారపడి ఉంటాయి మరియు రెండూ ఎంచుకోవాలి.',
+                    blocked_prerequisite:
+                        'ఈ మార్పు నిరోధించబడిన చర్యపై ఆధారపడి ఉంటుంది.',
+                    composite_primary_key_reduction:
+                        'ఈ మార్పు సంయుక్త ప్రాథమిక కీని తగ్గిస్తుంది.',
+                    composite_primary_key_change:
+                        'ఈ మార్పు సంయుక్త ప్రాథమిక కీని మారుస్తుంది.',
+                    active_conflict:
+                        'ఈ చర్య ఎంచుకున్న మరో మార్పుతో అనుకూలంగా లేదు.',
+                    blocked: 'ఈ చర్యను వర్తింపజేయలేము.',
                 },
                 change: {
                     add: 'జోడించు',

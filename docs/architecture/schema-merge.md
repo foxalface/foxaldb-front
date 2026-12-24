@@ -57,12 +57,25 @@ Delete operations may appear in the diff. The deletion option defaults to off. T
 
 Selection is by operation id. `dependsOn` lists prerequisite operation ids.
 
-The result UI implements dependency-closed selection:
+Compare responses must include `mergeContract: "index-check-v1"`. A missing or different contract is rejected before review. Apply sends the same contract. The client does not retry with an older contract.
 
-- selecting an operation also selects its prerequisites
-- clearing a prerequisite also clears operations that depend on it
+Categories are `table`, `field`, `relationship`, `index`, `check`, and `view`. Ordinary indexes and table CHECK constraints are independent operations. Table and view additions start with empty child collections. Primary-key indexes are not independent rows. Preview synchronizes primary-key index membership from `DBField.primaryKey`. Composite primary-key confirmation uses that projected membership, not warning-bearing operation ids alone.
 
-The backend Apply check is independent. It rejects a selection that is not dependency-closed. It does not add missing operations. Operation ids are opaque; the client does not decode them.
+Each operation carries `dependsOn`, `requiresSelected`, `conflictsWith`, `defaultSelected`, `blocked`, and `warnings`.
+
+Selection keeps explicit user intent separate from the effective selection:
+
+- intent starts from operations that are `defaultSelected` and not `blocked`
+- `dependsOn` is closed automatically
+- deselecting a prerequisite leaves a dependent inactive and restores it when the prerequisite returns, unless the user deselected that dependent
+- clicking an inactive operation restores available `dependsOn` prerequisites
+- `requiresSelected` is never selected automatically
+- `conflictsWith` marks two effective selections as incompatible
+- blocked operations cannot be selected
+
+A blocking conflict disables Merge and is explained by a tooltip on the button. Non-blocking warnings stay on the operation row. Confirmation is required when the projected preview actually reduces a composite primary key. Changing the effective selection invalidates that confirmation.
+
+The backend Apply check is independent. It rejects a selection that is not dependency-closed, that selects a blocked operation, that omits `requiresSelected`, or that keeps a `conflictsWith` pair. It does not add missing operations. Operation ids are opaque; the client does not decode them.
 
 ## Upload capabilities
 
@@ -375,7 +388,9 @@ After `flushDiagramAutosave()` and before `compareSchemaMerge()`, the wizard dee
 
 ### Preview projection
 
-`buildSchemaMergePreview()` in `frontend/src/lib/schema-merge/preview/` takes `baseDiagram`, `incomingDiagram`, Compare `operations`, dependency-closed `selectedOperationIds`, and `viewsCompared`. It returns a synthetic `diagram` plus parallel `decorations` (`add` / `modify` / `rename` / `delete`) keyed by projected entity ids. The preview is non-authoritative: Apply still posts only `selectedOperationIds` and the backend `SchemaMergeApplier` remains the source of truth. Selected deletions stay in the projected diagram so a later canvas pass can render deletion ghosts. No backend or API contract changes.
+`buildSchemaMergePreview()` in `frontend/src/lib/schema-merge/preview/` takes `baseDiagram`, `incomingDiagram`, Compare `operations`, dependency-closed `selectedOperationIds`, and `viewsCompared`. It returns a synthetic `diagram` plus parallel `decorations` (`add` / `modify` / `rename` / `delete`) keyed by projected entity ids. The preview is non-authoritative: Apply still posts only `selectedOperationIds` and the backend `SchemaMergeApplier` remains the source of truth. Selected deletions stay in the projected diagram so a later canvas pass can render deletion ghosts. Apply omits those deleted fields. Preview field order matches Apply: new tables follow incoming order, existing surviving fields keep their current order, and added fields append in incoming relative order. A new table's preview primary-key index is named `pk`; Apply preserves an existing primary-key index name when one already exists.
+
+Frontend and backend must be deployed together on `index-check-v1`. A stale or missing contract is rejected.
 
 ### M10.2 read-only preview canvas
 

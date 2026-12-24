@@ -2446,7 +2446,54 @@ export const vi: LanguageTranslation = {
                     table: 'Bảng',
                     field: 'Trường',
                     relationship: 'Quan hệ',
+                    index: 'Chỉ mục',
+                    check: 'Ràng buộc CHECK',
                     view: 'Khung nhìn',
+                },
+                merge_disabled_empty: 'Chọn ít nhất một thay đổi để hợp nhất.',
+                merge_disabled_conflict:
+                    'Hãy giải quyết xung đột đã chọn trước khi hợp nhất.',
+                merge_disabled_conflicts_one:
+                    'Cần giải quyết {{count}} xung đột trước khi hợp nhất.',
+                merge_disabled_conflicts_other:
+                    'Cần giải quyết {{count}} xung đột trước khi hợp nhất.',
+                section_conflict: 'Danh mục này có xung đột cần giải quyết.',
+                pk_confirm_title: 'Xác nhận thay đổi khóa chính',
+                pk_confirm_description:
+                    'Lần hợp nhất này thu hẹp khóa chính tổng hợp và có thể đổi quy tắc duy nhất của bảng.',
+                pk_confirm_tables: 'Các bảng bị ảnh hưởng: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'Ràng buộc CHECK hiện có được giữ vì xóa đang tắt. Chỉ chọn phần thêm này nếu nó độc lập.',
+                    ambiguous_index_replacement:
+                        'Chỉ mục hiện có được giữ vì xóa đang tắt. Chỉ chọn phần thêm này nếu nó độc lập.',
+                    invalid_check:
+                        'Biểu thức CHECK này không hợp lệ và không thể áp dụng.',
+                    unresolved_check:
+                        'Không xác định được các cột mà ràng buộc này dùng.',
+                    check_resource_limit:
+                        'Biểu thức CHECK này quá lớn để phân tích và không thể áp dụng.',
+                    surviving_check_requires_deletion:
+                        'Thay đổi này cần xóa một ràng buộc CHECK.',
+                    surviving_check_blocks_field_change:
+                        'Thay đổi này bị chặn vì không thể xóa ràng buộc CHECK còn lại.',
+                    unresolved_check_requires_deletion:
+                        'Thay đổi này cần xóa một ràng buộc CHECK chưa phân giải.',
+                    unresolved_check_blocks_field_change:
+                        'Thay đổi này bị chặn vì không chứng minh được ràng buộc CHECK chưa phân giải là tương thích.',
+                    unresolved_check_conflicts_with_field_change:
+                        'Thao tác này không tương thích với một thay đổi đã chọn khác.',
+                    mutual_field_check:
+                        'Các kiểm tra trường mới này phụ thuộc lẫn nhau và phải chọn cả hai.',
+                    blocked_prerequisite:
+                        'Thay đổi này phụ thuộc vào một thao tác bị chặn.',
+                    composite_primary_key_reduction:
+                        'Thay đổi này thu hẹp khóa chính tổng hợp.',
+                    composite_primary_key_change:
+                        'Thay đổi này sửa khóa chính tổng hợp.',
+                    active_conflict:
+                        'Thao tác này không tương thích với một thay đổi đã chọn khác.',
+                    blocked: 'Không thể áp dụng thao tác này.',
                 },
                 change: {
                     add: 'Thêm',

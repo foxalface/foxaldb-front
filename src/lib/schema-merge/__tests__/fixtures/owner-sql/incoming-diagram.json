@@ -1,0 +1,367 @@
+{
+  "id": "test-workspaceed20",
+  "name": "SQL Import (postgresql)",
+  "databaseType": "postgresql",
+  "tables": [
+    {
+      "id": "ciykf5le1cofr0w3ktyvimt77",
+      "name": "inventory",
+      "schema": "public",
+      "order": 3,
+      "fields": [
+        {
+          "id": "5vkfzrjo8uckt7xalfrir3hwn",
+          "name": "id",
+          "type": {
+            "name": "bigint",
+            "id": "bigint"
+          },
+          "nullable": false,
+          "primaryKey": true,
+          "unique": true,
+          "default": "",
+          "createdAt": 1798129388411,
+          "increment": false
+        },
+        {
+          "id": "eneg8xa7zmpaoz31x0rwea5wz",
+          "name": "quantity",
+          "type": {
+            "id": "int",
+            "name": "int"
+          },
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "default": "",
+          "createdAt": 1798129388411,
+          "increment": false
+        }
+      ],
+      "indexes": [
+        {
+          "id": "jbo3yguipdynga8nc2akd4i73",
+          "name": "",
+          "fieldIds": [
+            "5vkfzrjo8uckt7xalfrir3hwn"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1798129388412
+        }
+      ],
+      "checkConstraints": [
+        {
+          "id": "y6vnlm4iwwj3zvu545zqfpmxj",
+          "expression": "quantity >= 0",
+          "createdAt": 1798129388411
+        }
+      ],
+      "x": 748,
+      "y": 470,
+      "color": "#8eb7ff",
+      "isView": false,
+      "createdAt": 1798129388411
+    },
+    {
+      "id": "lz7ujwal0le2rwx8p4af0qstx",
+      "name": "memberships",
+      "schema": "public",
+      "order": 1,
+      "fields": [
+        {
+          "id": "lc5vpzim3w1w6k3110fa4k7n5",
+          "name": "tenant_id",
+          "type": {
+            "name": "bigint",
+            "id": "bigint"
+          },
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "default": "",
+          "createdAt": 1798129388411,
+          "increment": false
+        },
+        {
+          "id": "kmpkjwqlmeomvk0950zmlvth2",
+          "name": "user_id",
+          "type": {
+            "name": "bigint",
+            "id": "bigint"
+          },
+          "nullable": false,
+          "primaryKey": true,
+          "unique": true,
+          "default": "",
+          "createdAt": 1798129388411,
+          "increment": false
+        }
+      ],
+      "indexes": [
+        {
+          "id": "uq3cjxwxnyvt02l69lxynot7e",
+          "name": "",
+          "fieldIds": [
+            "kmpkjwqlmeomvk0950zmlvth2"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1798129388412
+        }
+      ],
+      "x": 100,
+      "y": 470,
+      "color": "#8eb7ff",
+      "isView": false,
+      "createdAt": 1798129388411
+    },
+    {
+      "id": "q62evn85c0z8aq9093p0je13d",
+      "name": "products",
+      "schema": "public",
+      "order": 4,
+      "fields": [
+        {
+          "id": "rvtoj9y72axq3leg56bwdmrst",
+          "name": "id",
+          "type": {
+            "name": "bigint",
+            "id": "bigint"
+          },
+          "nullable": false,
+          "primaryKey": true,
+          "unique": true,
+          "default": "",
+          "createdAt": 1798129388411,
+          "increment": false
+        },
+        {
+          "id": "3bqwr1o5qkt5406vhk90mzx3r",
+          "name": "warehouse_id",
+          "type": {
+            "name": "bigint",
+            "id": "bigint"
+          },
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "default": "",
+          "createdAt": 1798129388411,
+          "increment": false
+        },
+        {
+          "id": "4dn2me5doxas7akkmyy8o117a",
+          "name": "price",
+          "type": {
+            "id": "int",
+            "name": "int"
+          },
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "default": "",
+          "createdAt": 1798129388411,
+          "increment": false
+        },
+        {
+          "id": "kp4av967usserie1nwpc8iqr0",
+          "name": "discount",
+          "type": {
+            "id": "int",
+            "name": "int"
+          },
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "default": "",
+          "createdAt": 1798129388411,
+          "increment": false
+        }
+      ],
+      "indexes": [
+        {
+          "id": "t952o3wl4vq2hbivb61k6ykb7",
+          "name": "",
+          "fieldIds": [
+            "rvtoj9y72axq3leg56bwdmrst"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1798129388412
+        },
+        {
+          "id": "6qeecgott5xcjdafey88uv6wd",
+          "name": "idx_products_price_discount",
+          "fieldIds": [
+            "4dn2me5doxas7akkmyy8o117a",
+            "kp4av967usserie1nwpc8iqr0"
+          ],
+          "unique": false,
+          "createdAt": 1798129388411
+        }
+      ],
+      "checkConstraints": [
+        {
+          "id": "gnp46m3rbqjt4i87z9zg3laad",
+          "expression": "price > 0",
+          "createdAt": 1798129388411
+        },
+        {
+          "id": "8v5yk34i51k1vraddopw8iq1h",
+          "expression": "COALESCE(discount, 0) <= price",
+          "createdAt": 1798129388411
+        }
+      ],
+      "x": 524,
+      "y": 100,
+      "color": "#8eb7ff",
+      "isView": false,
+      "createdAt": 1798129388411
+    },
+    {
+      "id": "e2z19045ijcvgaunthkeygwbv",
+      "name": "rates",
+      "schema": "public",
+      "order": 2,
+      "fields": [
+        {
+          "id": "c3lmz4dt51w85x6ox0fmn19em",
+          "name": "id",
+          "type": {
+            "name": "bigint",
+            "id": "bigint"
+          },
+          "nullable": false,
+          "primaryKey": true,
+          "unique": true,
+          "default": "",
+          "createdAt": 1798129388411,
+          "increment": false
+        },
+        {
+          "id": "g7igskgo10vfhtqumng4lxmq5",
+          "name": "amount",
+          "type": {
+            "id": "int",
+            "name": "int"
+          },
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "default": "",
+          "createdAt": 1798129388411,
+          "increment": false
+        }
+      ],
+      "indexes": [
+        {
+          "id": "mqqwo8f3gkit70e4hkpjsy210",
+          "name": "",
+          "fieldIds": [
+            "c3lmz4dt51w85x6ox0fmn19em"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1798129388412
+        }
+      ],
+      "checkConstraints": [
+        {
+          "id": "d7r4fzpshec882oo6stqfu42u",
+          "expression": "amount > 0",
+          "createdAt": 1798129388411
+        }
+      ],
+      "x": 424,
+      "y": 470,
+      "color": "#8eb7ff",
+      "isView": false,
+      "createdAt": 1798129388411
+    },
+    {
+      "id": "dnt6mtby6rizwdy2614q4t1tj",
+      "name": "warehouses",
+      "schema": "public",
+      "order": 0,
+      "fields": [
+        {
+          "id": "i9pur29bpwh8hmyrgt4moqjil",
+          "name": "id",
+          "type": {
+            "name": "bigint",
+            "id": "bigint"
+          },
+          "nullable": false,
+          "primaryKey": true,
+          "unique": true,
+          "default": "",
+          "createdAt": 1798129388411,
+          "increment": false
+        },
+        {
+          "id": "z3an9mcr0wg6w2fousapu2lzd",
+          "name": "code",
+          "type": {
+            "name": "varchar",
+            "id": "varchar",
+            "fieldAttributes": {
+              "hasCharMaxLength": true
+            },
+            "usageLevel": 1
+          },
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "default": "",
+          "createdAt": 1798129388411,
+          "increment": false,
+          "characterMaximumLength": "32"
+        }
+      ],
+      "indexes": [
+        {
+          "id": "te1do97oy23xti0u5kekm2cbz",
+          "name": "",
+          "fieldIds": [
+            "i9pur29bpwh8hmyrgt4moqjil"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1798129388412
+        },
+        {
+          "id": "gevbiaysjlb8z1ki5mz2no1qr",
+          "name": "idx_warehouse_code",
+          "fieldIds": [
+            "z3an9mcr0wg6w2fousapu2lzd"
+          ],
+          "unique": false,
+          "createdAt": 1798129388411
+        }
+      ],
+      "x": 100,
+      "y": 100,
+      "color": "#8eb7ff",
+      "isView": false,
+      "createdAt": 1798129388411
+    }
+  ],
+  "relationships": [
+    {
+      "id": "nnjhu0poszgz7239pawlkal69",
+      "name": "fk_products_warehouse_id_warehouses",
+      "sourceSchema": "public",
+      "targetSchema": "public",
+      "sourceTableId": "dnt6mtby6rizwdy2614q4t1tj",
+      "targetTableId": "q62evn85c0z8aq9093p0je13d",
+      "sourceFieldId": "i9pur29bpwh8hmyrgt4moqjil",
+      "targetFieldId": "3bqwr1o5qkt5406vhk90mzx3r",
+      "sourceCardinality": "one",
+      "targetCardinality": "many",
+      "createdAt": 1798129388411
+    }
+  ],
+  "createdAt": "2026-12-24T16:23:08.411Z",
+  "updatedAt": "2026-12-24T16:23:08.411Z"
+}

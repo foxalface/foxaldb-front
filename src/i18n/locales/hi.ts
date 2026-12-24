@@ -2462,7 +2462,55 @@ export const hi: LanguageTranslation = {
                     table: 'तालिकाएँ',
                     field: 'फ़ील्ड',
                     relationship: 'संबंध',
+                    index: 'इंडेक्स',
+                    check: 'CHECK बाधाएँ',
                     view: 'दृश्य',
+                },
+                merge_disabled_empty:
+                    'मर्ज करने के लिए कम से कम एक परिवर्तन चुनें।',
+                merge_disabled_conflict:
+                    'मर्ज करने से पहले चयनित विरोध हल करें।',
+                merge_disabled_conflicts_one:
+                    'मर्ज करने से पहले {{count}} विरोध हल करना होगा।',
+                merge_disabled_conflicts_other:
+                    'मर्ज करने से पहले {{count}} विरोध हल करने होंगे।',
+                section_conflict: 'इस श्रेणी में हल करने योग्य विरोध है।',
+                pk_confirm_title: 'प्राथमिक कुंजी परिवर्तन की पुष्टि करें',
+                pk_confirm_description:
+                    'यह मर्ज समग्र प्राथमिक कुंजी घटाता है और तालिका की विशिष्टता नियम बदल सकता है।',
+                pk_confirm_tables: 'प्रभावित तालिकाएँ: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'हटाना बंद होने के कारण मौजूदा CHECK बाधा बनी रहती है। इसे केवल तभी चुनें जब यह स्वतंत्र हो।',
+                    ambiguous_index_replacement:
+                        'हटाना बंद होने के कारण मौजूदा इंडेक्स बना रहता है। इसे केवल तभी चुनें जब यह स्वतंत्र हो।',
+                    invalid_check:
+                        'यह CHECK व्यंजक अमान्य है और लागू नहीं किया जा सकता।',
+                    unresolved_check:
+                        'इस बाधा द्वारा उपयोग किए गए स्तंभ निर्धारित नहीं किए जा सके।',
+                    check_resource_limit:
+                        'यह CHECK व्यंजक विश्लेषण के लिए बहुत बड़ा है और लागू नहीं किया जा सकता।',
+                    surviving_check_requires_deletion:
+                        'इस परिवर्तन के लिए CHECK बाधा हटानी होगी।',
+                    surviving_check_blocks_field_change:
+                        'यह परिवर्तन अवरुद्ध है क्योंकि बची हुई CHECK बाधा हटाई नहीं जा सकती।',
+                    unresolved_check_requires_deletion:
+                        'इस परिवर्तन के लिए अनसुलझी CHECK बाधा हटानी होगी।',
+                    unresolved_check_blocks_field_change:
+                        'यह परिवर्तन अवरुद्ध है क्योंकि अनसुलझी CHECK बाधा की संगतता सिद्ध नहीं की जा सकती।',
+                    unresolved_check_conflicts_with_field_change:
+                        'यह क्रिया किसी अन्य चयनित परिवर्तन के साथ असंगत है।',
+                    mutual_field_check:
+                        'ये नई फ़ील्ड जाँचें एक-दूसरे पर निर्भर हैं और दोनों का चयन आवश्यक है।',
+                    blocked_prerequisite:
+                        'यह परिवर्तन किसी अवरुद्ध क्रिया पर निर्भर है।',
+                    composite_primary_key_reduction:
+                        'यह परिवर्तन समग्र प्राथमिक कुंजी घटाता है।',
+                    composite_primary_key_change:
+                        'यह परिवर्तन समग्र प्राथमिक कुंजी बदलता है।',
+                    active_conflict:
+                        'यह क्रिया किसी अन्य चयनित परिवर्तन के साथ असंगत है।',
+                    blocked: 'यह क्रिया लागू नहीं की जा सकती।',
                 },
                 change: {
                     add: 'जोड़ें',

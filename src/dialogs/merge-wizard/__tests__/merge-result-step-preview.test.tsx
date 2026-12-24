@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Dialog, DialogContent } from '@/components/dialog/dialog';
@@ -19,6 +19,9 @@ vi.mock('react-i18next', () => ({
                 : key,
     }),
 }));
+
+const previewText = (text: string): HTMLElement | null =>
+    within(screen.getByTestId('merge-result-preview-panel')).queryByText(text);
 
 const renderResultStep = (
     applyContext: MergeWizardApplyContext,
@@ -113,7 +116,7 @@ describe('MergeResultStep preview integration', () => {
         await user.click(tableAddCheckbox!);
 
         expect(relationshipCheckbox).toHaveAttribute('data-state', 'unchecked');
-        expect(screen.queryByText('invoices')).not.toBeInTheDocument();
+        expect(previewText('invoices')).not.toBeInTheDocument();
     });
 
     it('restores automatically deselected dependents when a table is reselected', async () => {
@@ -145,7 +148,7 @@ describe('MergeResultStep preview integration', () => {
         await user.click(tableAddCheckbox!);
         expect(fieldCheckbox).not.toBeChecked();
         expect(relationshipCheckbox).toHaveAttribute('data-state', 'unchecked');
-        expect(screen.queryByText('invoices')).not.toBeInTheDocument();
+        expect(previewText('invoices')).not.toBeInTheDocument();
         expect(screen.getByTestId('merge-wizard-result-step')).toHaveAttribute(
             'data-selected-count',
             '3'
@@ -154,7 +157,7 @@ describe('MergeResultStep preview integration', () => {
         await user.click(tableAddCheckbox!);
         expect(fieldCheckbox).toBeChecked();
         expect(relationshipCheckbox).toHaveAttribute('data-state', 'checked');
-        expect(screen.getByText('invoices')).toBeInTheDocument();
+        expect(previewText('invoices')).toBeInTheDocument();
         expect(screen.getByText('amount')).toBeInTheDocument();
         expect(screen.getByTestId('merge-wizard-result-step')).toHaveAttribute(
             'data-selected-count',
@@ -219,7 +222,7 @@ describe('MergeResultStep preview integration', () => {
         const { applyContext } = mergeResultPreviewFixture();
         renderResultStep(applyContext);
 
-        expect(screen.getByText('invoices')).toBeInTheDocument();
+        expect(previewText('invoices')).toBeInTheDocument();
 
         const tableAddCheckbox = screen
             .getAllByRole('checkbox')
@@ -229,10 +232,10 @@ describe('MergeResultStep preview integration', () => {
         expect(tableAddCheckbox).toBeTruthy();
         await user.click(tableAddCheckbox!);
 
-        expect(screen.queryByText('invoices')).not.toBeInTheDocument();
+        expect(previewText('invoices')).not.toBeInTheDocument();
 
         await user.click(tableAddCheckbox!);
-        expect(screen.getByText('invoices')).toBeInTheDocument();
+        expect(previewText('invoices')).toBeInTheDocument();
     });
 
     it('toggles rename decoration when field rename is deselected', async () => {
@@ -338,7 +341,7 @@ describe('MergeResultStep preview integration', () => {
     it('uses a new preview when Compare generation changes', () => {
         const { applyContext } = mergeResultPreviewFixture();
         const first = renderResultStep(applyContext);
-        expect(screen.getByText('invoices')).toBeInTheDocument();
+        expect(previewText('invoices')).toBeInTheDocument();
         first.unmount();
 
         renderResultStep({

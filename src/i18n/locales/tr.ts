@@ -2455,7 +2455,55 @@ export const tr: LanguageTranslation = {
                     table: 'Tablolar',
                     field: 'Alanlar',
                     relationship: 'İlişkiler',
+                    index: 'Dizinler',
+                    check: 'CHECK kısıtları',
                     view: 'Görünümler',
+                },
+                merge_disabled_empty:
+                    'Birleştirmek için en az bir değişiklik seçin.',
+                merge_disabled_conflict:
+                    'Birleştirmeden önce seçili çakışmayı çözün.',
+                merge_disabled_conflicts_one:
+                    'Birleştirmeden önce {{count}} çakışma çözülmelidir.',
+                merge_disabled_conflicts_other:
+                    'Birleştirmeden önce {{count}} çakışma çözülmelidir.',
+                section_conflict:
+                    'Bu kategori çözülmesi gereken bir çakışma içeriyor.',
+                pk_confirm_title: 'Birincil anahtar değişikliğini onayla',
+                pk_confirm_description:
+                    'Bu birleştirme bileşik birincil anahtarı küçültür ve tablonun benzersizlik kurallarını değiştirebilir.',
+                pk_confirm_tables: 'Etkilenen tablolar: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'Silmeler kapalı olduğu için mevcut CHECK kısıtı kalır. Bu eklemeyi yalnızca bağımsızsa seçin.',
+                    ambiguous_index_replacement:
+                        'Silmeler kapalı olduğu için mevcut dizin kalır. Bu eklemeyi yalnızca bağımsızsa seçin.',
+                    invalid_check: 'Bu CHECK ifadesi geçersiz ve uygulanamaz.',
+                    unresolved_check:
+                        'Bu kısıtın kullandığı sütunlar belirlenemedi.',
+                    check_resource_limit:
+                        'Bu CHECK ifadesi çözümlenemeyecek kadar büyük ve uygulanamaz.',
+                    surviving_check_requires_deletion:
+                        'Bu değişiklik bir CHECK kısıtının silinmesini gerektirir.',
+                    surviving_check_blocks_field_change:
+                        'Kalan CHECK kısıtı silinemediği için bu değişiklik engellendi.',
+                    unresolved_check_requires_deletion:
+                        'Bu değişiklik çözülmemiş bir CHECK kısıtının silinmesini gerektirir.',
+                    unresolved_check_blocks_field_change:
+                        'Çözülmemiş CHECK kısıtının uyumluluğu kanıtlanamadığı için bu değişiklik engellendi.',
+                    unresolved_check_conflicts_with_field_change:
+                        'Bu işlem seçili başka bir değişiklikle uyumsuz.',
+                    mutual_field_check:
+                        'Bu yeni alan denetimleri birbirine bağlıdır ve ikisi de seçilmelidir.',
+                    blocked_prerequisite:
+                        'Bu değişiklik engellenmiş bir işleme bağlıdır.',
+                    composite_primary_key_reduction:
+                        'Bu değişiklik bileşik birincil anahtarı küçültür.',
+                    composite_primary_key_change:
+                        'Bu değişiklik bileşik birincil anahtarı değiştirir.',
+                    active_conflict:
+                        'Bu işlem seçili başka bir değişiklikle uyumsuz.',
+                    blocked: 'Bu işlem uygulanamaz.',
                 },
                 change: {
                     add: 'Ekle',

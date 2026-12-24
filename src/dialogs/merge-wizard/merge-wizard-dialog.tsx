@@ -528,6 +528,7 @@ export const MergeWizardDialog: React.FC<MergeWizardDialogProps> = ({
                 includeDeletions: context.includeDeletions,
                 source: context.source,
                 selectedOperationIds,
+                mergeContract: 'index-check-v1',
                 clientOperationId,
             })
                 .then(async (response) => {

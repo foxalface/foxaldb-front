@@ -61,7 +61,11 @@ export const buildMergeLabelContext = (
                     defaultSchema
                 );
             }
-        } else if (operation.category === 'field') {
+        } else if (
+            operation.category === 'field' ||
+            operation.category === 'index' ||
+            operation.category === 'check'
+        ) {
             rememberName(
                 buckets,
                 operation.identity.table,
@@ -136,13 +140,89 @@ const namedEntity = (
     context: MergeLabelContext
 ): string => qualify(identity.schema, identity.name, context);
 
+const indexRenameTargetLabel = (
+    operation: Extract<DiffOperation, { category: 'index'; type: 'rename' }>,
+    context: MergeLabelContext
+): string => {
+    const sameTable =
+        operation.identity.table === operation.renameTo.table &&
+        schemaBucket(operation.identity.schema, context.defaultSchema) ===
+            schemaBucket(operation.renameTo.schema, context.defaultSchema);
+
+    if (sameTable) {
+        return operation.renameTo.name;
+    }
+
+    return `${qualify(operation.renameTo.schema, operation.renameTo.table, context)}.${operation.renameTo.name}`;
+};
+
 export const mergeOperationLabel = (
     operation: DiffOperation,
     context: MergeLabelContext,
     text: MergeText
 ): string => {
+    void text;
     if (operation.category === 'relationship') {
         return `${endpointLabel(operation.identity.source, context)} → ${endpointLabel(operation.identity.target, context)}`;
+    }
+
+    if (operation.category === 'index') {
+        const table = qualify(
+            operation.identity.schema,
+            operation.identity.table,
+            context
+        );
+        const fieldChange = operation.changes.find(
+            (change) => change.attribute === 'fields'
+        );
+        const fields =
+            operation.identity.fields ??
+            (Array.isArray(fieldChange?.after)
+                ? fieldChange.after.filter(
+                      (item): item is string => typeof item === 'string'
+                  )
+                : []);
+        const current =
+            operation.identity.name.length > 0
+                ? `${table}.${operation.identity.name}`
+                : `${table} (${fields.join(', ')})`;
+
+        if (operation.type === 'rename') {
+            const sameTable =
+                operation.identity.table === operation.renameTo.table &&
+                schemaBucket(
+                    operation.identity.schema,
+                    context.defaultSchema
+                ) ===
+                    schemaBucket(
+                        operation.renameTo.schema,
+                        context.defaultSchema
+                    );
+
+            if (sameTable) {
+                return `${current} → ${operation.renameTo.name}`;
+            }
+
+            const nextTable = qualify(
+                operation.renameTo.schema,
+                operation.renameTo.table,
+                context
+            );
+
+            return `${current} → ${nextTable}.${operation.renameTo.name}`;
+        }
+
+        return current;
+    }
+
+    if (operation.category === 'check') {
+        const table = qualify(
+            operation.identity.schema,
+            operation.identity.table,
+            context
+        );
+
+        return `${table} (${operation.identity.expression})`;
     }
 
     if (operation.category === 'field') {
@@ -170,16 +250,7 @@ export const mergeOperationLabel = (
         return `${current} → ${namedEntity(operation.renameTo, context)}`;
     }
 
-    if (operation.type === 'modify') {
-        return current;
-    }
-
-    return text(
-        operation.category === 'table'
-            ? 'merge_wizard.result.entity.table'
-            : 'merge_wizard.result.entity.view',
-        { name: current }
-    );
+    return current;
 };
 
 export const mergeOperationSelectLabel = (
@@ -203,12 +274,45 @@ export const mergeOperationSelectLabel = (
                     from: namedEntity(operation.identity, context),
                     to: namedEntity(operation.renameTo, context),
                 })
-              : text(
-                    `merge_wizard.result.action_description.${operation.type}`,
-                    {
-                        label: mergeOperationLabel(operation, context, text),
-                    }
-                );
+              : operation.category === 'index' && operation.type === 'rename'
+                ? text('merge_wizard.result.action_description.rename', {
+                      from: mergeOperationLabel(
+                          { ...operation, type: 'modify', renameTo: null },
+                          context,
+                          text
+                      ),
+                      to: indexRenameTargetLabel(operation, context),
+                  })
+                : (operation.category === 'table' ||
+                        operation.category === 'view') &&
+                    (operation.type === 'add' || operation.type === 'delete')
+                  ? text(
+                        `merge_wizard.result.action_description.${operation.type}`,
+                        {
+                            label: text(
+                                operation.category === 'table'
+                                    ? 'merge_wizard.result.entity.table'
+                                    : 'merge_wizard.result.entity.view',
+                                {
+                                    name: mergeOperationLabel(
+                                        operation,
+                                        context,
+                                        text
+                                    ),
+                                }
+                            ),
+                        }
+                    )
+                  : text(
+                        `merge_wizard.result.action_description.${operation.type}`,
+                        {
+                            label: mergeOperationLabel(
+                                operation,
+                                context,
+                                text
+                            ),
+                        }
+                    );
 
     return text('merge_wizard.result.select_change', { description });
 };

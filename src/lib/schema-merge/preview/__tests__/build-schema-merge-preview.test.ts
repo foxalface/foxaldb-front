@@ -137,6 +137,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -175,6 +180,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -211,6 +221,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -238,6 +253,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-field-id',
@@ -255,6 +275,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['add-table'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-field-amount',
@@ -272,6 +297,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['add-table'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -314,6 +344,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -356,6 +391,11 @@ describe('buildSchemaMergePreview', () => {
                     },
                 ],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -389,6 +429,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'rename-field',
@@ -411,6 +456,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['rename-table'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -468,6 +518,11 @@ describe('buildSchemaMergePreview', () => {
                     },
                 ],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -498,6 +553,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'delete-field',
@@ -515,6 +575,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -572,6 +637,11 @@ describe('buildSchemaMergePreview', () => {
             after: null,
             changes: [],
             dependsOn: [],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
         } as DiffOperation);
 
         const incomingWithComments = diagram(
@@ -644,6 +714,11 @@ describe('buildSchemaMergePreview', () => {
                 },
             ],
             dependsOn: [],
+            conflictsWith: [],
+            requiresSelected: [],
+            defaultSelected: true,
+            blocked: false,
+            warnings: [],
         } as DiffOperation);
 
         const modifyResult = build(base, diagram(), [modifyOp], ['rel-mod']);
@@ -708,6 +783,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'rel-add',
@@ -732,6 +812,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['rename-name'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -791,6 +876,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'rename-field',
@@ -813,6 +903,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['rename-table'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'rel-add',
@@ -837,6 +932,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['rename-field'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -899,6 +999,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'rel-add',
@@ -923,6 +1028,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['rename-fk'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -978,6 +1088,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'rel-delete',
@@ -1002,6 +1117,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -1051,6 +1171,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'rel-add',
@@ -1075,6 +1200,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['rename-users'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -1135,6 +1265,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -1207,6 +1342,11 @@ describe('buildSchemaMergePreview', () => {
                     },
                 ],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -1231,6 +1371,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-b',
@@ -1243,6 +1388,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -1337,6 +1487,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation)
         );
 
@@ -1425,6 +1580,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-inv',
@@ -1437,6 +1597,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -1483,6 +1648,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -1551,6 +1721,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-table-b',
@@ -1563,6 +1738,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-field-table-1-id',
@@ -1580,6 +1760,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['add-table-1'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-field-fk',
@@ -1597,6 +1782,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['add-table-1'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-field-table-b-id',
@@ -1614,6 +1804,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['add-table-b'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-rel',
@@ -1643,6 +1838,11 @@ describe('buildSchemaMergePreview', () => {
                     'add-field-fk',
                     'add-field-table-b-id',
                 ],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -1824,6 +2024,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn,
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation);
         const operations: DiffOperation[] = [
             op({
@@ -1837,6 +2042,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             ...table6Fields.map((name) =>
                 fieldAdd(`add-table-6-${name}`, 'table_6', name, [
@@ -1854,6 +2064,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             fieldAdd('add-table-3-id', 'table_3', 'id', ['add-table-3']),
             fieldAdd('add-table-3-note', 'table_3', 'note', ['add-table-3']),
@@ -1868,6 +2083,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             fieldAdd('add-table-b-id', 'table_b', 'id', ['add-table-b']),
             op({
@@ -1898,6 +2118,64 @@ describe('buildSchemaMergePreview', () => {
                     'add-table-3-id',
                     'add-table-b-id',
                 ],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
+            } as DiffOperation),
+            op({
+                id: 'add-table-6-index',
+                category: 'index',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'index',
+                    schema: 'public',
+                    table: 'table_6',
+                    parentKind: 'table',
+                    name: 'table_6_field_2_idx',
+                },
+                before: null,
+                after: null,
+                changes: [
+                    {
+                        attribute: 'fields',
+                        before: null,
+                        after: ['field_2'],
+                    },
+                ],
+                dependsOn: ['add-table-6', 'add-table-6-field_2'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
+            } as DiffOperation),
+            op({
+                id: 'add-table-6-check',
+                category: 'check',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'check',
+                    schema: 'public',
+                    table: 'table_6',
+                    parentKind: 'table',
+                    expression: 'id IS NOT NULL',
+                    occurrence: 0,
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-table-6', 'add-table-6-id'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-users-email',
@@ -1915,6 +2193,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
         const incomingWithEmail = diagram(
@@ -1968,8 +2251,8 @@ describe('buildSchemaMergePreview', () => {
         const allSelected = project(intent);
         expect(fieldNames(allSelected.table6)).toEqual([...table6Fields]);
         expect(allSelected.table6?.indexes.map((item) => item.name)).toEqual([
-            'table_6_pkey',
             'table_6_field_2_idx',
+            'pk',
         ]);
         expect(
             allSelected.table6?.indexes.every((index) =>
@@ -2007,9 +2290,13 @@ describe('buildSchemaMergePreview', () => {
             'deleted_at',
         ]);
         expect(withoutField2.table6?.indexes.map((item) => item.name)).toEqual([
-            'table_6_pkey',
+            'pk',
         ]);
-        expect(withoutField2.table6?.checkConstraints).toHaveLength(1);
+        expect(
+            withoutField2.table6?.checkConstraints?.map(
+                (item) => item.expression
+            )
+        ).toEqual(['id IS NOT NULL']);
 
         intent.delete('add-table-6-field_3');
         const withoutField3 = project(intent);
@@ -2061,7 +2348,9 @@ describe('buildSchemaMergePreview', () => {
         expect(emptyShell.table6).toBeTruthy();
         expect(emptyShell.table6?.fields).toEqual([]);
         expect(emptyShell.table6?.indexes).toEqual([]);
-        expect(emptyShell.table6?.checkConstraints).toHaveLength(1);
+        expect(emptyShell.table6?.checkConstraints).toEqual([]);
+        expect(emptyShell.effective.has('add-table-6-check')).toBe(false);
+        expect(emptyShell.effective.has('add-table-6-index')).toBe(false);
 
         intent.delete('add-table-3-note');
         intent.delete('add-table-3');
@@ -2134,6 +2423,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-wide-col-0',
@@ -2151,6 +2445,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['add-wide'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-next',
@@ -2163,6 +2462,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-next-id',
@@ -2180,6 +2484,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['add-next'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -2208,7 +2517,7 @@ describe('buildSchemaMergePreview', () => {
         );
     });
 
-    it('projects selected table index and check modifications', () => {
+    it('projects selected independent index and check operations', () => {
         const base = diagram([
             table('t-users', 'users', {
                 fields: [
@@ -2235,48 +2544,127 @@ describe('buildSchemaMergePreview', () => {
         ]);
         const operations = [
             op({
-                id: 'modify-users',
-                category: 'table',
-                type: 'modify',
-                entityId: 't-users',
+                id: 'delete-index',
+                category: 'index',
+                type: 'delete',
+                entityId: 'idx-email',
                 renameTo: null,
-                identity: { kind: 'table', schema: 'public', name: 'users' },
+                identity: {
+                    kind: 'index',
+                    schema: 'public',
+                    table: 'users',
+                    parentKind: 'table',
+                    name: 'users_email_idx',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
+            } as DiffOperation),
+            op({
+                id: 'add-index',
+                category: 'index',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'index',
+                    schema: 'public',
+                    table: 'users',
+                    parentKind: 'table',
+                    name: 'users_email_unique',
+                },
                 before: null,
                 after: null,
                 changes: [
                     {
-                        attribute: 'indexes',
-                        before: [],
-                        after: [
-                            {
-                                name: 'users_email_unique',
-                                unique: true,
-                                primaryKey: false,
-                                type: null,
-                                fields: ['email'],
-                                comment: 'lookup',
-                            },
-                        ],
+                        attribute: 'name',
+                        before: null,
+                        after: 'users_email_unique',
                     },
-                    {
-                        attribute: 'checks',
-                        before: [],
-                        after: ["email <> ''"],
-                    },
+                    { attribute: 'unique', before: null, after: true },
+                    { attribute: 'fields', before: null, after: ['email'] },
+                    { attribute: 'comment', before: null, after: 'lookup' },
                 ],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
+            } as DiffOperation),
+            op({
+                id: 'delete-check',
+                category: 'check',
+                type: 'delete',
+                entityId: 'chk-email',
+                renameTo: null,
+                identity: {
+                    kind: 'check',
+                    schema: 'public',
+                    table: 'users',
+                    parentKind: 'table',
+                    expression: 'email IS NOT NULL',
+                    occurrence: 0,
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
+            } as DiffOperation),
+            op({
+                id: 'add-check',
+                category: 'check',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'check',
+                    schema: 'public',
+                    table: 'users',
+                    parentKind: 'table',
+                    expression: "email <> ''",
+                    occurrence: 0,
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
-        const selected = build(base, base, operations, ['modify-users']);
+        const selected = build(base, base, operations, [
+            'delete-index',
+            'add-index',
+            'delete-check',
+            'add-check',
+        ]);
         const users = selected.diagram.tables?.[0];
-        expect(users?.indexes).toHaveLength(1);
-        expect(users?.indexes[0]?.name).toBe('users_email_unique');
-        expect(users?.indexes[0]?.fieldIds).toEqual(['f-email']);
-        expect(users?.indexes[0]?.unique).toBe(true);
-        expect(users?.indexes[0]?.comments).toBe('lookup');
+        expect(
+            users?.indexes.filter((index) => !index.isPrimaryKey)
+        ).toHaveLength(1);
+        expect(users?.indexes.find((index) => !index.isPrimaryKey)?.name).toBe(
+            'users_email_unique'
+        );
+        expect(
+            users?.indexes.find((index) => !index.isPrimaryKey)?.fieldIds
+        ).toEqual(['f-email']);
         expect(users?.checkConstraints?.[0]?.expression).toBe("email <> ''");
-        expect(selected.decorations.tables['t-users']?.change).toBe('modify');
 
         const unselected = build(base, base, operations, []);
         expect(unselected.diagram.tables?.[0]?.indexes[0]?.id).toBe(
@@ -2388,6 +2776,11 @@ describe('buildSchemaMergePreview', () => {
                     },
                 ],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-audit-report',
@@ -2404,6 +2797,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-accounts',
@@ -2420,6 +2818,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-account-view',
@@ -2436,6 +2839,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -2522,7 +2930,7 @@ describe('buildSchemaMergePreview', () => {
         expect(base.dependencies?.[0]?.tableId).toBe('t-public-users');
     });
 
-    it('keeps CHECK constraints when a referenced field is deselected', () => {
+    it('projects an independent CHECK only while its field prerequisite stays selected', () => {
         const incoming = diagram([
             table('in-products', 'products', {
                 schema: null,
@@ -2555,6 +2963,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-products-id',
@@ -2572,6 +2985,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['add-products'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-products-price',
@@ -2589,8 +3007,48 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['add-products'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
+            } as DiffOperation),
+            op({
+                id: 'add-products-check',
+                category: 'check',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'check',
+                    schema: 'public',
+                    table: 'products',
+                    parentKind: 'table',
+                    expression: 'price > 0',
+                    occurrence: 0,
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-products', 'add-products-price'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
+
+        const withPrice = build(diagram(), incoming, operations, [
+            'add-products',
+            'add-products-id',
+            'add-products-price',
+            'add-products-check',
+        ]);
+        expect(
+            withPrice.diagram.tables?.find((item) => item.name === 'products')
+                ?.checkConstraints?.[0]?.expression
+        ).toBe('price > 0');
 
         const withoutPrice = build(diagram(), incoming, operations, [
             'add-products',
@@ -2600,7 +3058,7 @@ describe('buildSchemaMergePreview', () => {
             (item) => item.name === 'products'
         );
         expect(products?.fields.map((item) => item.name)).toEqual(['id']);
-        expect(products?.checkConstraints?.[0]?.expression).toBe('price > 0');
+        expect(products?.checkConstraints).toEqual([]);
     });
 
     it('adds selected fields onto a newly added view', () => {
@@ -2627,6 +3085,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
             op({
                 id: 'add-view-id',
@@ -2644,6 +3107,11 @@ describe('buildSchemaMergePreview', () => {
                 after: null,
                 changes: [],
                 dependsOn: ['add-view'],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
             } as DiffOperation),
         ];
 
@@ -2656,5 +3124,78 @@ describe('buildSchemaMergePreview', () => {
         );
         expect(added?.isView).toBe(true);
         expect(added?.fields.map((item) => item.name)).toEqual(['id']);
+    });
+
+    it('keeps existing custom field order and appends incoming adds', () => {
+        const base = diagram([
+            table('items', 'items', {
+                fields: [field('zeta', 'zeta'), field('alpha', 'alpha')],
+            }),
+        ]);
+        const incoming = diagram([
+            table('items-in', 'items', {
+                fields: [
+                    field('zeta-in', 'zeta'),
+                    field('alpha-in', 'alpha'),
+                    field('beta-in', 'beta'),
+                    field('gamma-in', 'gamma'),
+                ],
+            }),
+        ]);
+        const operations = [
+            op({
+                id: 'add-gamma',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'items',
+                    name: 'gamma',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
+            } as DiffOperation),
+            op({
+                id: 'add-beta',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'items',
+                    name: 'beta',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+                conflictsWith: [],
+                requiresSelected: [],
+                defaultSelected: true,
+                blocked: false,
+                warnings: [],
+            } as DiffOperation),
+        ];
+
+        const result = build(base, incoming, operations, [
+            'add-gamma',
+            'add-beta',
+        ]);
+
+        expect(
+            result.diagram.tables?.[0]?.fields.map((item) => item.name)
+        ).toEqual(['zeta', 'alpha', 'beta', 'gamma']);
     });
 });

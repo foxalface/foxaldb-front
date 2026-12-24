@@ -2464,7 +2464,55 @@ export const ne: LanguageTranslation = {
                     table: 'तालिका',
                     field: 'फिल्ड',
                     relationship: 'सम्बन्ध',
+                    index: 'सूचकांक',
+                    check: 'CHECK बाधाहरू',
                     view: 'भ्यू',
+                },
+                merge_disabled_empty:
+                    'मर्ज गर्न कम्तीमा एउटा परिवर्तन छान्नुहोस्।',
+                merge_disabled_conflict:
+                    'मर्ज गर्नुअघि चयन गरिएको द्वन्द्व समाधान गर्नुहोस्।',
+                merge_disabled_conflicts_one:
+                    'मर्ज गर्नुअघि {{count}} द्वन्द्व समाधान गर्नुपर्छ।',
+                merge_disabled_conflicts_other:
+                    'मर्ज गर्नुअघि {{count}} द्वन्द्व समाधान गर्नुपर्छ।',
+                section_conflict: 'यस श्रेणीमा समाधान गर्नुपर्ने द्वन्द्व छ।',
+                pk_confirm_title: 'प्राथमिक कुञ्जी परिवर्तन पुष्टि गर्नुहोस्',
+                pk_confirm_description:
+                    'यो मर्जले संयुक्त प्राथमिक कुञ्जी घटाउँछ र तालिकाको uniqueness नियम बदल्न सक्छ।',
+                pk_confirm_tables: 'प्रभावित तालिकाहरू: {{tables}}।',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'मेटाउने बन्द भएकाले विद्यमान CHECK बाधा रहन्छ। यो थप स्वतन्त्र भए मात्र छान्नुहोस्।',
+                    ambiguous_index_replacement:
+                        'मेटाउने बन्द भएकाले विद्यमान सूचकांक रहन्छ। यो थप स्वतन्त्र भए मात्र छान्नुहोस्।',
+                    invalid_check:
+                        'यो CHECK अभिव्यक्ति अमान्य छ र लागू गर्न सकिँदैन।',
+                    unresolved_check:
+                        'यो बाधाले प्रयोग गर्ने स्तम्भहरू निर्धारण गर्न सकिएन।',
+                    check_resource_limit:
+                        'यो CHECK अभिव्यक्ति विश्लेषण गर्न धेरै ठूलो छ र लागू गर्न सकिँदैन।',
+                    surviving_check_requires_deletion:
+                        'यो परिवर्तनका लागि CHECK बाधा हटाउनुपर्छ।',
+                    surviving_check_blocks_field_change:
+                        'बाँकी CHECK बाधा हटाउन नसकिने भएकाले यो परिवर्तन रोकिएको छ।',
+                    unresolved_check_requires_deletion:
+                        'यो परिवर्तनका लागि नखुलेको CHECK बाधा हटाउनुपर्छ।',
+                    unresolved_check_blocks_field_change:
+                        'नखुलेको CHECK बाधाको अनुकूलता प्रमाणित गर्न नसकिने भएकाले यो परिवर्तन रोकिएको छ।',
+                    unresolved_check_conflicts_with_field_change:
+                        'यो कार्य अर्को चयन गरिएको परिवर्तनसँग मिल्दैन।',
+                    mutual_field_check:
+                        'यी नयाँ फिल्ड जाँचहरू एकअर्कामा निर्भर छन् र दुवै छान्नुपर्छ।',
+                    blocked_prerequisite:
+                        'यो परिवर्तन रोकिएको कार्यमा निर्भर छ।',
+                    composite_primary_key_reduction:
+                        'यो परिवर्तनले संयुक्त प्राथमिक कुञ्जी घटाउँछ।',
+                    composite_primary_key_change:
+                        'यो परिवर्तनले संयुक्त प्राथमिक कुञ्जी बदल्छ।',
+                    active_conflict:
+                        'यो कार्य अर्को चयन गरिएको परिवर्तनसँग मिल्दैन।',
+                    blocked: 'यो कार्य लागू गर्न सकिँदैन।',
                 },
                 change: {
                     add: 'थप्नुहोस्',

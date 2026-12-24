@@ -2476,7 +2476,56 @@ export const uk: LanguageTranslation = {
                     table: 'Таблиці',
                     field: 'Поля',
                     relationship: 'Зв’язки',
+                    index: 'Індекси',
+                    check: 'Обмеження CHECK',
                     view: 'Подання',
+                },
+                merge_disabled_empty:
+                    'Виберіть принаймні одну зміну для злиття.',
+                merge_disabled_conflict:
+                    'Усуньте вибраний конфлікт перед злиттям.',
+                merge_disabled_conflicts_one:
+                    'Перед злиттям потрібно усунути {{count}} конфлікт.',
+                merge_disabled_conflicts_other:
+                    'Перед злиттям потрібно усунути {{count}} конфліктів.',
+                section_conflict:
+                    'У цій категорії є конфлікт, який потрібно усунути.',
+                pk_confirm_title: 'Підтвердьте зміну первинного ключа',
+                pk_confirm_description:
+                    'Це злиття зменшує складений первинний ключ і може змінити правила унікальності таблиці.',
+                pk_confirm_tables: 'Зачеплені таблиці: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'Наявне обмеження CHECK зберігається, бо видалення вимкнено. Вибирайте це додавання лише якщо воно незалежне.',
+                    ambiguous_index_replacement:
+                        'Наявний індекс зберігається, бо видалення вимкнено. Вибирайте це додавання лише якщо воно незалежне.',
+                    invalid_check:
+                        'Цей вираз CHECK недійсний і не може бути застосований.',
+                    unresolved_check:
+                        'Не вдалося визначити стовпці, які використовує це обмеження.',
+                    check_resource_limit:
+                        'Цей вираз CHECK завеликий для аналізу і не може бути застосований.',
+                    surviving_check_requires_deletion:
+                        'Ця зміна потребує видалення обмеження CHECK.',
+                    surviving_check_blocks_field_change:
+                        'Цю зміну заблоковано, бо збережене обмеження CHECK не можна видалити.',
+                    unresolved_check_requires_deletion:
+                        'Ця зміна потребує видалення нерозв’язаного обмеження CHECK.',
+                    unresolved_check_blocks_field_change:
+                        'Цю зміну заблоковано, бо сумісність нерозв’язаного обмеження CHECK не можна підтвердити.',
+                    unresolved_check_conflicts_with_field_change:
+                        'Ця операція несумісна з іншою вибраною зміною.',
+                    mutual_field_check:
+                        'Ці нові перевірки полів залежать одна від одної і мають бути вибрані обидві.',
+                    blocked_prerequisite:
+                        'Ця зміна залежить від заблокованої операції.',
+                    composite_primary_key_reduction:
+                        'Ця зміна зменшує складений первинний ключ.',
+                    composite_primary_key_change:
+                        'Ця зміна змінює складений первинний ключ.',
+                    active_conflict:
+                        'Ця операція несумісна з іншою вибраною зміною.',
+                    blocked: 'Цю операцію не можна застосувати.',
                 },
                 change: {
                     add: 'Додати',

@@ -1,11 +1,8 @@
 import type { DataType } from '@/lib/data/data-types/data-types';
-import type { DBCheckConstraint } from '@/lib/domain/db-check-constraint';
 import type { DBField } from '@/lib/domain/db-field';
-import type { DBIndex } from '@/lib/domain/db-index';
 import type { DBRelationship } from '@/lib/domain/db-relationship';
 import type { DBTable } from '@/lib/domain/db-table';
 import type { AttributeChange, JsonValue } from '../diff-types';
-import { previewCheckId, previewIndexId } from './preview-id';
 
 const typeFromJson = (value: JsonValue): DataType => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -111,100 +108,6 @@ export const applyTableAttributeChange = (
         default:
             break;
     }
-};
-
-const isJsonRecord = (
-    value: JsonValue
-): value is { [key: string]: JsonValue } =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const stringList = (value: JsonValue | undefined): string[] => {
-    if (!Array.isArray(value)) {
-        return [];
-    }
-
-    return value.filter((item): item is string => typeof item === 'string');
-};
-
-export const indexesFromSemanticChange = (
-    table: DBTable,
-    after: JsonValue
-): DBIndex[] => {
-    if (!Array.isArray(after)) {
-        return [];
-    }
-
-    const indexes: DBIndex[] = [];
-
-    for (const item of after) {
-        if (!isJsonRecord(item)) {
-            continue;
-        }
-
-        const fieldIds: string[] = [];
-        let missing = false;
-
-        for (const name of stringList(item.fields)) {
-            const field = table.fields.find(
-                (candidate) => candidate.name === name
-            );
-
-            if (!field) {
-                missing = true;
-                break;
-            }
-
-            fieldIds.push(field.id);
-        }
-
-        if (missing || fieldIds.length === 0) {
-            continue;
-        }
-
-        const name = typeof item.name === 'string' ? item.name : '';
-        indexes.push({
-            id: previewIndexId(
-                `${table.id}:${name}:${fieldIds.join(',')}:${indexes.length}`
-            ),
-            name,
-            unique: item.unique === true,
-            fieldIds,
-            createdAt: 0,
-            type:
-                typeof item.type === 'string' && item.type !== ''
-                    ? (item.type as DBIndex['type'])
-                    : null,
-            isPrimaryKey: item.primaryKey === true,
-            comments: typeof item.comment === 'string' ? item.comment : null,
-        });
-    }
-
-    return indexes;
-};
-
-export const checksFromSemanticChange = (
-    tableId: string,
-    after: JsonValue
-): DBCheckConstraint[] => {
-    if (!Array.isArray(after)) {
-        return [];
-    }
-
-    const checks: DBCheckConstraint[] = [];
-
-    for (const expression of after) {
-        if (typeof expression !== 'string' || expression.trim().length === 0) {
-            continue;
-        }
-
-        checks.push({
-            id: previewCheckId(`${tableId}:${expression}:${checks.length}`),
-            expression,
-            createdAt: 0,
-        });
-    }
-
-    return checks;
 };
 
 export const applyRelationshipAttributeChange = (

@@ -2459,7 +2459,55 @@ export const en = {
                     table: 'Tables',
                     field: 'Fields',
                     relationship: 'Relationships',
+                    index: 'Indexes',
+                    check: 'CHECK constraints',
                     view: 'Views',
+                },
+                merge_disabled_empty: 'Select at least one change to merge.',
+                merge_disabled_conflict:
+                    'Resolve the selected conflict before merging.',
+                merge_disabled_conflicts_one:
+                    '{{count}} conflict must be resolved before merging.',
+                merge_disabled_conflicts_other:
+                    '{{count}} conflicts must be resolved before merging.',
+                section_conflict:
+                    'This category contains a conflict that must be resolved.',
+                pk_confirm_title: 'Confirm primary key change',
+                pk_confirm_description:
+                    'This merge reduces a composite primary key and may change the table uniqueness rules.',
+                pk_confirm_tables: 'Affected tables: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'The existing CHECK remains because deletions are disabled. Select this addition only if it is independent.',
+                    ambiguous_index_replacement:
+                        'The existing index remains because deletions are disabled. Select this addition only if it is independent.',
+                    invalid_check:
+                        'This CHECK expression is invalid and cannot be applied.',
+                    unresolved_check:
+                        'The columns used by this constraint could not be determined.',
+                    check_resource_limit:
+                        'This CHECK expression is too large to analyze and cannot be applied.',
+                    surviving_check_requires_deletion:
+                        'This change requires deleting a CHECK constraint.',
+                    surviving_check_blocks_field_change:
+                        'This change is blocked because a surviving CHECK cannot be removed.',
+                    unresolved_check_requires_deletion:
+                        'This change requires deleting an unresolved CHECK constraint.',
+                    unresolved_check_blocks_field_change:
+                        'This change is blocked because an unresolved CHECK cannot be proven compatible.',
+                    unresolved_check_conflicts_with_field_change:
+                        'This operation is incompatible with another selected change.',
+                    mutual_field_check:
+                        'These new field checks depend on each other and must both be selected.',
+                    blocked_prerequisite:
+                        'This change depends on a blocked operation.',
+                    composite_primary_key_reduction:
+                        'This change reduces a composite primary key.',
+                    composite_primary_key_change:
+                        'This change modifies a composite primary key.',
+                    active_conflict:
+                        'This operation is incompatible with another selected change.',
+                    blocked: 'This operation cannot be applied.',
                 },
                 change: {
                     add: 'Add',

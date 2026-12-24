@@ -2442,7 +2442,55 @@ export const gu: LanguageTranslation = {
                     table: 'કોષ્ટકો',
                     field: 'ક્ષેત્રો',
                     relationship: 'સંબંધો',
+                    index: 'ઇન્ડેક્સ',
+                    check: 'CHECK નિયંત્રણો',
                     view: 'દૃશ્યો',
+                },
+                merge_disabled_empty:
+                    'મર્જ કરવા માટે ઓછામાં ઓછો એક ફેરફાર પસંદ કરો.',
+                merge_disabled_conflict:
+                    'મર્જ કરતા પહેલાં પસંદ કરેલો વિરોધ ઉકેલો.',
+                merge_disabled_conflicts_one:
+                    'મર્જ કરતા પહેલાં {{count}} વિરોધ ઉકેલવો પડશે.',
+                merge_disabled_conflicts_other:
+                    'મર્જ કરતા પહેલાં {{count}} વિરોધ ઉકેલવા પડશે.',
+                section_conflict: 'આ શ્રેણીમાં ઉકેલવાનો વિરોધ છે.',
+                pk_confirm_title: 'પ્રાથમિક કી ફેરફારની પુષ્ટિ કરો',
+                pk_confirm_description:
+                    'આ મર્જ સંયુક્ત પ્રાથમિક કી ઘટાડે છે અને કોષ્ટકના અનન્યતા નિયમો બદલી શકે છે.',
+                pk_confirm_tables: 'અસરગ્રસ્ત કોષ્ટકો: {{tables}}.',
+                warnings: {
+                    ambiguous_check_replacement:
+                        'કાઢી નાખવાનું બંધ હોવાથી હાલની CHECK મર્યાદા રહે છે. આ ઉમેરો ફક્ત ત્યારે પસંદ કરો જો તે સ્વતંત્ર હોય.',
+                    ambiguous_index_replacement:
+                        'કાઢી નાખવાનું બંધ હોવાથી હાલનો ઇન્ડેક્સ રહે છે. આ ઉમેરો ફક્ત ત્યારે પસંદ કરો જો તે સ્વતંત્ર હોય.',
+                    invalid_check:
+                        'આ CHECK અભિવ્યક્તિ અમાન્ય છે અને લાગુ કરી શકાતી નથી.',
+                    unresolved_check:
+                        'આ નિયંત્રણ વાપરે છે તે કૉલમ નક્કી થઈ શક્યા નથી.',
+                    check_resource_limit:
+                        'આ CHECK અભિવ્યક્તિ વિશ્લેષણ માટે ખૂબ મોટી છે અને લાગુ કરી શકાતી નથી.',
+                    surviving_check_requires_deletion:
+                        'આ ફેરફાર માટે CHECK નિયંત્રણ કાઢી નાખવું પડશે.',
+                    surviving_check_blocks_field_change:
+                        'બાકી રહેલું CHECK નિયંત્રણ કાઢી શકાતું નથી તેથી આ ફેરફાર અવરોધિત છે.',
+                    unresolved_check_requires_deletion:
+                        'આ ફેરફાર માટે અનિર્ધારિત CHECK નિયંત્રણ કાઢી નાખવું પડશે.',
+                    unresolved_check_blocks_field_change:
+                        'અનિર્ધારિત CHECK નિયંત્રણની સુસંગતતા સાબિત થઈ શકતી નથી તેથી આ ફેરફાર અવરોધિત છે.',
+                    unresolved_check_conflicts_with_field_change:
+                        'આ ક્રિયા અન્ય પસંદ કરેલા ફેરફાર સાથે અસંગત છે.',
+                    mutual_field_check:
+                        'આ નવી ફીલ્ડ તપાસો એકબીજા પર આધારિત છે અને બંને પસંદ કરવી પડશે.',
+                    blocked_prerequisite:
+                        'આ ફેરફાર અવરોધિત ક્રિયા પર આધારિત છે.',
+                    composite_primary_key_reduction:
+                        'આ ફેરફાર સંયુક્ત પ્રાથમિક કી ઘટાડે છે.',
+                    composite_primary_key_change:
+                        'આ ફેરફાર સંયુક્ત પ્રાથમિક કી બદલે છે.',
+                    active_conflict:
+                        'આ ક્રિયા અન્ય પસંદ કરેલા ફેરફાર સાથે અસંગત છે.',
+                    blocked: 'આ ક્રિયા લાગુ કરી શકાતી નથી.',
                 },
                 change: {
                     add: 'ઉમેરો',
