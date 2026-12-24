@@ -1,11 +1,14 @@
 import type { Diagram } from '@/lib/domain/diagram';
+import type { DBDependency } from '@/lib/domain/db-dependency';
 import type { DBField } from '@/lib/domain/db-field';
 import type { DBRelationship } from '@/lib/domain/db-relationship';
 import type { DBTable } from '@/lib/domain/db-table';
 import { snapshotMergeBaseDiagram } from '../snapshot-merge-base-diagram';
 import type {
+    AttributeChange,
     DiffOperation,
     FieldIdentity,
+    JsonValue,
     RelationshipIdentity,
     TableIdentity,
     ViewIdentity,
@@ -14,7 +17,9 @@ import {
     applyFieldAttributeChange,
     applyRelationshipAttributeChange,
     applyTableAttributeChange,
+    checksFromSemanticChange,
     extractCustomTypeFromFieldTypeChange,
+    indexesFromSemanticChange,
 } from './apply-preview-attributes';
 import {
     fieldExistsOnTable,
@@ -24,8 +29,8 @@ import {
     findIncomingView,
 } from './incoming-lookup';
 import {
-    fieldIdentityFromParts,
     fieldIdentityKey,
+    resolvePreviewSchema,
     semanticIdentityKey,
     tableIdentityKey,
     viewIdentityKey,
@@ -41,7 +46,10 @@ import {
     PreviewTablePlacement,
 } from './preview-placement';
 import {
+    previewCheckId,
+    previewDependencyId,
     previewFieldId,
+    previewIndexId,
     previewRelationshipId,
     previewTableId,
 } from './preview-id';
@@ -62,27 +70,212 @@ const cloneTableFromIncoming = (
     incoming: DBTable,
     tableId: string,
     position: { x: number; y: number },
-    fieldIdFor: (identity: FieldIdentity) => string
-): DBTable => ({
-    ...structuredClone(incoming),
-    id: tableId,
-    x: position.x,
-    y: position.y,
-    width: incoming.width ?? defaultPreviewTableWidth(),
-    fields: incoming.fields.map((field) => {
-        const identity = fieldIdentityFromParts(
-            incoming.schema ?? null,
-            incoming.name,
-            field.name
+    defaultSchema: string | null
+): DBTable => {
+    const schema = resolvePreviewSchema(incoming.schema, defaultSchema);
+
+    return {
+        ...structuredClone(incoming),
+        id: tableId,
+        schema,
+        x: position.x,
+        y: position.y,
+        width: defaultPreviewTableWidth(),
+        expanded: true,
+        fields: [],
+        indexes: [],
+        checkConstraints: incoming.checkConstraints
+            ? []
+            : incoming.checkConstraints,
+    };
+};
+
+const materializeAddedTableChildren = (
+    table: DBTable,
+    incoming: DBTable
+): void => {
+    const previewFieldIdByIncomingId = new Map<string, string>();
+
+    for (const incomingField of incoming.fields) {
+        const previewField = table.fields.find(
+            (field) => field.name === incomingField.name
         );
 
-        return cloneField(field, fieldIdFor(identity));
-    }),
-    indexes: structuredClone(incoming.indexes),
-    checkConstraints: incoming.checkConstraints
-        ? structuredClone(incoming.checkConstraints)
-        : incoming.checkConstraints,
+        if (previewField) {
+            previewFieldIdByIncomingId.set(incomingField.id, previewField.id);
+        }
+    }
+
+    table.indexes = (incoming.indexes ?? []).flatMap((index) => {
+        const fieldIds: string[] = [];
+
+        for (const incomingFieldId of index.fieldIds) {
+            const previewFieldId =
+                previewFieldIdByIncomingId.get(incomingFieldId);
+
+            if (!previewFieldId) {
+                return [];
+            }
+
+            fieldIds.push(previewFieldId);
+        }
+
+        if (fieldIds.length === 0) {
+            return [];
+        }
+
+        return [
+            {
+                ...structuredClone(index),
+                id: previewIndexId(
+                    `${table.id}:${index.name}:${fieldIds.join(',')}`
+                ),
+                fieldIds,
+            },
+        ];
+    });
+
+    table.checkConstraints = incoming.checkConstraints
+        ? incoming.checkConstraints
+              .filter((check) => check.expression.trim().length > 0)
+              .map((check, index) => ({
+                  ...structuredClone(check),
+                  id: previewCheckId(
+                      `${table.id}:${check.expression}:${index}`
+                  ),
+              }))
+        : incoming.checkConstraints;
+};
+
+const isJsonRecord = (
+    value: JsonValue
+): value is { [key: string]: JsonValue } =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const dependencyDocument = (
+    tableId: string,
+    dependentTableId: string
+): DBDependency => ({
+    id: previewDependencyId(`${dependentTableId}:${tableId}`),
+    schema: null,
+    tableId,
+    dependentSchema: null,
+    dependentTableId,
+    createdAt: 0,
 });
+
+const replaceTableDependencies = (
+    diagram: Diagram,
+    dependentTableId: string,
+    after: JsonValue,
+    registry: PreviewIdentityRegistry,
+    defaultSchema: string | null
+): void => {
+    diagram.dependencies = (diagram.dependencies ?? []).filter(
+        (dependency) => dependency.dependentTableId !== dependentTableId
+    );
+
+    if (!Array.isArray(after)) {
+        return;
+    }
+
+    for (const edge of after) {
+        if (!isJsonRecord(edge) || typeof edge.table !== 'string') {
+            continue;
+        }
+
+        if (edge.table === '') {
+            continue;
+        }
+
+        const schema = resolvePreviewSchema(
+            typeof edge.schema === 'string' || edge.schema === null
+                ? edge.schema
+                : null,
+            defaultSchema
+        );
+        const targetId = registry.resolveTableOrViewId(schema, edge.table);
+
+        if (!targetId) {
+            continue;
+        }
+
+        diagram.dependencies = [
+            ...(diagram.dependencies ?? []),
+            dependencyDocument(targetId, dependentTableId),
+        ];
+    }
+};
+
+const projectAddedTableDependencies = (
+    diagram: Diagram,
+    incomingDiagram: Diagram,
+    incoming: DBTable,
+    dependentTableId: string,
+    registry: PreviewIdentityRegistry,
+    defaultSchema: string | null
+): void => {
+    for (const dependency of incomingDiagram.dependencies ?? []) {
+        if (dependency.dependentTableId !== incoming.id) {
+            continue;
+        }
+
+        const incomingTarget = (incomingDiagram.tables ?? []).find(
+            (table) => table.id === dependency.tableId
+        );
+
+        if (!incomingTarget) {
+            continue;
+        }
+
+        const targetId = registry.resolveTableOrViewId(
+            resolvePreviewSchema(incomingTarget.schema, defaultSchema),
+            incomingTarget.name
+        );
+
+        if (!targetId) {
+            continue;
+        }
+
+        diagram.dependencies = [
+            ...(diagram.dependencies ?? []),
+            dependencyDocument(targetId, dependentTableId),
+        ];
+    }
+};
+
+const applyTableCollectionChanges = (
+    diagram: Diagram,
+    table: DBTable,
+    changes: readonly AttributeChange[],
+    registry: PreviewIdentityRegistry,
+    defaultSchema: string | null
+): void => {
+    for (const change of changes) {
+        if (change.attribute === 'indexes') {
+            table.indexes = indexesFromSemanticChange(table, change.after);
+            continue;
+        }
+
+        if (change.attribute === 'checks') {
+            table.checkConstraints = checksFromSemanticChange(
+                table.id,
+                change.after
+            );
+            continue;
+        }
+
+        if (change.attribute === 'dependencies') {
+            replaceTableDependencies(
+                diagram,
+                table.id,
+                change.after,
+                registry,
+                defaultSchema
+            );
+        }
+    }
+};
 
 const setDecoration = (
     decorations: MergePreviewDecorations,
@@ -240,7 +433,12 @@ export const buildSchemaMergePreview = (
         input.selectedOperationIds
     );
 
-    const identityRegistry = createPreviewIdentityRegistry(diagram);
+    const identityRegistry = createPreviewIdentityRegistry(
+        diagram,
+        input.defaultSchema
+    );
+    const addedIncomingByPreviewId = new Map<string, DBTable>();
+    const addedPreviewIds: string[] = [];
 
     const placement = new PreviewTablePlacement(diagram.tables ?? []);
 
@@ -377,11 +575,13 @@ export const buildSchemaMergePreview = (
             operation.category === 'view'
                 ? findIncomingView(
                       input.incomingDiagram,
-                      operation.identity as ViewIdentity
+                      operation.identity as ViewIdentity,
+                      input.defaultSchema
                   )
                 : findIncomingTable(
                       input.incomingDiagram,
-                      operation.identity as TableIdentity
+                      operation.identity as TableIdentity,
+                      input.defaultSchema
                   );
 
         if (!incoming) {
@@ -393,16 +593,17 @@ export const buildSchemaMergePreview = (
                 ? viewIdentityKey(operation.identity as ViewIdentity)
                 : tableIdentityKey(operation.identity as TableIdentity);
         const tableId = previewTableId(identityKey);
-        const position = placement.placeNext(incoming);
 
         const added = cloneTableFromIncoming(
             incoming,
             tableId,
-            position,
-            (identity) => previewFieldId(fieldIdentityKey(identity))
+            { x: 0, y: 0 },
+            input.defaultSchema
         );
 
         diagram.tables = [...(diagram.tables ?? []), added];
+        addedIncomingByPreviewId.set(tableId, incoming);
+        addedPreviewIds.push(tableId);
         if (operation.category === 'view') {
             identityRegistry.registerTableIdentity(
                 operation.identity as ViewIdentity,
@@ -412,17 +613,6 @@ export const buildSchemaMergePreview = (
             identityRegistry.registerTableIdentity(
                 operation.identity as TableIdentity,
                 tableId
-            );
-        }
-        for (const field of added.fields) {
-            identityRegistry.registerFieldIdentity(
-                {
-                    kind: 'field',
-                    schema: added.schema ?? null,
-                    table: added.name,
-                    name: field.name,
-                },
-                field.id
             );
         }
         setDecoration(
@@ -436,11 +626,10 @@ export const buildSchemaMergePreview = (
 
     for (const operation of fieldAdds) {
         const identity = operation.identity as FieldIdentity;
-        const parentTableId = identityRegistry.resolveTableId({
-            kind: 'table',
-            schema: identity.schema,
-            name: identity.table,
-        });
+        const parentTableId = identityRegistry.resolveTableOrViewId(
+            resolvePreviewSchema(identity.schema, input.defaultSchema),
+            identity.table
+        );
         const parent = parentTableId
             ? findTableByEntityIdInDiagram(diagram, parentTableId)
             : null;
@@ -449,11 +638,15 @@ export const buildSchemaMergePreview = (
             continue;
         }
 
-        if (fieldExistsOnTable(parent, identity)) {
+        if (fieldExistsOnTable(parent, identity, input.defaultSchema)) {
             continue;
         }
 
-        const incoming = findIncomingField(input.incomingDiagram, identity);
+        const incoming = findIncomingField(
+            input.incomingDiagram,
+            identity,
+            input.defaultSchema
+        );
 
         if (!incoming) {
             continue;
@@ -480,7 +673,23 @@ export const buildSchemaMergePreview = (
         setDecoration(decorations, 'field', fieldId, operation, 'add');
     }
 
-    for (const operation of modifies) {
+    for (const [tableId, incoming] of addedIncomingByPreviewId) {
+        const table = findTableByEntityId(diagram, tableId);
+
+        if (table) {
+            materializeAddedTableChildren(table, incoming);
+            projectAddedTableDependencies(
+                diagram,
+                input.incomingDiagram,
+                incoming,
+                tableId,
+                identityRegistry,
+                input.defaultSchema
+            );
+        }
+    }
+
+    for (const operation of [...tableRenames, ...modifies]) {
         if (operation.category === 'table' || operation.category === 'view') {
             if (!operation.entityId) {
                 continue;
@@ -492,8 +701,22 @@ export const buildSchemaMergePreview = (
                 continue;
             }
 
-            for (const change of operation.changes) {
-                applyTableAttributeChange(table, change);
+            if (operation.type === 'modify') {
+                for (const change of operation.changes) {
+                    applyTableAttributeChange(table, change);
+                }
+            }
+
+            applyTableCollectionChanges(
+                diagram,
+                table,
+                operation.changes,
+                identityRegistry,
+                input.defaultSchema
+            );
+
+            if (operation.type === 'rename') {
+                continue;
             }
 
             if (decorations.tables[table.id]?.change !== 'rename') {
@@ -585,7 +808,8 @@ export const buildSchemaMergePreview = (
             );
             const incoming = findIncomingRelationship(
                 input.incomingDiagram,
-                lookupIdentity
+                lookupIdentity,
+                input.defaultSchema
             );
 
             if (!incoming) {
@@ -732,6 +956,18 @@ export const buildSchemaMergePreview = (
                 'delete'
             );
         }
+    }
+
+    for (const tableId of addedPreviewIds) {
+        const table = findTableByEntityId(diagram, tableId);
+
+        if (!table) {
+            continue;
+        }
+
+        const position = placement.placeNext(table);
+        table.x = position.x;
+        table.y = position.y;
     }
 
     return { diagram, decorations };

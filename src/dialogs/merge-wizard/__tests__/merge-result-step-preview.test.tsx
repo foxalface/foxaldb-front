@@ -116,6 +116,104 @@ describe('MergeResultStep preview integration', () => {
         expect(screen.queryByText('invoices')).not.toBeInTheDocument();
     });
 
+    it('restores automatically deselected dependents when a table is reselected', async () => {
+        const user = userEvent.setup();
+        const onMerge = vi.fn();
+        const { applyContext, operationIds } = mergeResultPreviewFixture();
+        renderResultStep(applyContext, onMerge);
+
+        const tableAddCheckbox = screen
+            .getAllByRole('checkbox')
+            .find((node) =>
+                node.getAttribute('aria-label')?.includes('invoices')
+            );
+        const fieldCheckbox = screen.getByRole('checkbox', {
+            name: /invoices.amount/,
+        });
+        const relationshipCheckbox = screen
+            .getByTestId(`merge-result-row-${operationIds.addRelationship}`)
+            .querySelector('button[role="checkbox"]');
+
+        expect(tableAddCheckbox).toBeTruthy();
+        expect(fieldCheckbox).toBeChecked();
+        expect(relationshipCheckbox).toHaveAttribute('data-state', 'checked');
+        expect(screen.getByTestId('merge-wizard-result-step')).toHaveAttribute(
+            'data-selected-count',
+            '8'
+        );
+
+        await user.click(tableAddCheckbox!);
+        expect(fieldCheckbox).not.toBeChecked();
+        expect(relationshipCheckbox).toHaveAttribute('data-state', 'unchecked');
+        expect(screen.queryByText('invoices')).not.toBeInTheDocument();
+        expect(screen.getByTestId('merge-wizard-result-step')).toHaveAttribute(
+            'data-selected-count',
+            '3'
+        );
+
+        await user.click(tableAddCheckbox!);
+        expect(fieldCheckbox).toBeChecked();
+        expect(relationshipCheckbox).toHaveAttribute('data-state', 'checked');
+        expect(screen.getByText('invoices')).toBeInTheDocument();
+        expect(screen.getByText('amount')).toBeInTheDocument();
+        expect(screen.getByTestId('merge-wizard-result-step')).toHaveAttribute(
+            'data-selected-count',
+            '8'
+        );
+
+        await user.click(tableAddCheckbox!);
+        await user.click(tableAddCheckbox!);
+        expect(fieldCheckbox).toBeChecked();
+        expect(relationshipCheckbox).toHaveAttribute('data-state', 'checked');
+
+        await user.click(
+            screen.getByRole('button', {
+                name: /merge_wizard.result.merge/,
+            })
+        );
+        const payload = onMerge.mock.calls[0]?.[0] as string[];
+        expect(payload).toContain(operationIds.addTable);
+        expect(payload).toContain(operationIds.addField);
+        expect(payload).toContain(operationIds.addRelationship);
+    });
+
+    it('keeps explicitly deselected fields and relationships off after parent reselection', async () => {
+        const user = userEvent.setup();
+        const { applyContext, operationIds } = mergeResultPreviewFixture();
+        renderResultStep(applyContext);
+
+        const tableAddCheckbox = screen
+            .getAllByRole('checkbox')
+            .find((node) =>
+                node.getAttribute('aria-label')?.includes('invoices')
+            );
+        const fieldCheckbox = screen.getByRole('checkbox', {
+            name: /invoices.amount/,
+        });
+        const relationshipCheckbox = screen
+            .getByTestId(`merge-result-row-${operationIds.addRelationship}`)
+            .querySelector('button[role="checkbox"]');
+
+        await user.click(fieldCheckbox);
+        expect(fieldCheckbox).not.toBeChecked();
+        expect(relationshipCheckbox).toHaveAttribute('data-state', 'checked');
+
+        await user.click(tableAddCheckbox!);
+        await user.click(tableAddCheckbox!);
+        expect(fieldCheckbox).not.toBeChecked();
+        expect(relationshipCheckbox).toHaveAttribute('data-state', 'checked');
+        expect(screen.getByTestId('merge-wizard-result-step')).toHaveAttribute(
+            'data-selected-count',
+            '7'
+        );
+
+        await user.click(relationshipCheckbox!);
+        await user.click(tableAddCheckbox!);
+        await user.click(tableAddCheckbox!);
+        expect(relationshipCheckbox).toHaveAttribute('data-state', 'unchecked');
+        expect(fieldCheckbox).not.toBeChecked();
+    });
+
     it('removes added table from preview when table add is deselected', async () => {
         const user = userEvent.setup();
         const { applyContext } = mergeResultPreviewFixture();

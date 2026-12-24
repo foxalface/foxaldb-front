@@ -104,6 +104,8 @@ export const mergeResultPreviewFixture = (): {
 
     const addTableId = 'op-add-table';
     const addFieldId = 'op-add-field';
+    const addFieldIdId = 'op-add-field-id';
+    const addFieldUserId = 'op-add-field-user';
     const addRelationshipId = 'op-add-rel';
     const renameFieldId = 'op-rename-field';
     const modifyFieldId = 'op-modify-field';
@@ -121,6 +123,40 @@ export const mergeResultPreviewFixture = (): {
             after: null,
             changes: [],
             dependsOn: [],
+        } as DiffOperation),
+        op({
+            id: addFieldIdId,
+            category: 'field',
+            type: 'add',
+            entityId: null,
+            renameTo: null,
+            identity: {
+                kind: 'field',
+                schema: 'public',
+                table: 'invoices',
+                name: 'id',
+            },
+            before: null,
+            after: null,
+            changes: [],
+            dependsOn: [addTableId],
+        } as DiffOperation),
+        op({
+            id: addFieldUserId,
+            category: 'field',
+            type: 'add',
+            entityId: null,
+            renameTo: null,
+            identity: {
+                kind: 'field',
+                schema: 'public',
+                table: 'invoices',
+                name: 'user_id',
+            },
+            before: null,
+            after: null,
+            changes: [],
+            dependsOn: [addTableId],
         } as DiffOperation),
         op({
             id: addFieldId,
@@ -157,7 +193,7 @@ export const mergeResultPreviewFixture = (): {
             before: null,
             after: null,
             changes: [],
-            dependsOn: [addTableId],
+            dependsOn: [addTableId, addFieldUserId],
         } as DiffOperation),
         op({
             id: renameFieldId,

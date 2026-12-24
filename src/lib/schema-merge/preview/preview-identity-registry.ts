@@ -8,6 +8,7 @@ import type {
 import {
     fieldIdentityFromParts,
     fieldIdentityKey,
+    resolvePreviewSchema,
     tableIdentityKey,
     viewIdentityKey,
 } from './identity-key';
@@ -73,23 +74,35 @@ export class PreviewIdentityRegistry {
     resolveTableId(identity: TableIdentity): string | null {
         return this.tableIds.get(tableIdentityKey(identity)) ?? null;
     }
+
+    resolveTableOrViewId(schema: string | null, name: string): string | null {
+        return (
+            this.resolveTableId({ kind: 'table', schema, name }) ??
+            this.tableIds.get(
+                viewIdentityKey({ kind: 'view', schema, name })
+            ) ??
+            null
+        );
+    }
 }
 
 export const createPreviewIdentityRegistry = (
-    diagram: Diagram
+    diagram: Diagram,
+    defaultSchema: string | null = null
 ): PreviewIdentityRegistry => {
     const registry = new PreviewIdentityRegistry();
 
     for (const table of diagram.tables ?? []) {
+        const schema = resolvePreviewSchema(table.schema, defaultSchema);
         const tableIdentity: TableIdentity | ViewIdentity = table.isView
             ? {
                   kind: 'view',
-                  schema: table.schema ?? null,
+                  schema,
                   name: table.name,
               }
             : {
                   kind: 'table',
-                  schema: table.schema ?? null,
+                  schema,
                   name: table.name,
               };
 
@@ -97,11 +110,7 @@ export const createPreviewIdentityRegistry = (
 
         for (const field of table.fields) {
             registry.registerFieldIdentity(
-                fieldIdentityFromParts(
-                    table.schema ?? null,
-                    table.name,
-                    field.name
-                ),
+                fieldIdentityFromParts(schema, table.name, field.name),
                 field.id
             );
         }

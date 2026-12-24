@@ -4,6 +4,7 @@ import { groupMergeOperations } from '../group-operations';
 import {
     buildOperationSelectionGraph,
     deselectWithDependents,
+    effectiveSelectionFromIntent,
     initialOperationSelection,
     isSelectionDependencyClosed,
     sectionCheckboxState,
@@ -333,6 +334,102 @@ describe('schema merge operation selection', () => {
         expect(buildOperationSelectionGraph([missing]).hasAnalysisError).toBe(
             true
         );
+    });
+
+    it('restores automatically deselected dependents when the parent returns', () => {
+        const operations = [
+            table('table-3', 'table_3', 'add'),
+            field('table-3-id', ['table-3']),
+            field('table-3-note', ['table-3']),
+            table('table-b', 'table_b', 'add'),
+            {
+                ...relationship('table-3-rel'),
+                type: 'add',
+                dependsOn: ['table-3', 'table-b', 'table-3-id'],
+            } as DiffOperation,
+        ];
+        const graph = buildOperationSelectionGraph(operations);
+        const intent = initialOperationSelection(operations);
+        intent.delete('table-3-note');
+        intent.delete('table-3');
+
+        const withoutTable = effectiveSelectionFromIntent(intent, graph);
+        expect(withoutTable.status).toBe('ok');
+        if (withoutTable.status !== 'ok') {
+            return;
+        }
+
+        expect(ids(withoutTable.selected)).toEqual(['table-b']);
+
+        intent.add('table-3');
+        const restored = effectiveSelectionFromIntent(intent, graph);
+        expect(restored.status).toBe('ok');
+        if (restored.status !== 'ok') {
+            return;
+        }
+
+        expect(ids(restored.selected)).toEqual([
+            'table-3',
+            'table-3-id',
+            'table-b',
+            'table-3-rel',
+        ]);
+        expect(restored.selected.has('table-3-note')).toBe(false);
+        expect(sectionCheckboxState(restored.selected, ['table-3-id'])).toBe(
+            true
+        );
+        expect(
+            sectionCheckboxState(restored.selected, [
+                'table-3-id',
+                'table-3-note',
+            ])
+        ).toBe('indeterminate');
+    });
+
+    it('keeps a relationship inactive until every prerequisite is effective', () => {
+        const operations = [
+            table('table-3', 'table_3', 'add'),
+            table('table-b', 'table_b', 'add'),
+            {
+                ...relationship('table-3-rel'),
+                type: 'add',
+                dependsOn: ['table-3', 'table-b'],
+            } as DiffOperation,
+        ];
+        const graph = buildOperationSelectionGraph(operations);
+        const intent = new Set(['table-3', 'table-3-rel']);
+        const partial = effectiveSelectionFromIntent(intent, graph);
+
+        expect(partial.status).toBe('ok');
+        if (partial.status !== 'ok') {
+            return;
+        }
+
+        expect(ids(partial.selected)).toEqual(['table-3']);
+
+        intent.add('table-b');
+        const complete = effectiveSelectionFromIntent(intent, graph);
+        expect(complete.status).toBe('ok');
+        if (complete.status !== 'ok') {
+            return;
+        }
+
+        expect(ids(complete.selected)).toEqual([
+            'table-3',
+            'table-b',
+            'table-3-rel',
+        ]);
+
+        intent.delete('table-3-rel');
+        intent.delete('table-3');
+        intent.add('table-3');
+        const explicit = effectiveSelectionFromIntent(intent, graph);
+        expect(explicit.status).toBe('ok');
+        if (explicit.status !== 'ok') {
+            return;
+        }
+
+        expect(ids(explicit.selected)).toEqual(['table-3', 'table-b']);
     });
 
     it('groups operations into four sections without resorting them', () => {

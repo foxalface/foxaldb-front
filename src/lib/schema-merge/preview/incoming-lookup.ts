@@ -11,6 +11,7 @@ import type {
 import {
     fieldIdentityFromParts,
     fieldIdentityKey,
+    resolvePreviewSchema,
     semanticIdentityKey,
     tableIdentityKey,
     viewIdentityKey,
@@ -18,9 +19,13 @@ import {
 
 export const findIncomingTable = (
     diagram: Diagram,
-    identity: TableIdentity
+    identity: TableIdentity,
+    defaultSchema: string | null = null
 ): DBTable | null => {
-    const key = tableIdentityKey(identity);
+    const key = tableIdentityKey({
+        ...identity,
+        schema: resolvePreviewSchema(identity.schema, defaultSchema),
+    });
 
     for (const table of diagram.tables ?? []) {
         if (table.isView) {
@@ -30,7 +35,7 @@ export const findIncomingTable = (
         if (
             tableIdentityKey({
                 kind: 'table',
-                schema: table.schema ?? null,
+                schema: resolvePreviewSchema(table.schema, defaultSchema),
                 name: table.name,
             }) === key
         ) {
@@ -43,9 +48,13 @@ export const findIncomingTable = (
 
 export const findIncomingView = (
     diagram: Diagram,
-    identity: ViewIdentity
+    identity: ViewIdentity,
+    defaultSchema: string | null = null
 ): DBTable | null => {
-    const key = viewIdentityKey(identity);
+    const key = viewIdentityKey({
+        ...identity,
+        schema: resolvePreviewSchema(identity.schema, defaultSchema),
+    });
 
     for (const table of diagram.tables ?? []) {
         if (!table.isView) {
@@ -55,7 +64,7 @@ export const findIncomingView = (
         if (
             viewIdentityKey({
                 kind: 'view',
-                schema: table.schema ?? null,
+                schema: resolvePreviewSchema(table.schema, defaultSchema),
                 name: table.name,
             }) === key
         ) {
@@ -68,14 +77,18 @@ export const findIncomingView = (
 
 export const findIncomingField = (
     diagram: Diagram,
-    identity: FieldIdentity
+    identity: FieldIdentity,
+    defaultSchema: string | null = null
 ): { table: DBTable; field: DBField } | null => {
-    const key = fieldIdentityKey(identity);
+    const key = fieldIdentityKey({
+        ...identity,
+        schema: resolvePreviewSchema(identity.schema, defaultSchema),
+    });
 
     for (const table of diagram.tables ?? []) {
         for (const field of table.fields) {
             const candidate = fieldIdentityFromParts(
-                table.schema ?? null,
+                resolvePreviewSchema(table.schema, defaultSchema),
                 table.name,
                 field.name
             );
@@ -91,9 +104,20 @@ export const findIncomingField = (
 
 export const findIncomingRelationship = (
     diagram: Diagram,
-    identity: RelationshipIdentity
+    identity: RelationshipIdentity,
+    defaultSchema: string | null = null
 ): DBRelationship | null => {
-    const key = semanticIdentityKey(identity);
+    const key = semanticIdentityKey({
+        ...identity,
+        source: {
+            ...identity.source,
+            schema: resolvePreviewSchema(identity.source.schema, defaultSchema),
+        },
+        target: {
+            ...identity.target,
+            schema: resolvePreviewSchema(identity.target.schema, defaultSchema),
+        },
+    });
 
     for (const relationship of diagram.relationships ?? []) {
         const sourceTable = (diagram.tables ?? []).find(
@@ -116,12 +140,18 @@ export const findIncomingRelationship = (
         const candidate: RelationshipIdentity = {
             kind: 'relationship',
             source: {
-                schema: relationship.sourceSchema ?? sourceTable.schema ?? null,
+                schema: resolvePreviewSchema(
+                    relationship.sourceSchema ?? sourceTable.schema,
+                    defaultSchema
+                ),
                 table: sourceTable.name,
                 field: sourceField.name,
             },
             target: {
-                schema: relationship.targetSchema ?? targetTable.schema ?? null,
+                schema: resolvePreviewSchema(
+                    relationship.targetSchema ?? targetTable.schema,
+                    defaultSchema
+                ),
                 table: targetTable.name,
                 field: targetField.name,
             },
@@ -137,15 +167,20 @@ export const findIncomingRelationship = (
 
 export const fieldExistsOnTable = (
     table: DBTable,
-    identity: FieldIdentity
+    identity: FieldIdentity,
+    defaultSchema: string | null = null
 ): boolean =>
     table.fields.some(
         (field) =>
             fieldIdentityKey(
                 fieldIdentityFromParts(
-                    table.schema ?? null,
+                    resolvePreviewSchema(table.schema, defaultSchema),
                     table.name,
                     field.name
                 )
-            ) === fieldIdentityKey(identity)
+            ) ===
+            fieldIdentityKey({
+                ...identity,
+                schema: resolvePreviewSchema(identity.schema, defaultSchema),
+            })
     );

@@ -6,7 +6,16 @@ import type { DBRelationship } from '@/lib/domain/db-relationship';
 import type { DBTable } from '@/lib/domain/db-table';
 import type { DBCustomType } from '@/lib/domain/db-custom-type';
 import { DBCustomTypeKind } from '@/lib/domain/db-custom-type';
+import type { DBIndex } from '@/lib/domain/db-index';
+import type { DBCheckConstraint } from '@/lib/domain/db-check-constraint';
+import type { DBDependency } from '@/lib/domain/db-dependency';
 import type { DiffOperation } from '../../diff-types';
+import {
+    buildOperationSelectionGraph,
+    effectiveSelectionFromIntent,
+    initialOperationSelection,
+    selectedOperationIdsInCompareOrder,
+} from '../../operation-selection';
 import { buildSchemaMergePreview } from '../build-schema-merge-preview';
 import { previewFieldId, previewTableId } from '../preview-id';
 import { fieldIdentityKey, tableIdentityKey } from '../identity-key';
@@ -41,6 +50,8 @@ const table = (
         x?: number;
         y?: number;
         fields?: DBField[];
+        indexes?: DBIndex[];
+        checkConstraints?: DBCheckConstraint[] | null;
         isView?: boolean;
         width?: number;
     } = {}
@@ -52,7 +63,8 @@ const table = (
     y: options.y ?? 0,
     width: options.width ?? 280,
     fields: options.fields ?? [],
-    indexes: [],
+    indexes: options.indexes ?? [],
+    checkConstraints: options.checkConstraints,
     color: '#8eb7ff',
     isView: options.isView ?? false,
     createdAt: 0,
@@ -61,7 +73,8 @@ const table = (
 const diagram = (
     tables: DBTable[] = [],
     relationships: DBRelationship[] = [],
-    customTypes: DBCustomType[] = []
+    customTypes: DBCustomType[] = [],
+    dependencies: DBDependency[] = []
 ): Diagram => ({
     id: 'd1',
     name: 'Test',
@@ -69,6 +82,7 @@ const diagram = (
     tables,
     relationships,
     customTypes,
+    dependencies,
     createdAt: new Date(0),
     updatedAt: new Date(0),
 });
@@ -174,7 +188,7 @@ describe('buildSchemaMergePreview', () => {
         expect(added?.id).not.toBe('incoming-id');
         expect(added?.x).toBe(100 + 280 + PREVIEW_PLACEMENT_COLUMN_GAP);
         expect(added?.y).toBe(50);
-        expect(added?.fields[0]?.id).not.toBe('incoming-field');
+        expect(added?.fields).toEqual([]);
         expect(first.decorations.tables[added!.id]?.change).toBe('add');
         expect(base.tables?.[0]?.x).toBe(100);
         expect(
@@ -1479,5 +1493,1168 @@ describe('buildSchemaMergePreview', () => {
                 expect(rectanglesOverlap(rects[i], rects[j])).toBe(false);
             }
         }
+    });
+
+    it('projects default-schema additions when incoming tables omit schema', () => {
+        const baseUsers = table('t-users', 'users', {
+            fields: [field('f-id', 'id', { primaryKey: true })],
+        });
+        const incomingTable1: DBTable = {
+            ...table('in-1', 'table_1', {
+                fields: [
+                    field('in-1-id', 'id', { primaryKey: true }),
+                    field('in-1-fk', 'table_b_id'),
+                ],
+            }),
+            schema: null,
+        };
+        const incomingTableB: DBTable = {
+            ...table('in-b', 'table_b', {
+                fields: [field('in-b-id', 'id', { primaryKey: true })],
+            }),
+            schema: null,
+        };
+        const incomingAudit: DBTable = {
+            ...table('in-audit', 'table_1', {
+                schema: 'audit',
+                fields: [field('in-audit-id', 'id', { primaryKey: true })],
+            }),
+        };
+        const base = diagram([baseUsers]);
+        const incoming = diagram(
+            [incomingTable1, incomingTableB, incomingAudit],
+            [
+                {
+                    id: 'in-rel',
+                    name: 'table_1_table_b',
+                    sourceTableId: 'in-1',
+                    targetTableId: 'in-b',
+                    sourceFieldId: 'in-1-fk',
+                    targetFieldId: 'in-b-id',
+                    sourceSchema: null,
+                    targetSchema: null,
+                    sourceCardinality: 'many',
+                    targetCardinality: 'one',
+                    createdAt: 0,
+                },
+            ]
+        );
+        const operations: DiffOperation[] = [
+            op({
+                id: 'add-table-1',
+                category: 'table',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: { kind: 'table', schema: 'public', name: 'table_1' },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+            op({
+                id: 'add-table-b',
+                category: 'table',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: { kind: 'table', schema: 'public', name: 'table_b' },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+            op({
+                id: 'add-field-table-1-id',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'table_1',
+                    name: 'id',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-table-1'],
+            } as DiffOperation),
+            op({
+                id: 'add-field-fk',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'table_1',
+                    name: 'table_b_id',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-table-1'],
+            } as DiffOperation),
+            op({
+                id: 'add-field-table-b-id',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'table_b',
+                    name: 'id',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-table-b'],
+            } as DiffOperation),
+            op({
+                id: 'add-rel',
+                category: 'relationship',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'relationship',
+                    source: {
+                        schema: 'public',
+                        table: 'table_1',
+                        field: 'table_b_id',
+                    },
+                    target: {
+                        schema: 'public',
+                        table: 'table_b',
+                        field: 'id',
+                    },
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [
+                    'add-table-1',
+                    'add-table-b',
+                    'add-field-fk',
+                    'add-field-table-b-id',
+                ],
+            } as DiffOperation),
+        ];
+
+        const selected = build(base, incoming, operations, [
+            'add-table-1',
+            'add-table-b',
+            'add-field-table-1-id',
+            'add-field-fk',
+            'add-field-table-b-id',
+            'add-rel',
+        ]);
+        const addedTable1 = selected.diagram.tables?.find(
+            (item) => item.name === 'table_1' && item.schema === 'public'
+        );
+        const addedTableB = selected.diagram.tables?.find(
+            (item) => item.name === 'table_b'
+        );
+
+        expect(base.tables).toHaveLength(1);
+        expect(incoming.tables?.[0]?.schema).toBeNull();
+        expect(
+            selected.diagram.tables?.some((item) => item.id === 't-users')
+        ).toBe(true);
+        expect(addedTable1).toBeTruthy();
+        expect(addedTableB).toBeTruthy();
+        expect(addedTable1?.fields.map((item) => item.name)).toEqual([
+            'id',
+            'table_b_id',
+        ]);
+        expect(selected.decorations.tables[addedTable1!.id]?.change).toBe(
+            'add'
+        );
+        expect(
+            selected.diagram.tables?.some(
+                (item) => item.name === 'table_1' && item.schema === 'audit'
+            )
+        ).toBe(false);
+
+        const addedRelationship = selected.diagram.relationships?.find(
+            (item) => item.sourceTableId === addedTable1?.id
+        );
+        expect(addedRelationship?.targetTableId).toBe(addedTableB?.id);
+        expect(
+            addedTable1?.fields.some(
+                (item) => item.id === addedRelationship?.sourceFieldId
+            )
+        ).toBe(true);
+        expect(
+            addedTableB?.fields.some(
+                (item) => item.id === addedRelationship?.targetFieldId
+            )
+        ).toBe(true);
+
+        const withoutTableB = build(base, incoming, operations, [
+            'add-table-1',
+            'add-field-table-1-id',
+            'add-field-fk',
+        ]);
+        expect(
+            withoutTableB.diagram.tables?.some(
+                (item) => item.name === 'table_b'
+            )
+        ).toBe(false);
+        expect(
+            withoutTableB.diagram.tables?.some(
+                (item) => item.name === 'table_1'
+            )
+        ).toBe(true);
+
+        const restored = build(base, incoming, operations, [
+            'add-table-1',
+            'add-table-b',
+            'add-field-table-1-id',
+            'add-field-fk',
+            'add-field-table-b-id',
+            'add-rel',
+        ]);
+        expect(
+            restored.diagram.tables?.some((item) => item.name === 'table_b')
+        ).toBe(true);
+    });
+
+    it('keeps new-table preview fields aligned with effective field selection', () => {
+        const table6Fields = [
+            'field_2',
+            'field_3',
+            'field_4',
+            'id',
+            'remember_token',
+            'created_at',
+            'updated_at',
+            'deleted_at',
+        ] as const;
+        const incomingTable6 = table('in-table-6', 'table_6', {
+            schema: null,
+            fields: table6Fields.map((name) =>
+                field(`in-table-6-${name}`, name, {
+                    primaryKey: name === 'id',
+                })
+            ),
+            indexes: [
+                {
+                    id: 'in-table-6-pk',
+                    name: 'table_6_pkey',
+                    unique: true,
+                    fieldIds: ['in-table-6-id'],
+                    createdAt: 0,
+                    isPrimaryKey: true,
+                },
+                {
+                    id: 'in-table-6-field-2-idx',
+                    name: 'table_6_field_2_idx',
+                    unique: false,
+                    fieldIds: ['in-table-6-field_2'],
+                    createdAt: 0,
+                },
+            ],
+            checkConstraints: [
+                {
+                    id: 'in-table-6-check',
+                    expression: 'id IS NOT NULL',
+                    createdAt: 0,
+                },
+            ],
+        });
+        const incomingTable3 = table('in-table-3', 'table_3', {
+            schema: null,
+            fields: [
+                field('in-table-3-id', 'id', { primaryKey: true }),
+                field('in-table-3-note', 'note'),
+            ],
+        });
+        const incomingTableB = table('in-table-b', 'table_b', {
+            schema: null,
+            fields: [field('in-table-b-id', 'id', { primaryKey: true })],
+        });
+        const base = diagram([
+            table('t-users', 'users', {
+                fields: [field('f-id', 'id', { primaryKey: true })],
+            }),
+        ]);
+        const incoming = diagram(
+            [incomingTable6, incomingTable3, incomingTableB],
+            [
+                {
+                    id: 'in-rel-table-3',
+                    name: 'table_3_table_b',
+                    sourceTableId: 'in-table-3',
+                    targetTableId: 'in-table-b',
+                    sourceFieldId: 'in-table-3-id',
+                    targetFieldId: 'in-table-b-id',
+                    sourceSchema: null,
+                    targetSchema: null,
+                    sourceCardinality: 'many',
+                    targetCardinality: 'one',
+                    createdAt: 0,
+                },
+            ]
+        );
+        const fieldAdd = (
+            id: string,
+            tableName: string,
+            fieldName: string,
+            dependsOn: string[]
+        ): DiffOperation =>
+            op({
+                id,
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: tableName,
+                    name: fieldName,
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn,
+            } as DiffOperation);
+        const operations: DiffOperation[] = [
+            op({
+                id: 'add-table-6',
+                category: 'table',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: { kind: 'table', schema: 'public', name: 'table_6' },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+            ...table6Fields.map((name) =>
+                fieldAdd(`add-table-6-${name}`, 'table_6', name, [
+                    'add-table-6',
+                ])
+            ),
+            op({
+                id: 'add-table-3',
+                category: 'table',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: { kind: 'table', schema: 'public', name: 'table_3' },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+            fieldAdd('add-table-3-id', 'table_3', 'id', ['add-table-3']),
+            fieldAdd('add-table-3-note', 'table_3', 'note', ['add-table-3']),
+            op({
+                id: 'add-table-b',
+                category: 'table',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: { kind: 'table', schema: 'public', name: 'table_b' },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+            fieldAdd('add-table-b-id', 'table_b', 'id', ['add-table-b']),
+            op({
+                id: 'add-rel-table-3',
+                category: 'relationship',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'relationship',
+                    source: {
+                        schema: 'public',
+                        table: 'table_3',
+                        field: 'id',
+                    },
+                    target: {
+                        schema: 'public',
+                        table: 'table_b',
+                        field: 'id',
+                    },
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [
+                    'add-table-3',
+                    'add-table-b',
+                    'add-table-3-id',
+                    'add-table-b-id',
+                ],
+            } as DiffOperation),
+            op({
+                id: 'add-users-email',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'users',
+                    name: 'email',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+        ];
+        const incomingWithEmail = diagram(
+            [
+                incomingTable6,
+                incomingTable3,
+                incomingTableB,
+                table('in-users', 'users', {
+                    schema: null,
+                    fields: [
+                        field('in-users-id', 'id', { primaryKey: true }),
+                        field('in-users-email', 'email'),
+                    ],
+                }),
+            ],
+            incoming.relationships
+        );
+        const graph = buildOperationSelectionGraph(operations);
+        const project = (intent: Set<string>) => {
+            const effective = effectiveSelectionFromIntent(intent, graph);
+            expect(effective.status).toBe('ok');
+            if (effective.status !== 'ok') {
+                throw new Error('selection graph failed');
+            }
+
+            const selectedIds = selectedOperationIdsInCompareOrder(
+                effective.selected,
+                operations
+            );
+            const preview = build(
+                base,
+                incomingWithEmail,
+                operations,
+                selectedIds
+            );
+            const table6 = preview.diagram.tables?.find(
+                (item) => item.name === 'table_6'
+            );
+
+            return {
+                effective: effective.selected,
+                selectedIds,
+                preview,
+                table6,
+            };
+        };
+        const fieldNames = (previewTable: DBTable | undefined): string[] =>
+            previewTable?.fields.map((item) => item.name) ?? [];
+
+        const intent = initialOperationSelection(operations);
+        const allSelected = project(intent);
+        expect(fieldNames(allSelected.table6)).toEqual([...table6Fields]);
+        expect(allSelected.table6?.indexes.map((item) => item.name)).toEqual([
+            'table_6_pkey',
+            'table_6_field_2_idx',
+        ]);
+        expect(
+            allSelected.table6?.indexes.every((index) =>
+                index.fieldIds.every((fieldId) =>
+                    allSelected.table6?.fields.some(
+                        (item) => item.id === fieldId
+                    )
+                )
+            )
+        ).toBe(true);
+        expect(
+            allSelected.table6?.checkConstraints?.map((item) => item.expression)
+        ).toEqual(['id IS NOT NULL']);
+        expect(
+            allSelected.preview.diagram.tables
+                ?.find((item) => item.name === 'users')
+                ?.fields.some((item) => item.name === 'email')
+        ).toBe(true);
+        expect(allSelected.selectedIds).toEqual(
+            selectedOperationIdsInCompareOrder(
+                allSelected.effective,
+                operations
+            )
+        );
+
+        intent.delete('add-table-6-field_2');
+        const withoutField2 = project(intent);
+        expect(fieldNames(withoutField2.table6)).toEqual([
+            'field_3',
+            'field_4',
+            'id',
+            'remember_token',
+            'created_at',
+            'updated_at',
+            'deleted_at',
+        ]);
+        expect(withoutField2.table6?.indexes.map((item) => item.name)).toEqual([
+            'table_6_pkey',
+        ]);
+        expect(withoutField2.table6?.checkConstraints).toHaveLength(1);
+
+        intent.delete('add-table-6-field_3');
+        const withoutField3 = project(intent);
+        expect(fieldNames(withoutField3.table6)).toEqual([
+            'field_4',
+            'id',
+            'remember_token',
+            'created_at',
+            'updated_at',
+            'deleted_at',
+        ]);
+
+        intent.delete('add-table-6');
+        const withoutTable6 = project(intent);
+        expect(withoutTable6.table6).toBeUndefined();
+        expect(withoutTable6.effective.has('add-table-6-field_4')).toBe(false);
+
+        intent.add('add-table-6');
+        const restoredTable6 = project(intent);
+        expect(fieldNames(restoredTable6.table6)).toEqual([
+            'field_4',
+            'id',
+            'remember_token',
+            'created_at',
+            'updated_at',
+            'deleted_at',
+        ]);
+
+        intent.add('add-table-6-field_2');
+        const restoredField2 = project(intent);
+        expect(fieldNames(restoredField2.table6)).toEqual([
+            'field_2',
+            'field_4',
+            'id',
+            'remember_token',
+            'created_at',
+            'updated_at',
+            'deleted_at',
+        ]);
+
+        intent.add('add-table-6-field_3');
+        const restoredField3 = project(intent);
+        expect(fieldNames(restoredField3.table6)).toEqual([...table6Fields]);
+
+        for (const name of table6Fields) {
+            intent.delete(`add-table-6-${name}`);
+        }
+        const emptyShell = project(intent);
+        expect(emptyShell.table6).toBeTruthy();
+        expect(emptyShell.table6?.fields).toEqual([]);
+        expect(emptyShell.table6?.indexes).toEqual([]);
+        expect(emptyShell.table6?.checkConstraints).toHaveLength(1);
+
+        intent.delete('add-table-3-note');
+        intent.delete('add-table-3');
+        intent.add('add-table-3');
+        const restoredTable3 = project(intent);
+        const table3 = restoredTable3.preview.diagram.tables?.find(
+            (item) => item.name === 'table_3'
+        );
+        expect(fieldNames(table3)).toEqual(['id']);
+        expect(restoredTable3.effective.has('add-table-3-note')).toBe(false);
+        expect(restoredTable3.effective.has('add-table-3-id')).toBe(true);
+        expect(restoredTable3.effective.has('add-rel-table-3')).toBe(true);
+        expect(
+            restoredTable3.preview.diagram.relationships?.some(
+                (item) => item.sourceTableId === table3?.id
+            )
+        ).toBe(true);
+
+        intent.delete('add-table-3-id');
+        const withoutRelationshipField = project(intent);
+        expect(withoutRelationshipField.effective.has('add-rel-table-3')).toBe(
+            false
+        );
+        expect(
+            withoutRelationshipField.preview.diagram.relationships ?? []
+        ).toHaveLength(0);
+        expect(
+            fieldNames(
+                withoutRelationshipField.preview.diagram.tables?.find(
+                    (item) => item.name === 'table_3'
+                )
+            )
+        ).toEqual([]);
+
+        intent.delete('add-users-email');
+        const withoutExistingField = project(intent);
+        expect(
+            withoutExistingField.preview.diagram.tables
+                ?.find((item) => item.name === 'users')
+                ?.fields.some((item) => item.name === 'email')
+        ).toBe(false);
+        expect(base.tables?.[0]?.fields.map((item) => item.name)).toEqual([
+            'id',
+        ]);
+        expect(
+            incomingWithEmail.tables?.find((item) => item.name === 'table_6')
+                ?.fields
+        ).toHaveLength(8);
+    });
+
+    it('places new tables from selected projected fields', () => {
+        const incomingFields = Array.from({ length: 12 }, (_, index) =>
+            field(`in-${index}`, `col_${index}`)
+        );
+        const incoming = diagram([
+            table('in-wide', 'wide', { fields: incomingFields }),
+            table('in-next', 'next', {
+                fields: [field('in-next-id', 'id')],
+            }),
+        ]);
+        const operations: DiffOperation[] = [
+            op({
+                id: 'add-wide',
+                category: 'table',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: { kind: 'table', schema: 'public', name: 'wide' },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+            op({
+                id: 'add-wide-col-0',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'wide',
+                    name: 'col_0',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-wide'],
+            } as DiffOperation),
+            op({
+                id: 'add-next',
+                category: 'table',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: { kind: 'table', schema: 'public', name: 'next' },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+            op({
+                id: 'add-next-id',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'next',
+                    name: 'id',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-next'],
+            } as DiffOperation),
+        ];
+
+        const selected = build(diagram(), incoming, operations, [
+            'add-wide',
+            'add-wide-col-0',
+            'add-next',
+            'add-next-id',
+        ]);
+        const wide = selected.diagram.tables?.find(
+            (item) => item.name === 'wide'
+        );
+        const next = selected.diagram.tables?.find(
+            (item) => item.name === 'next'
+        );
+
+        expect(wide?.fields).toHaveLength(1);
+        expect(next?.y).toBe(
+            calcTableHeight(wide!) + PREVIEW_PLACEMENT_VERTICAL_GAP
+        );
+        expect(next?.y).toBeLessThan(
+            calcTableHeight({
+                ...wide!,
+                fields: incomingFields,
+            }) + PREVIEW_PLACEMENT_VERTICAL_GAP
+        );
+    });
+
+    it('projects selected table index and check modifications', () => {
+        const base = diagram([
+            table('t-users', 'users', {
+                fields: [
+                    field('f-id', 'id', { primaryKey: true }),
+                    field('f-email', 'email'),
+                ],
+                indexes: [
+                    {
+                        id: 'idx-email',
+                        name: 'users_email_idx',
+                        unique: false,
+                        fieldIds: ['f-email'],
+                        createdAt: 0,
+                    },
+                ],
+                checkConstraints: [
+                    {
+                        id: 'chk-email',
+                        expression: 'email IS NOT NULL',
+                        createdAt: 0,
+                    },
+                ],
+            }),
+        ]);
+        const operations = [
+            op({
+                id: 'modify-users',
+                category: 'table',
+                type: 'modify',
+                entityId: 't-users',
+                renameTo: null,
+                identity: { kind: 'table', schema: 'public', name: 'users' },
+                before: null,
+                after: null,
+                changes: [
+                    {
+                        attribute: 'indexes',
+                        before: [],
+                        after: [
+                            {
+                                name: 'users_email_unique',
+                                unique: true,
+                                primaryKey: false,
+                                type: null,
+                                fields: ['email'],
+                                comment: 'lookup',
+                            },
+                        ],
+                    },
+                    {
+                        attribute: 'checks',
+                        before: [],
+                        after: ["email <> ''"],
+                    },
+                ],
+                dependsOn: [],
+            } as DiffOperation),
+        ];
+
+        const selected = build(base, base, operations, ['modify-users']);
+        const users = selected.diagram.tables?.[0];
+        expect(users?.indexes).toHaveLength(1);
+        expect(users?.indexes[0]?.name).toBe('users_email_unique');
+        expect(users?.indexes[0]?.fieldIds).toEqual(['f-email']);
+        expect(users?.indexes[0]?.unique).toBe(true);
+        expect(users?.indexes[0]?.comments).toBe('lookup');
+        expect(users?.checkConstraints?.[0]?.expression).toBe("email <> ''");
+        expect(selected.decorations.tables['t-users']?.change).toBe('modify');
+
+        const unselected = build(base, base, operations, []);
+        expect(unselected.diagram.tables?.[0]?.indexes[0]?.id).toBe(
+            'idx-email'
+        );
+        expect(
+            unselected.diagram.tables?.[0]?.checkConstraints?.[0]?.expression
+        ).toBe('email IS NOT NULL');
+        expect(base.tables?.[0]?.indexes[0]?.id).toBe('idx-email');
+    });
+
+    it('projects schema-qualified table and view dependencies', () => {
+        const publicUsers = table('t-public-users', 'users', {
+            schema: 'public',
+            fields: [field('f-public-id', 'id')],
+        });
+        const auditUsers = table('t-audit-users', 'users', {
+            schema: 'audit',
+            fields: [field('f-audit-id', 'id')],
+        });
+        const existingView = table('t-report', 'user_report', {
+            isView: true,
+            fields: [field('f-report-id', 'id')],
+        });
+        const incomingView = table('in-audit-report', 'audit_report', {
+            schema: null,
+            isView: true,
+            fields: [field('in-audit-report-id', 'id')],
+        });
+        const incomingNewTable = table('in-accounts', 'accounts', {
+            schema: null,
+            fields: [field('in-accounts-id', 'id')],
+        });
+        const incomingNewView = table('in-account-view', 'account_view', {
+            schema: null,
+            isView: true,
+            fields: [field('in-account-view-id', 'id')],
+        });
+        const base = diagram(
+            [publicUsers, auditUsers, existingView],
+            [],
+            [],
+            [
+                {
+                    id: 'dep-existing',
+                    tableId: 't-public-users',
+                    dependentTableId: 't-report',
+                    createdAt: 0,
+                },
+            ]
+        );
+        const incoming = diagram(
+            [
+                publicUsers,
+                auditUsers,
+                existingView,
+                incomingView,
+                incomingNewTable,
+                incomingNewView,
+            ],
+            [],
+            [],
+            [
+                {
+                    id: 'in-dep-audit',
+                    tableId: 't-audit-users',
+                    dependentTableId: 'in-audit-report',
+                    createdAt: 0,
+                },
+                {
+                    id: 'in-dep-new-existing',
+                    tableId: 't-public-users',
+                    dependentTableId: 'in-account-view',
+                    createdAt: 0,
+                },
+                {
+                    id: 'in-dep-new-new',
+                    tableId: 'in-accounts',
+                    dependentTableId: 'in-account-view',
+                    createdAt: 0,
+                },
+                {
+                    id: 'in-dep-missing',
+                    tableId: 'missing-table',
+                    dependentTableId: 'in-audit-report',
+                    createdAt: 0,
+                },
+            ]
+        );
+        const operations: DiffOperation[] = [
+            op({
+                id: 'modify-report',
+                category: 'view',
+                type: 'modify',
+                entityId: 't-report',
+                renameTo: null,
+                identity: {
+                    kind: 'view',
+                    schema: 'public',
+                    name: 'user_report',
+                },
+                before: null,
+                after: null,
+                changes: [
+                    {
+                        attribute: 'dependencies',
+                        before: [{ schema: 'public', table: 'users' }],
+                        after: [{ schema: 'audit', table: 'users' }],
+                    },
+                ],
+                dependsOn: [],
+            } as DiffOperation),
+            op({
+                id: 'add-audit-report',
+                category: 'view',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'view',
+                    schema: 'public',
+                    name: 'audit_report',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+            op({
+                id: 'add-accounts',
+                category: 'table',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'table',
+                    schema: 'public',
+                    name: 'accounts',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+            op({
+                id: 'add-account-view',
+                category: 'view',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'view',
+                    schema: 'public',
+                    name: 'account_view',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+        ];
+
+        const selected = build(base, incoming, operations, [
+            'modify-report',
+            'add-audit-report',
+            'add-accounts',
+            'add-account-view',
+        ]);
+        const projectedAuditReport = selected.diagram.tables?.find(
+            (item) => item.name === 'audit_report'
+        );
+        const projectedAccounts = selected.diagram.tables?.find(
+            (item) => item.name === 'accounts'
+        );
+        const projectedAccountView = selected.diagram.tables?.find(
+            (item) => item.name === 'account_view'
+        );
+        const deps = selected.diagram.dependencies ?? [];
+
+        expect(
+            deps.some(
+                (item) =>
+                    item.dependentTableId === 't-report' &&
+                    item.tableId === 't-audit-users'
+            )
+        ).toBe(true);
+        expect(
+            deps.some(
+                (item) =>
+                    item.dependentTableId === 't-report' &&
+                    item.tableId === 't-public-users'
+            )
+        ).toBe(false);
+        expect(
+            deps.some(
+                (item) =>
+                    item.dependentTableId === projectedAuditReport?.id &&
+                    item.tableId === 't-audit-users'
+            )
+        ).toBe(true);
+        expect(
+            deps.some(
+                (item) =>
+                    item.dependentTableId === projectedAccountView?.id &&
+                    item.tableId === 't-public-users'
+            )
+        ).toBe(true);
+        expect(
+            deps.some(
+                (item) =>
+                    item.dependentTableId === projectedAccountView?.id &&
+                    item.tableId === projectedAccounts?.id
+            )
+        ).toBe(true);
+        expect(
+            deps.every((item) =>
+                (selected.diagram.tables ?? []).some(
+                    (table) => table.id === item.tableId
+                )
+            )
+        ).toBe(true);
+        expect(
+            deps.every((item) =>
+                (selected.diagram.tables ?? []).some(
+                    (table) => table.id === item.dependentTableId
+                )
+            )
+        ).toBe(true);
+
+        const withoutAccounts = build(base, incoming, operations, [
+            'modify-report',
+            'add-audit-report',
+            'add-account-view',
+        ]);
+        expect(
+            (withoutAccounts.diagram.dependencies ?? []).some(
+                (item) => item.tableId === projectedAccounts?.id
+            )
+        ).toBe(false);
+
+        const unselected = build(base, incoming, operations, []);
+        expect(unselected.diagram.dependencies).toEqual(base.dependencies);
+        expect(base.dependencies?.[0]?.tableId).toBe('t-public-users');
+    });
+
+    it('keeps CHECK constraints when a referenced field is deselected', () => {
+        const incoming = diagram([
+            table('in-products', 'products', {
+                schema: null,
+                fields: [
+                    field('in-products-id', 'id', { primaryKey: true }),
+                    field('in-products-price', 'price'),
+                ],
+                checkConstraints: [
+                    {
+                        id: 'in-products-check',
+                        expression: 'price > 0',
+                        createdAt: 0,
+                    },
+                ],
+            }),
+        ]);
+        const operations: DiffOperation[] = [
+            op({
+                id: 'add-products',
+                category: 'table',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'table',
+                    schema: 'public',
+                    name: 'products',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+            op({
+                id: 'add-products-id',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'products',
+                    name: 'id',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-products'],
+            } as DiffOperation),
+            op({
+                id: 'add-products-price',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'products',
+                    name: 'price',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-products'],
+            } as DiffOperation),
+        ];
+
+        const withoutPrice = build(diagram(), incoming, operations, [
+            'add-products',
+            'add-products-id',
+        ]);
+        const products = withoutPrice.diagram.tables?.find(
+            (item) => item.name === 'products'
+        );
+        expect(products?.fields.map((item) => item.name)).toEqual(['id']);
+        expect(products?.checkConstraints?.[0]?.expression).toBe('price > 0');
+    });
+
+    it('adds selected fields onto a newly added view', () => {
+        const incoming = diagram([
+            table('in-view', 'active_users', {
+                schema: null,
+                isView: true,
+                fields: [field('in-view-id', 'id')],
+            }),
+        ]);
+        const operations: DiffOperation[] = [
+            op({
+                id: 'add-view',
+                category: 'view',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'view',
+                    schema: 'public',
+                    name: 'active_users',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            } as DiffOperation),
+            op({
+                id: 'add-view-id',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'active_users',
+                    name: 'id',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-view'],
+            } as DiffOperation),
+        ];
+
+        const result = build(diagram(), incoming, operations, [
+            'add-view',
+            'add-view-id',
+        ]);
+        const added = result.diagram.tables?.find(
+            (item) => item.name === 'active_users'
+        );
+        expect(added?.isView).toBe(true);
+        expect(added?.fields.map((item) => item.name)).toEqual(['id']);
     });
 });

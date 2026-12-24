@@ -20,3 +20,12 @@ export const previewFieldId = (semanticKey: string): string =>
 
 export const previewRelationshipId = (semanticKey: string): string =>
     `merge-preview-relationship-${fnv1a32(semanticKey)}`;
+
+export const previewIndexId = (semanticKey: string): string =>
+    `merge-preview-index-${fnv1a32(semanticKey)}`;
+
+export const previewCheckId = (semanticKey: string): string =>
+    `merge-preview-check-${fnv1a32(semanticKey)}`;
+
+export const previewDependencyId = (semanticKey: string): string =>
+    `merge-preview-dependency-${fnv1a32(semanticKey)}`;

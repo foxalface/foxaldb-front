@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     fieldIdentityKey,
     relationshipIdentityKey,
+    resolvePreviewSchema,
     tableIdentityKey,
     viewIdentityKey,
 } from '../identity-key';
@@ -95,5 +96,12 @@ describe('semanticIdentityKey', () => {
                 },
             })
         );
+    });
+
+    it('resolves an absent schema to the diagram default', () => {
+        expect(resolvePreviewSchema(null, 'public')).toBe('public');
+        expect(resolvePreviewSchema('', 'public')).toBe('public');
+        expect(resolvePreviewSchema('audit', 'public')).toBe('audit');
+        expect(resolvePreviewSchema(null, null)).toBeNull();
     });
 });

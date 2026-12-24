@@ -78,3 +78,18 @@ export const fieldIdentityFromParts = (
     table,
     name,
 });
+
+/**
+ * Treat an absent schema as the diagram default, matching backend compare.
+ * Named schemas stay distinct from the default.
+ */
+export const resolvePreviewSchema = (
+    schema: string | null | undefined,
+    defaultSchema: string | null
+): string | null => {
+    if (typeof schema === 'string' && schema.length > 0) {
+        return schema;
+    }
+
+    return defaultSchema;
+};

@@ -91,6 +91,46 @@ export const selectionInOperationOrder = (
     return next;
 };
 
+/**
+ * Effective selection is the user intent closed under the Compare graph.
+ * An intended operation stays inactive until every prerequisite is effective.
+ */
+export const effectiveSelectionFromIntent = (
+    intent: ReadonlySet<string>,
+    graph: OperationSelectionGraph
+): OperationSelectionResult => {
+    if (graph.hasAnalysisError) {
+        return analysisError();
+    }
+
+    const effective = new Set<string>();
+    let changed = true;
+
+    while (changed) {
+        changed = false;
+
+        for (const operation of graph.operations) {
+            if (!intent.has(operation.id) || effective.has(operation.id)) {
+                continue;
+            }
+
+            if (
+                operation.dependsOn.every((dependencyId) =>
+                    effective.has(dependencyId)
+                )
+            ) {
+                effective.add(operation.id);
+                changed = true;
+            }
+        }
+    }
+
+    return {
+        status: 'ok',
+        selected: selectionInOperationOrder(effective, graph.operations),
+    };
+};
+
 export const isSelectionDependencyClosed = (
     selected: ReadonlySet<string>,
     operations: readonly DiffOperation[]

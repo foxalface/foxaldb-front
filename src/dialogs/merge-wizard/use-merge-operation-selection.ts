@@ -2,11 +2,11 @@ import { useCallback, useMemo, useState } from 'react';
 import type { DiffOperation } from '@/lib/schema-merge/diff-types';
 import {
     buildOperationSelectionGraph,
-    deselectWithDependents,
+    effectiveSelectionFromIntent,
     initialOperationSelection,
     sectionCheckboxState,
-    selectWithDependencies,
-    toggleSectionSelection,
+    selectOperations,
+    selectionInOperationOrder,
 } from '@/lib/schema-merge/operation-selection';
 
 export interface MergeOperationSelectionController {
@@ -31,9 +31,10 @@ const selectionFor = (
     hasAnalysisError ? new Set() : initialOperationSelection(operations);
 
 /**
- * Holds selected operation ids. A new operation list replaces the selection
- * with every id selected. The result step is also keyed by Compare generation
- * so a fresh result with the same ids still starts fully selected.
+ * Holds explicit user intent. Effective selection is derived from that intent
+ * and the Compare dependency graph. A new operation list restores every id.
+ * The result step is also keyed by Compare generation so a fresh result with
+ * the same ids still starts fully selected.
  */
 export const useMergeOperationSelection = (
     operations: readonly DiffOperation[]
@@ -44,23 +45,25 @@ export const useMergeOperationSelection = (
     );
     const signature = operationSignature(operations);
     const [signatureSeen, setSignatureSeen] = useState(signature);
-    const [selected, setSelected] = useState<Set<string>>(() =>
+    const [intent, setIntent] = useState<Set<string>>(() =>
         selectionFor(operations, graph.hasAnalysisError)
     );
 
     if (signatureSeen !== signature) {
         setSignatureSeen(signature);
-        setSelected(selectionFor(operations, graph.hasAnalysisError));
+        setIntent(selectionFor(operations, graph.hasAnalysisError));
     }
+
+    const selected = useMemo(() => {
+        const result = effectiveSelectionFromIntent(intent, graph);
+
+        return result.status === 'ok' ? result.selected : new Set<string>();
+    }, [graph, intent]);
 
     const select = useCallback(
         (operationId: string) => {
-            setSelected((current) => {
-                const result = selectWithDependencies(
-                    current,
-                    operationId,
-                    graph
-                );
+            setIntent((current) => {
+                const result = selectOperations(current, [operationId], graph);
 
                 return result.status === 'ok' ? result.selected : current;
             });
@@ -70,14 +73,15 @@ export const useMergeOperationSelection = (
 
     const deselect = useCallback(
         (operationId: string) => {
-            setSelected((current) => {
-                const result = deselectWithDependents(
-                    current,
-                    operationId,
-                    graph
-                );
+            setIntent((current) => {
+                if (!current.has(operationId)) {
+                    return current;
+                }
 
-                return result.status === 'ok' ? result.selected : current;
+                const next = new Set(current);
+                next.delete(operationId);
+
+                return selectionInOperationOrder(next, graph.operations);
             });
         },
         [graph]
@@ -85,12 +89,27 @@ export const useMergeOperationSelection = (
 
     const toggleSection = useCallback(
         (operationIds: readonly string[]) => {
-            setSelected((current) => {
-                const result = toggleSectionSelection(
-                    current,
-                    operationIds,
-                    graph
-                );
+            setIntent((current) => {
+                const effective = effectiveSelectionFromIntent(current, graph);
+
+                if (effective.status !== 'ok') {
+                    return current;
+                }
+
+                if (
+                    sectionCheckboxState(effective.selected, operationIds) ===
+                    true
+                ) {
+                    const next = new Set(current);
+
+                    for (const operationId of operationIds) {
+                        next.delete(operationId);
+                    }
+
+                    return selectionInOperationOrder(next, graph.operations);
+                }
+
+                const result = selectOperations(current, operationIds, graph);
 
                 return result.status === 'ok' ? result.selected : current;
             });

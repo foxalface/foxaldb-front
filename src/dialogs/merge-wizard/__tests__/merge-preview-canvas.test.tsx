@@ -11,6 +11,9 @@ import type { DBTable } from '@/lib/domain/db-table';
 import { LocalConfigProvider } from '@/context/local-config-context/local-config-provider';
 import { ThemeProvider } from '@/context/theme-context/theme-provider';
 import { MergePreviewCanvas } from '../merge-preview-canvas';
+import { diagramToFlowElements } from '@/pages/editor-page/canvas/diagram-flow-elements';
+import { projectCanvasVisibility } from '@/pages/editor-page/canvas/canvas-filter-visibility';
+import { emptyFilterGroup } from '@/lib/domain/filter-expression';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
@@ -278,6 +281,249 @@ describe('MergePreviewCanvas', () => {
         expect(
             screen.getByLabelText('merge_wizard.result.change.rename')
         ).toBeInTheDocument();
+    });
+
+    it('renders default-schema additions when incoming tables omit schema', () => {
+        const previewField = (
+            id: string,
+            name: string,
+            overrides: Partial<DBField> = {}
+        ): DBField => ({
+            id,
+            name,
+            type: { id: 'bigint', name: 'bigint' },
+            primaryKey: name === 'id',
+            unique: false,
+            nullable: name !== 'id',
+            createdAt: 0,
+            ...overrides,
+        });
+        const previewTable = (
+            id: string,
+            name: string,
+            schema: string | null,
+            fields: DBField[]
+        ): DBTable => ({
+            id,
+            name,
+            schema,
+            x: 0,
+            y: 0,
+            width: 280,
+            fields,
+            indexes: [],
+            color: '#8eb7ff',
+            isView: false,
+            createdAt: 0,
+        });
+        const baseDiagram: Diagram = {
+            id: 'base',
+            name: 'Base',
+            databaseType: DatabaseType.POSTGRESQL,
+            tables: [
+                previewTable('t-users', 'users', 'public', [
+                    previewField('f-id', 'id'),
+                ]),
+            ],
+            relationships: [],
+            createdAt: new Date(0),
+            updatedAt: new Date(0),
+        };
+        const incomingDiagram: Diagram = {
+            ...baseDiagram,
+            id: 'incoming',
+            tables: [
+                previewTable('in-1', 'table_1', null, [
+                    previewField('in-1-id', 'id'),
+                    previewField('in-1-fk', 'table_b_id'),
+                ]),
+                previewTable('in-b', 'table_b', null, [
+                    previewField('in-b-id', 'id'),
+                ]),
+            ],
+            relationships: [
+                {
+                    id: 'in-rel',
+                    name: 'table_1_table_b',
+                    sourceTableId: 'in-1',
+                    targetTableId: 'in-b',
+                    sourceFieldId: 'in-1-fk',
+                    targetFieldId: 'in-b-id',
+                    sourceSchema: null,
+                    targetSchema: null,
+                    sourceCardinality: 'many',
+                    targetCardinality: 'one',
+                    createdAt: 0,
+                },
+            ],
+        };
+        const operations: DiffOperation[] = [
+            {
+                id: 'add-table-1',
+                category: 'table',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: { kind: 'table', schema: 'public', name: 'table_1' },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            },
+            {
+                id: 'add-table-b',
+                category: 'table',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: { kind: 'table', schema: 'public', name: 'table_b' },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [],
+            },
+            {
+                id: 'add-field-table-1-id',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'table_1',
+                    name: 'id',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-table-1'],
+            },
+            {
+                id: 'add-field-fk',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'table_1',
+                    name: 'table_b_id',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-table-1'],
+            },
+            {
+                id: 'add-field-table-b-id',
+                category: 'field',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'field',
+                    schema: 'public',
+                    table: 'table_b',
+                    name: 'id',
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: ['add-table-b'],
+            },
+            {
+                id: 'add-rel',
+                category: 'relationship',
+                type: 'add',
+                entityId: null,
+                renameTo: null,
+                identity: {
+                    kind: 'relationship',
+                    source: {
+                        schema: 'public',
+                        table: 'table_1',
+                        field: 'table_b_id',
+                    },
+                    target: {
+                        schema: 'public',
+                        table: 'table_b',
+                        field: 'id',
+                    },
+                },
+                before: null,
+                after: null,
+                changes: [],
+                dependsOn: [
+                    'add-table-1',
+                    'add-table-b',
+                    'add-field-fk',
+                    'add-field-table-b-id',
+                ],
+            },
+        ];
+        const projection = buildSchemaMergePreview({
+            baseDiagram,
+            incomingDiagram,
+            operations,
+            selectedOperationIds: new Set([
+                'add-table-1',
+                'add-table-b',
+                'add-field-table-1-id',
+                'add-field-fk',
+                'add-field-table-b-id',
+                'add-rel',
+            ]),
+            viewsCompared: false,
+            defaultSchema: 'public',
+        });
+        const addedIds = (projection.diagram.tables ?? [])
+            .filter(
+                (table) => table.name === 'table_1' || table.name === 'table_b'
+            )
+            .map((table) => table.id);
+        const flow = diagramToFlowElements(projection.diagram, {
+            databaseType: projection.diagram.databaseType,
+            forceShowTables: true,
+            showDBViews: true,
+        });
+        const visibility = projectCanvasVisibility({
+            diagram: projection.diagram,
+            expression: emptyFilterGroup(),
+            showViews: true,
+            forceShownTableIds: new Set(),
+        });
+
+        expect(addedIds).toHaveLength(2);
+        expect(
+            flow.nodes
+                .filter((node) => addedIds.includes(node.id))
+                .every((node) => node.hidden !== true)
+        ).toBe(true);
+        expect(visibility).toBeNull();
+        expect(baseDiagram.tables).toHaveLength(1);
+
+        render(
+            <ThemeProvider>
+                <LocalConfigProvider>
+                    <div className="h-96 w-full">
+                        <MergePreviewCanvas
+                            diagram={projection.diagram}
+                            decorations={projection.decorations}
+                        />
+                    </div>
+                </LocalConfigProvider>
+            </ThemeProvider>
+        );
+
+        expect(screen.getByText('users')).toBeInTheDocument();
+        expect(screen.getByText('table_1')).toBeInTheDocument();
+        expect(screen.getByText('table_b')).toBeInTheDocument();
+        expect(screen.getByText('table_b_id')).toBeInTheDocument();
+        expect(
+            document.querySelector('[data-merge-change="add"]')
+        ).toBeTruthy();
     });
 });
 
