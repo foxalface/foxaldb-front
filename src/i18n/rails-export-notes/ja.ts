@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: '「{{path}}」の空の CHECK 制約は省略されました。',
         column: '「{{path}}」の空の CHECK は省略されました。',
+        missing_column: {
+            table: {
+                one: 'CHECK 制約「{{expression}}」は列「{{column}}」が存在しないため省略されました。',
+                multiple:
+                    'CHECK 制約「{{expression}}」は列「{{columns}}」が存在しないため省略されました。',
+                unknown:
+                    'CHECK 制約「{{expression}}」は存在しない列を参照するため省略されました。',
+            },
+            column: {
+                one: 'CHECK「{{expression}}」は列「{{column}}」が存在しないため省略されました。',
+                multiple:
+                    'CHECK「{{expression}}」は列「{{columns}}」が存在しないため省略されました。',
+                unknown:
+                    'CHECK「{{expression}}」は存在しない列を参照するため省略されました。',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

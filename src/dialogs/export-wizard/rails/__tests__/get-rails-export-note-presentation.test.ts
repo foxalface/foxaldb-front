@@ -317,6 +317,121 @@ describe('getRailsExportNotePresentation', () => {
         }
     });
 
+    it('localizes missing_column table check with one column', () => {
+        const result = getRailsExportNotePresentation(
+            note({
+                code: 'check_omitted',
+                message: 'IGNORED ENGLISH',
+                path: 'products',
+                metadata: {
+                    scope: 'table',
+                    reason: 'missing_column',
+                    expression: 'discount <= price',
+                    columns: ['price'],
+                },
+            }),
+            t
+        );
+
+        expect(result.message).toContain('discount <= price');
+        expect(result.message).toContain('price');
+        expect(result.message).not.toContain('IGNORED ENGLISH');
+    });
+
+    it('localizes missing_column check with multiple columns in French', () => {
+        const frenchT = ((key: string, options?: Record<string, unknown>) => {
+            const notesRoot = 'export_wizard.rails.result_step.notes';
+            if (!key.startsWith(notesRoot)) {
+                return key;
+            }
+
+            const relativeKey = key.slice(notesRoot.length + 1);
+            let current: unknown =
+                fr.translation.export_wizard.rails.result_step.notes;
+
+            for (const segment of relativeKey.split('.')) {
+                if (
+                    typeof current !== 'object' ||
+                    current === null ||
+                    !(segment in current)
+                ) {
+                    return key;
+                }
+
+                current = (current as Record<string, unknown>)[segment];
+            }
+
+            if (typeof current !== 'string') {
+                return key;
+            }
+
+            return current.replace(
+                /\{\{(\w+)\}\}/g,
+                (_match, token: string) => {
+                    const value = options?.[token];
+                    return value === undefined || value === null
+                        ? ''
+                        : String(value);
+                }
+            );
+        }) as TFunction;
+
+        const result = getRailsExportNotePresentation(
+            note({
+                code: 'check_omitted',
+                message: 'IGNORED ENGLISH',
+                path: 'products.discount',
+                metadata: {
+                    scope: 'column',
+                    reason: 'missing_column',
+                    expression: 'discount <= price',
+                    columns: ['price', 'tax'],
+                },
+            }),
+            frenchT
+        );
+
+        expect(result.message).toContain('discount <= price');
+        expect(result.message).toContain('price, tax');
+        expect(result.message).toContain('colonnes');
+        expect(result.message).not.toContain('IGNORED ENGLISH');
+    });
+
+    it('keeps legacy empty check_omitted scope localization', () => {
+        const result = getRailsExportNotePresentation(
+            note({
+                code: 'check_omitted',
+                message: 'IGNORED ENGLISH',
+                path: 'products',
+                metadata: { scope: 'table' },
+            }),
+            t
+        );
+
+        expect(result.message).toContain('products');
+        expect(result.message).toContain('Empty check constraint');
+        expect(result.message).not.toContain('IGNORED ENGLISH');
+    });
+
+    it('falls back when missing_column metadata lacks expression', () => {
+        const backendMessage = 'CHECK constraint omitted.';
+        const result = getRailsExportNotePresentation(
+            note({
+                code: 'check_omitted',
+                message: backendMessage,
+                path: 'products',
+                metadata: {
+                    scope: 'table',
+                    reason: 'missing_column',
+                    columns: ['price'],
+                },
+            }),
+            t
+        );
+
+        expect(result.message).toBe(backendMessage);
+    });
+
     it('does not throw on malformed metadata', () => {
         const backendMessage = 'Backend fallback.';
         const result = getRailsExportNotePresentation(

@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: '"{{path}}" मा खाली check constraint हटाइयो।',
         column: '"{{path}}" मा खाली check हटाइयो।',
+        missing_column: {
+            table: {
+                one: 'CHECK constraint « {{expression}} » हटाइयो किनभने स्तम्भ « {{column}} » छैन।',
+                multiple:
+                    'CHECK constraint « {{expression}} » हटाइयो किनभने स्तम्भ « {{columns}} » छैनन्।',
+                unknown:
+                    'CHECK constraint « {{expression}} » हटाइयो किनभने यसले हराएको स्तम्भ सूचित गर्छ।',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » हटाइयो किनभने स्तम्भ « {{column}} » छैन।',
+                multiple:
+                    'CHECK « {{expression}} » हटाइयो किनभने स्तम्भ « {{columns}} » छैनन्।',
+                unknown:
+                    'CHECK « {{expression}} » हटाइयो किनभने यसले हराएको स्तम्भ सूचित गर्छ।',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

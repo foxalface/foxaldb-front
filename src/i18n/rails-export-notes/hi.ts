@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: '"{{path}}" पर empty CHECK constraint छोड़ दिया गया।',
         column: '"{{path}}" पर empty CHECK छोड़ दिया गया।',
+        missing_column: {
+            table: {
+                one: 'CHECK constraint « {{expression}} » हटाया गया क्योंकि कॉलम « {{column}} » मौजूद नहीं है।',
+                multiple:
+                    'CHECK constraint « {{expression}} » हटाया गया क्योंकि कॉलम « {{columns}} » मौजूद नहीं हैं।',
+                unknown:
+                    'CHECK constraint « {{expression}} » हटाया गया क्योंकि यह गायब कॉलम का संदर्भ देता है।',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » हटाया गया क्योंकि कॉलम « {{column}} » मौजूद नहीं है।',
+                multiple:
+                    'CHECK « {{expression}} » हटाया गया क्योंकि कॉलम « {{columns}} » मौजूद नहीं हैं।',
+                unknown:
+                    'CHECK « {{expression}} » हटाया गया क्योंकि यह गायब कॉलम का संदर्भ देता है।',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: 'Prazno CHECK ograničenje na «{{path}}» je izostavljeno.',
         column: 'Prazna CHECK provjera na «{{path}}» je izostavljena.',
+        missing_column: {
+            table: {
+                one: 'CHECK ograničenje « {{expression}} » je izostavljeno jer stupac « {{column}} » nedostaje.',
+                multiple:
+                    'CHECK ograničenje « {{expression}} » je izostavljeno jer stupci « {{columns}} » nedostaju.',
+                unknown:
+                    'CHECK ograničenje « {{expression}} » je izostavljeno jer upućuje na nedostajući stupac.',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » je izostavljen jer stupac « {{column}} » nedostaje.',
+                multiple:
+                    'CHECK « {{expression}} » je izostavljen jer stupci « {{columns}} » nedostaju.',
+                unknown:
+                    'CHECK « {{expression}} » je izostavljen jer upućuje na nedostajući stupac.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: 'La contrainte CHECK vide sur « {{path}} » a été omise.',
         column: 'La contrainte CHECK vide sur « {{path}} » a été omise.',
+        missing_column: {
+            table: {
+                one: 'La contrainte CHECK « {{expression}} » a été exclue car la colonne « {{column}} » est absente.',
+                multiple:
+                    'La contrainte CHECK « {{expression}} » a été exclue car les colonnes « {{columns}} » sont absentes.',
+                unknown:
+                    'La contrainte CHECK « {{expression}} » a été exclue car elle référence une colonne absente.',
+            },
+            column: {
+                one: 'La contrainte CHECK « {{expression}} » a été exclue car la colonne « {{column}} » est absente.',
+                multiple:
+                    'La contrainte CHECK « {{expression}} » a été exclue car les colonnes « {{columns}} » sont absentes.',
+                unknown:
+                    'La contrainte CHECK « {{expression}} » a été exclue car elle référence une colonne absente.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: 'Ràng buộc check rỗng trên "{{path}}" đã bị bỏ qua.',
         column: 'Check rỗng trên "{{path}}" đã bị bỏ qua.',
+        missing_column: {
+            table: {
+                one: 'Ràng buộc CHECK « {{expression}} » đã bị bỏ qua vì cột « {{column}} » không tồn tại.',
+                multiple:
+                    'Ràng buộc CHECK « {{expression}} » đã bị bỏ qua vì các cột « {{columns}} » không tồn tại.',
+                unknown:
+                    'Ràng buộc CHECK « {{expression}} » đã bị bỏ qua vì tham chiếu tới cột không tồn tại.',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » đã bị bỏ qua vì cột « {{column}} » không tồn tại.',
+                multiple:
+                    'CHECK « {{expression}} » đã bị bỏ qua vì các cột « {{columns}} » không tồn tại.',
+                unknown:
+                    'CHECK « {{expression}} » đã bị bỏ qua vì tham chiếu tới cột không tồn tại.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

@@ -61,6 +61,22 @@ export const railsExportNoteMessages = {
     check_omitted: {
         table: 'Empty check constraint on "{{path}}" was omitted.',
         column: 'Empty check on "{{path}}" was omitted.',
+        missing_column: {
+            table: {
+                one: 'CHECK constraint « {{expression}} » was omitted because column « {{column}} » is missing.',
+                multiple:
+                    'CHECK constraint « {{expression}} » was omitted because columns « {{columns}} » are missing.',
+                unknown:
+                    'CHECK constraint « {{expression}} » was omitted because it references a missing column.',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » was omitted because column « {{column}} » is missing.',
+                multiple:
+                    'CHECK « {{expression}} » was omitted because columns « {{columns}} » are missing.',
+                unknown:
+                    'CHECK « {{expression}} » was omitted because it references a missing column.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

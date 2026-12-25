@@ -60,6 +60,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: '「{{path}}」上的空 CHECK 約束已省略。',
         column: '「{{path}}」上的空 CHECK 已省略。',
+        missing_column: {
+            table: {
+                one: 'CHECK 約束「{{expression}}」已省略，因為缺少欄位「{{column}}」。',
+                multiple:
+                    'CHECK 約束「{{expression}}」已省略，因為缺少欄位「{{columns}}」。',
+                unknown:
+                    'CHECK 約束「{{expression}}」已省略，因為它參照了不存在的欄位。',
+            },
+            column: {
+                one: 'CHECK「{{expression}}」已省略，因為缺少欄位「{{column}}」。',
+                multiple:
+                    'CHECK「{{expression}}」已省略，因為缺少欄位「{{columns}}」。',
+                unknown:
+                    'CHECK「{{expression}}」已省略，因為它參照了不存在的欄位。',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string: '「{{path}}」上的 SET 欄位匯出為 SQLite 的 string。',

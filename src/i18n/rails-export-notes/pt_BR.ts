@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: 'A restrição check vazia em "{{path}}" foi omitida.',
         column: 'A restrição check vazia em "{{path}}" foi omitida.',
+        missing_column: {
+            table: {
+                one: 'A restrição CHECK « {{expression}} » foi omitida porque a coluna « {{column}} » está ausente.',
+                multiple:
+                    'A restrição CHECK « {{expression}} » foi omitida porque as colunas « {{columns}} » estão ausentes.',
+                unknown:
+                    'A restrição CHECK « {{expression}} » foi omitida porque referencia uma coluna ausente.',
+            },
+            column: {
+                one: 'O CHECK « {{expression}} » foi omitido porque a coluna « {{column}} » está ausente.',
+                multiple:
+                    'O CHECK « {{expression}} » foi omitido porque as colunas « {{columns}} » estão ausentes.',
+                unknown:
+                    'O CHECK « {{expression}} » foi omitido porque referencia uma coluna ausente.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

@@ -261,9 +261,51 @@ const NOTE_PRESENTATION_POLICIES: Record<
                 return null;
             }
 
+            if (requireReason(note) === 'missing_column') {
+                const columns = readStringArray(note.metadata, 'columns');
+                const variant =
+                    columns === null
+                        ? 'unknown'
+                        : columns.length > 1
+                          ? 'multiple'
+                          : columns.length === 1
+                            ? 'one'
+                            : 'unknown';
+
+                return `${I18N_PREFIX}.check_omitted.missing_column.${scope}.${variant}`;
+            }
+
             return `${I18N_PREFIX}.check_omitted.${scope}`;
         },
-        resolveInterpolations: requirePath,
+        resolveInterpolations: (note) => {
+            const path = requirePath(note);
+
+            if (!path) {
+                return null;
+            }
+
+            if (requireReason(note) !== 'missing_column') {
+                return path;
+            }
+
+            const expression = readString(note.metadata, 'expression');
+
+            if (!expression) {
+                return null;
+            }
+
+            const columns = readStringArray(note.metadata, 'columns');
+
+            if (columns === null || columns.length === 0) {
+                return { ...path, expression };
+            }
+
+            if (columns.length === 1) {
+                return { ...path, expression, column: columns[0] };
+            }
+
+            return { ...path, expression, columns: columns.join(', ') };
+        },
     },
     set_degraded: {
         resolveKey: (note) => {

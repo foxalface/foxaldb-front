@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: 'Leere Check-Constraint auf "{{path}}" wurde weggelassen.',
         column: 'Leere Check-Constraint auf "{{path}}" wurde weggelassen.',
+        missing_column: {
+            table: {
+                one: 'CHECK-Constraint « {{expression}} » wurde weggelassen, weil die Spalte « {{column}} » fehlt.',
+                multiple:
+                    'CHECK-Constraint « {{expression}} » wurde weggelassen, weil die Spalten « {{columns}} » fehlen.',
+                unknown:
+                    'CHECK-Constraint « {{expression}} » wurde weggelassen, weil eine fehlende Spalte referenziert wird.',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » wurde weggelassen, weil die Spalte « {{column}} » fehlt.',
+                multiple:
+                    'CHECK « {{expression}} » wurde weggelassen, weil die Spalten « {{columns}} » fehlen.',
+                unknown:
+                    'CHECK « {{expression}} » wurde weggelassen, weil eine fehlende Spalte referenziert wird.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

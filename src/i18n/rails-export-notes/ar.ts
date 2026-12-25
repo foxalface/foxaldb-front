@@ -61,6 +61,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: 'تم حذف قيد check الفارغ على "{{path}}".',
         column: 'تم حذف check الفارغ على "{{path}}".',
+        missing_column: {
+            table: {
+                one: 'تم استبعاد قيد CHECK « {{expression}} » لأن العمود « {{column}} » غير موجود.',
+                multiple:
+                    'تم استبعاد قيد CHECK « {{expression}} » لأن الأعمدة « {{columns}} » غير موجودة.',
+                unknown:
+                    'تم استبعاد قيد CHECK « {{expression}} » لأنه يشير إلى عمود غير موجود.',
+            },
+            column: {
+                one: 'تم استبعاد CHECK « {{expression}} » لأن العمود « {{column}} » غير موجود.',
+                multiple:
+                    'تم استبعاد CHECK « {{expression}} » لأن الأعمدة « {{columns}} » غير موجودة.',
+                unknown:
+                    'تم استبعاد CHECK « {{expression}} » لأنه يشير إلى عمود غير موجود.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

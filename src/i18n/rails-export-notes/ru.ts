@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: 'Пустое ограничение CHECK для «{{path}}» было пропущено.',
         column: 'Пустая проверка CHECK для «{{path}}» была пропущена.',
+        missing_column: {
+            table: {
+                one: 'Ограничение CHECK « {{expression}} » пропущено: отсутствует столбец « {{column}} ».',
+                multiple:
+                    'Ограничение CHECK « {{expression}} » пропущено: отсутствуют столбцы « {{columns}} ».',
+                unknown:
+                    'Ограничение CHECK « {{expression}} » пропущено: ссылается на отсутствующий столбец.',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » пропущен: отсутствует столбец « {{column}} ».',
+                multiple:
+                    'CHECK « {{expression}} » пропущен: отсутствуют столбцы « {{columns}} ».',
+                unknown:
+                    'CHECK « {{expression}} » пропущен: ссылается на отсутствующий столбец.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

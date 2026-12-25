@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: '"{{path}}" પર ખાલી check constraint છોડી દેવામાં આવ્યું.',
         column: '"{{path}}" પર ખાલી check છોડી દેવામાં આવ્યું.',
+        missing_column: {
+            table: {
+                one: 'CHECK constraint « {{expression}} » છોડવામાં આવ્યું કારણ કોલમ « {{column}} » ગાયબ છે.',
+                multiple:
+                    'CHECK constraint « {{expression}} » છોડવામાં આવ્યું કારણ કોલમ « {{columns}} » ગાયબ છે.',
+                unknown:
+                    'CHECK constraint « {{expression}} » છોડવામાં આવ્યું કારણ તે ગાયબ કોલમનો સંદર્ભ આપે છે.',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » છોડવામાં આવ્યું કારણ કોલમ « {{column}} » ગાયબ છે.',
+                multiple:
+                    'CHECK « {{expression}} » છોડવામાં આવ્યું કારણ કોલમ « {{columns}} » ગાયબ છે.',
+                unknown:
+                    'CHECK « {{expression}} » છોડવામાં આવ્યું કારણ તે ગાયબ કોલમનો સંદર્ભ આપે છે.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

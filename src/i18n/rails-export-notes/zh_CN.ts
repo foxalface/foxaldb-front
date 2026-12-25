@@ -60,6 +60,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: '「{{path}}」上的空 CHECK 约束已省略。',
         column: '「{{path}}」上的空 CHECK 已省略。',
+        missing_column: {
+            table: {
+                one: 'CHECK 约束「{{expression}}」已省略，因为缺少列「{{column}}」。',
+                multiple:
+                    'CHECK 约束「{{expression}}」已省略，因为缺少列「{{columns}}」。',
+                unknown:
+                    'CHECK 约束「{{expression}}」已省略，因为它引用了不存在的列。',
+            },
+            column: {
+                one: 'CHECK「{{expression}}」已省略，因为缺少列「{{column}}」。',
+                multiple:
+                    'CHECK「{{expression}}」已省略，因为缺少列「{{columns}}」。',
+                unknown:
+                    'CHECK「{{expression}}」已省略，因为它引用了不存在的列。',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string: '「{{path}}」上的 SET 字段导出为 SQLite 的 string。',

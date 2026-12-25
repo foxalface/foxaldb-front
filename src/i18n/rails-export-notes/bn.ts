@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: '"{{path}}" এ খালি check constraint বাদ দেওয়া হয়েছে।',
         column: '"{{path}}" এ খালি check বাদ দেওয়া হয়েছে।',
+        missing_column: {
+            table: {
+                one: 'CHECK constraint « {{expression}} » বাদ দেওয়া হয়েছে কারণ « {{column}} » কলাম নেই।',
+                multiple:
+                    'CHECK constraint « {{expression}} » বাদ দেওয়া হয়েছে কারণ « {{columns}} » কলামগুলো নেই।',
+                unknown:
+                    'CHECK constraint « {{expression}} » বাদ দেওয়া হয়েছে কারণ এটি অনুপস্থিত কলাম নির্দেশ করে।',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » বাদ দেওয়া হয়েছে কারণ « {{column}} » কলাম নেই।',
+                multiple:
+                    'CHECK « {{expression}} » বাদ দেওয়া হয়েছে কারণ « {{columns}} » কলামগুলো নেই।',
+                unknown:
+                    'CHECK « {{expression}} » বাদ দেওয়া হয়েছে কারণ এটি অনুপস্থিত কলাম নির্দেশ করে।',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

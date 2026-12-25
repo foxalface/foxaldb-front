@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: 'Constraint check kosong pada "{{path}}" dihilangkan.',
         column: 'Check kosong pada "{{path}}" dihilangkan.',
+        missing_column: {
+            table: {
+                one: 'Constraint CHECK « {{expression}} » dihilangkan karena kolom « {{column}} » tidak ada.',
+                multiple:
+                    'Constraint CHECK « {{expression}} » dihilangkan karena kolom « {{columns}} » tidak ada.',
+                unknown:
+                    'Constraint CHECK « {{expression}} » dihilangkan karena merujuk kolom yang tidak ada.',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » dihilangkan karena kolom « {{column}} » tidak ada.',
+                multiple:
+                    'CHECK « {{expression}} » dihilangkan karena kolom « {{columns}} » tidak ada.',
+                unknown:
+                    'CHECK « {{expression}} » dihilangkan karena merujuk kolom yang tidak ada.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: 'Порожнє обмеження check на "{{path}}" пропущено.',
         column: 'Порожній check на "{{path}}" пропущено.',
+        missing_column: {
+            table: {
+                one: 'Обмеження CHECK « {{expression}} » пропущено: відсутній стовпець « {{column}} ».',
+                multiple:
+                    'Обмеження CHECK « {{expression}} » пропущено: відсутні стовпці « {{columns}} ».',
+                unknown:
+                    'Обмеження CHECK « {{expression}} » пропущено: посилається на відсутній стовпець.',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » пропущено: відсутній стовпець « {{column}} ».',
+                multiple:
+                    'CHECK « {{expression}} » пропущено: відсутні стовпці « {{columns}} ».',
+                unknown:
+                    'CHECK « {{expression}} » пропущено: посилається на відсутній стовпець.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

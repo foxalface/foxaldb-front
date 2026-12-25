@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: '"{{path}}"의 빈 CHECK 제약 조건이 생략되었습니다.',
         column: '"{{path}}"의 빈 CHECK가 생략되었습니다.',
+        missing_column: {
+            table: {
+                one: 'CHECK 제약 « {{expression}} »이(가) 열 « {{column}} »이(가) 없어 생략되었습니다.',
+                multiple:
+                    'CHECK 제약 « {{expression}} »이(가) 열 « {{columns}} »이(가) 없어 생략되었습니다.',
+                unknown:
+                    'CHECK 제약 « {{expression}} »이(가) 없는 열을 참조하여 생략되었습니다.',
+            },
+            column: {
+                one: 'CHECK « {{expression}} »이(가) 열 « {{column}} »이(가) 없어 생략되었습니다.',
+                multiple:
+                    'CHECK « {{expression}} »이(가) 열 « {{columns}} »이(가) 없어 생략되었습니다.',
+                unknown:
+                    'CHECK « {{expression}} »이(가) 없는 열을 참조하여 생략되었습니다.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

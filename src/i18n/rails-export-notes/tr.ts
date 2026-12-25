@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: '«{{path}}» üzerindeki boş CHECK kısıtlaması atlandı.',
         column: '«{{path}}» üzerindeki boş CHECK atlandı.',
+        missing_column: {
+            table: {
+                one: '« {{expression}} » CHECK kısıtı, « {{column}} » sütunu eksik olduğu için çıkarıldı.',
+                multiple:
+                    '« {{expression}} » CHECK kısıtı, « {{columns}} » sütunları eksik olduğu için çıkarıldı.',
+                unknown:
+                    '« {{expression}} » CHECK kısıtı, eksik bir sütuna referans verdiği için çıkarıldı.',
+            },
+            column: {
+                one: '« {{expression}} » CHECK ifadesi, « {{column}} » sütunu eksik olduğu için çıkarıldı.',
+                multiple:
+                    '« {{expression}} » CHECK ifadesi, « {{columns}} » sütunları eksik olduğu için çıkarıldı.',
+                unknown:
+                    '« {{expression}} » CHECK ifadesi, eksik bir sütuna referans verdiği için çıkarıldı.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

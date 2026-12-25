@@ -62,6 +62,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: '"{{path}}" वर रिकामे check constraint वगळले.',
         column: '"{{path}}" वर रिकामे check वगळले.',
+        missing_column: {
+            table: {
+                one: 'CHECK constraint « {{expression}} » वगळले कारण स्तंभ « {{column}} » अस्तित्वात नाही.',
+                multiple:
+                    'CHECK constraint « {{expression}} » वगळले कारण स्तंभ « {{columns}} » अस्तित्वात नाहीत.',
+                unknown:
+                    'CHECK constraint « {{expression}} » वगळले कारण ते गहाळ स्तंभाचा संदर्भ देते.',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » वगळले कारण स्तंभ « {{column}} » अस्तित्वात नाही.',
+                multiple:
+                    'CHECK « {{expression}} » वगळले कारण स्तंभ « {{columns}} » अस्तित्वात नाहीत.',
+                unknown:
+                    'CHECK « {{expression}} » वगळले कारण ते गहाळ स्तंभाचा संदर्भ देते.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:

@@ -63,6 +63,22 @@ export const railsExportNoteMessages: RailsExportNoteMessages = {
     check_omitted: {
         table: '"{{path}}" పై ఖాళీ check constraint వదిలివేయబడింది.',
         column: '"{{path}}" పై ఖాళీ check వదిలివేయబడింది.',
+        missing_column: {
+            table: {
+                one: 'CHECK constraint « {{expression}} » నిలుపబడింది, ఎందుకంటే « {{column}} » నిలువు వరుస లేదు.',
+                multiple:
+                    'CHECK constraint « {{expression}} » నిలుపబడింది, ఎందుకంటే « {{columns}} » నిలువు వరుసలు లేవు.',
+                unknown:
+                    'CHECK constraint « {{expression}} » నిలుపబడింది, ఎందుకంటే ఇది లేని నిలువు వరుసను సూచిస్తుంది.',
+            },
+            column: {
+                one: 'CHECK « {{expression}} » నిలుపబడింది, ఎందుకంటే « {{column}} » నిలువు వరుస లేదు.',
+                multiple:
+                    'CHECK « {{expression}} » నిలుపబడింది, ఎందుకంటే « {{columns}} » నిలువు వరుసలు లేవు.',
+                unknown:
+                    'CHECK « {{expression}} » నిలుపబడింది, ఎందుకంటే ఇది లేని నిలువు వరుసను సూచిస్తుంది.',
+            },
+        },
     },
     set_degraded: {
         sqlite_as_string:
