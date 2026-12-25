@@ -78,6 +78,28 @@ export const exportRequiresCheckAnalysis = (
         return false;
     }
 
+    return exportHasPartialRelevantChecks(input);
+};
+
+/**
+ * Partial-table CHECK relevance without dialect gating.
+ * Used to apply conservative unsupported-dialect omission without a request.
+ */
+export const exportHasPartialRelevantChecks = (
+    input: ExportCheckAnalysisRequirement
+): boolean => {
+    if (!exportTargetUsesCheckAnalysis(input.target)) {
+        return false;
+    }
+
+    if (
+        !input.filterActive ||
+        input.exportBlocked ||
+        input.inclusion === null
+    ) {
+        return false;
+    }
+
     const includeTableChecks = exportTargetEmitsTableChecks(input.target);
     const includeFieldChecks = exportTargetEmitsFieldChecks(input.target);
     const tables = new Map(

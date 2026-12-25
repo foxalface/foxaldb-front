@@ -2,6 +2,8 @@ import type { DiagramSavedFilter } from '@/lib/domain/diagram-saved-filter';
 import type { Diagram } from '@/lib/domain/diagram';
 import { projectStructuralExport } from '@/lib/domain/structural-export-projection';
 import type { StructuralExportProjection } from '@/lib/domain/structural-export-projection';
+import type { CheckAnalysisProjectionInput } from '@/lib/domain/check-analysis/types';
+import type { FilterInclusion } from '@/lib/domain/filter-inclusion';
 import { resolveExportFilterExpression } from '@/lib/visual-export/resolve-export-filter-expression';
 import {
     cloneFilterExpression,
@@ -32,6 +34,7 @@ export interface ExportFilterProjectionResult {
     readonly structuralExportDiagram: Diagram | null;
     readonly filterActive: boolean;
     readonly generationKey: string;
+    readonly inclusion: FilterInclusion | null;
 }
 
 const stableStringifyExpression = (expression: FilterGroup | null): string =>
@@ -163,6 +166,8 @@ export const resolveExportFilterProjection = (params: {
     readonly editorExpression: FilterGroup;
     readonly editorPreservesReferences: boolean;
     readonly savedFilters: readonly DiagramSavedFilter[];
+    readonly checkAnalysis?: CheckAnalysisProjectionInput;
+    readonly checkAnalysisGenerationToken?: string;
 }): ExportFilterProjectionResult => {
     const resolved = resolveExportFilterExpression(params);
     const {
@@ -174,6 +179,12 @@ export const resolveExportFilterProjection = (params: {
         rejectMissingReferences,
     } = resolved;
 
+    const outputGenerationKey =
+        params.checkAnalysisGenerationToken &&
+        params.checkAnalysisGenerationToken !== 'idle'
+            ? `${generationKey}|check:${params.checkAnalysisGenerationToken}`
+            : generationKey;
+
     if (exportBlocked) {
         return {
             projection: { status: 'invalid_references' },
@@ -181,12 +192,14 @@ export const resolveExportFilterProjection = (params: {
             blockReason,
             structuralExportDiagram: null,
             filterActive,
-            generationKey,
+            generationKey: outputGenerationKey,
+            inclusion: null,
         };
     }
 
     const projection = projectStructuralExport(params.diagram, expression, {
         rejectMissingReferences,
+        checkAnalysis: params.checkAnalysis,
     });
 
     if (projection.status === 'too_complex') {
@@ -196,7 +209,8 @@ export const resolveExportFilterProjection = (params: {
             blockReason: 'too_complex',
             structuralExportDiagram: null,
             filterActive,
-            generationKey,
+            generationKey: outputGenerationKey,
+            inclusion: null,
         };
     }
 
@@ -207,7 +221,8 @@ export const resolveExportFilterProjection = (params: {
             blockReason: 'invalid_references',
             structuralExportDiagram: null,
             filterActive,
-            generationKey,
+            generationKey: outputGenerationKey,
+            inclusion: null,
         };
     }
 
@@ -217,7 +232,8 @@ export const resolveExportFilterProjection = (params: {
         blockReason: null,
         structuralExportDiagram: projection.diagram,
         filterActive,
-        generationKey,
+        generationKey: outputGenerationKey,
+        inclusion: projection.inclusion ?? null,
     };
 };
 

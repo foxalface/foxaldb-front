@@ -13,6 +13,7 @@ import {
     resolveExportFilterProjection,
     type ExportFilterSelection,
 } from './export-filter-selection';
+import type { CheckAnalysisProjectionInput } from '@/lib/domain/check-analysis/types';
 
 const TEXT_DEBOUNCE_MS = 250;
 
@@ -24,6 +25,8 @@ export interface UseExportFilterSessionParams {
     readonly wizardOpen: boolean;
     /** When false, filter changes do not mark structural export previews stale. */
     readonly markStructuralOutputsStale?: boolean;
+    readonly checkAnalysis?: CheckAnalysisProjectionInput;
+    readonly checkAnalysisGenerationToken?: string;
 }
 
 export interface UseExportFilterSessionResult {
@@ -103,9 +106,14 @@ export const useExportFilterSession = (
                 editorExpression: params.editorExpression,
                 editorPreservesReferences: params.editorPreservesReferences,
                 savedFilters: params.savedFilters,
+                checkAnalysis: params.checkAnalysis,
+                checkAnalysisGenerationToken:
+                    params.checkAnalysisGenerationToken,
             }),
         [
             committed,
+            params.checkAnalysis,
+            params.checkAnalysisGenerationToken,
             params.diagram,
             params.editorExpression,
             params.editorPreservesReferences,

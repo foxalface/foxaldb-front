@@ -39,6 +39,9 @@ import {
     type ExportFilterSelection,
 } from './export-filter-selection';
 import { useExportFilterSession } from './use-export-filter-session';
+import { useExportCheckAnalysis } from './use-export-check-analysis';
+import { exportWizardStepToCheckAnalysisTarget } from './export-check-analysis-session';
+import { exportTargetUsesCheckAnalysis } from '@/lib/domain/check-analysis/target-eligibility';
 import { ExportWizardStructuralFilter } from './export-wizard-structural-filter';
 import { ExportWizardStep } from './export-wizard-step';
 import type { ExportTargetId } from './export-target-id';
@@ -166,7 +169,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 }) => {
     const { t } = useTranslation();
     const { databaseType, currentDiagram } = useChartDB();
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, user } = useAuth();
     const onlineDiagramId = useOnlineDiagramId();
     const { getEditorViewportSnapshot } = useExportImage();
     const { closeExportWizardDialog } = useDialog();
@@ -269,6 +272,16 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         preserveReferences: editorPreservesReferences,
         showViews: editorShowViews,
     } = useEditorFilters();
+    const checkAnalysisTarget = exportWizardStepToCheckAnalysisTarget(step);
+    const [checkAnalysisInput, setCheckAnalysisInput] = useState<{
+        readonly projectionInput: ReturnType<
+            typeof useExportCheckAnalysis
+        >['projectionInput'];
+        readonly generationToken: string;
+    }>({
+        projectionInput: undefined,
+        generationToken: 'idle',
+    });
     const filterSession = useExportFilterSession({
         diagram: currentDiagram,
         editorExpression: editorFilterExpression,
@@ -276,6 +289,23 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         savedFilters: currentDiagram.savedFilters ?? [],
         wizardOpen: dialog.open === true,
         markStructuralOutputsStale: true,
+        checkAnalysis: checkAnalysisInput.projectionInput,
+        checkAnalysisGenerationToken:
+            checkAnalysisTarget !== null &&
+            exportTargetUsesCheckAnalysis(checkAnalysisTarget)
+                ? checkAnalysisInput.generationToken
+                : 'idle',
+    });
+    const checkAnalysis = useExportCheckAnalysis({
+        wizardOpen: dialog.open === true,
+        diagram: currentDiagram,
+        onlineDiagramId,
+        isAuthenticated,
+        userId: user?.id ?? null,
+        target: checkAnalysisTarget,
+        filterActive: filterSession.projectionResult.filterActive,
+        exportBlocked: filterSession.projectionResult.exportBlocked,
+        inclusion: filterSession.projectionResult.inclusion,
     });
     const visualFilterSession = useExportFilterSession({
         diagram: currentDiagram,
@@ -294,6 +324,25 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         structuralFilterEpoch: exportStructuralFilterEpoch,
         exportsStale: exportOutputsStale,
     } = filterSession;
+
+    useEffect(() => {
+        setCheckAnalysisInput((current) => {
+            if (current.generationToken === checkAnalysis.generationToken) {
+                return current;
+            }
+
+            return {
+                projectionInput: checkAnalysis.projectionInput,
+                generationToken: checkAnalysis.generationToken,
+            };
+        });
+    }, [checkAnalysis.generationToken, checkAnalysis.projectionInput]);
+    const checkAnalysisBlocksOutputs =
+        checkAnalysisTarget !== null &&
+        exportTargetUsesCheckAnalysis(checkAnalysisTarget) &&
+        (checkAnalysis.pending ||
+            checkAnalysisInput.generationToken !==
+                checkAnalysis.generationToken);
     const {
         resetSession: resetVisualFilterSession,
         applyCommittedSelection: applyVisualFilterCommittedSelection,
@@ -435,6 +484,10 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         resetDjangoBranchState();
         resetDrizzleBranchState();
         resetFilterSession();
+        setCheckAnalysisInput({
+            projectionInput: undefined,
+            generationToken: 'idle',
+        });
         setSqlSyncedGenerationKey(null);
         setDbmlSyncedGenerationKey(null);
         setPrismaSyncedGenerationKey(null);
@@ -1602,6 +1655,10 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
             return;
         }
 
+        if (checkAnalysisBlocksOutputs) {
+            return;
+        }
+
         const generationKey = exportFilterProjection.generationKey;
 
         if (
@@ -1716,6 +1773,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         railsSuccess,
         step,
         structuralExportDiagram,
+        checkAnalysisBlocksOutputs,
     ]);
 
     const handleDjangoRetry = useCallback(() => {
@@ -2098,10 +2156,12 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
     const sqlOutputsCurrent =
         exportFilterOutputsReady &&
+        !checkAnalysisBlocksOutputs &&
         sqlSyncedGenerationKey === exportFilterProjection.generationKey;
 
     const dbmlOutputsCurrent =
         exportFilterOutputsReady &&
+        !checkAnalysisBlocksOutputs &&
         dbmlSyncedGenerationKey === exportFilterProjection.generationKey;
 
     const prismaOutputsCurrent =
@@ -2110,6 +2170,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
     const jsonOutputsCurrent =
         exportFilterOutputsReady &&
+        !checkAnalysisBlocksOutputs &&
         jsonSyncedGenerationKey === exportFilterProjection.generationKey;
 
     const staticFooterAction = useMemo((): ExportWizardFooterAction | null => {
@@ -2336,7 +2397,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         return t(exportFilterBlockMessageKey(reason));
     }, [t, visualExportFilterResult.blockReason]);
 
-    const generatedFileCopyDisabled = exportFilterBlocked || exportOutputsStale;
+    const generatedFileCopyDisabled =
+        exportFilterBlocked || exportOutputsStale || checkAnalysisBlocksOutputs;
 
     const codeStructuralFilter = showStructuralCodeFilter ? (
         <ExportWizardStructuralFilter
@@ -2349,11 +2411,13 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     const sqlPreviewStale =
         exportOutputsStale ||
         exportFilterBlocked ||
+        checkAnalysisBlocksOutputs ||
         sqlSyncedGenerationKey !== exportFilterProjection.generationKey;
 
     const dbmlPreviewStale =
         exportOutputsStale ||
         exportFilterBlocked ||
+        checkAnalysisBlocksOutputs ||
         dbmlSyncedGenerationKey !== exportFilterProjection.generationKey;
 
     const prismaPreviewStale =
@@ -2364,6 +2428,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     const jsonPreviewStale =
         exportOutputsStale ||
         exportFilterBlocked ||
+        checkAnalysisBlocksOutputs ||
         jsonSyncedGenerationKey !== exportFilterProjection.generationKey;
 
     return (

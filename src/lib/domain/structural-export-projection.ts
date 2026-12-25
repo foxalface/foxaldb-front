@@ -10,7 +10,7 @@ import {
     filterNormalizationScopeFromDiagram,
     hasActiveFilter,
 } from './filter-expression';
-import { buildExportInclusion } from './filter-inclusion';
+import { buildExportInclusion, type FilterInclusion } from './filter-inclusion';
 import { resolveCheckAnalysisForProjection } from './check-analysis/projection-input';
 import { projectTableWithCheckPolicy } from './check-analysis/projection-policy';
 import type {
@@ -119,6 +119,7 @@ export type StructuralExportProjection =
           readonly status: 'ready';
           readonly diagram: Diagram;
           readonly checkOmissions?: readonly CheckProjectionOmission[];
+          readonly inclusion?: FilterInclusion;
       }
     | { readonly status: 'too_complex' }
     | { readonly status: 'invalid_references' };
@@ -233,5 +234,6 @@ export const projectStructuralExport = (
             customTypes,
         }),
         checkOmissions,
+        inclusion,
     };
 };
