@@ -532,6 +532,27 @@ describe('useExportCheckAnalysis', () => {
         expect(analyzeDiagramChecksMock).toHaveBeenCalledTimes(1);
     });
 
+    it('G. HTTP 422 payload_too_large settles as resource_limit', async () => {
+        const payloadTooLarge = new Error('payload_too_large');
+        payloadTooLarge.name = 'CheckAnalysisPayloadTooLargeError';
+        analyzeDiagramChecksMock.mockRejectedValue(payloadTooLarge);
+
+        const { result } = renderHook(() =>
+            useExportCheckAnalysis(onlineParams())
+        );
+
+        await waitFor(() => {
+            expect(result.current.fallbackCause).toBe('resource_limit');
+        });
+
+        expect(result.current.status).toBe('conservative');
+        expect(result.current.projectionInput).toEqual({
+            mode: 'conservative-unavailable',
+            reason: 'resource_limit',
+        });
+        expect(analyzeDiagramChecksMock).toHaveBeenCalledTimes(1);
+    });
+
     it('G. oversized snapshot settles as resource_limit without a request', async () => {
         const diagram = buildProductsExportDiagram();
         const products = diagram.tables?.find(

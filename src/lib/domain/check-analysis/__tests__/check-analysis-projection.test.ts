@@ -46,7 +46,7 @@ const fieldNamesFilter = (...names: string[]) =>
 
 const trustedFromResponse = (
     diagram: ReturnType<typeof buildProductsExportDiagram>,
-    response: typeof productsResolvedAnalysisResponse
+    response: unknown
 ) => {
     const { snapshot, identities } = buildCheckAnalysisSnapshot(diagram);
 
@@ -374,6 +374,113 @@ describe('CHECK-aware structural projection (products fixture)', () => {
                 (index) => index.id === 'products-price-discount-unique'
             )?.fieldIds
         ).toEqual([FIELD_IDS.productsPrice, FIELD_IDS.productsDiscount]);
+    });
+
+    it('omits a resource_limit table CHECK and keeps unrelated compatible CHECKs', () => {
+        const source = buildProductsExportDiagram();
+        const mixedResponse = {
+            ...productsResolvedAnalysisResponse,
+            results: productsResolvedAnalysisResponse.results.map((entry) =>
+                entry.id === CHECK_IDS.discountLtePrice
+                    ? {
+                          tableId: entry.tableId,
+                          id: entry.id,
+                          scope: entry.scope,
+                          status: 'unresolved' as const,
+                          reason: 'resource_limit',
+                          constant: false,
+                      }
+                    : entry
+            ),
+        };
+        const analysis = trustedFromResponse(source, mixedResponse);
+        const result = projectStructuralExport(
+            source,
+            fieldNamesFilter('id', 'price', 'discount'),
+            { checkAnalysis: { mode: 'trusted', analysis } }
+        );
+
+        expect(result.status).toBe('ready');
+        if (result.status !== 'ready') {
+            return;
+        }
+
+        const products = result.diagram.tables?.find(
+            (table) => table.id === PRODUCTS_TABLE_ID
+        );
+
+        expect(products?.checkConstraints?.map((check) => check.id)).toEqual(
+            expect.arrayContaining([
+                CHECK_IDS.pricePositive,
+                CHECK_IDS.constant,
+            ])
+        );
+        expect(
+            products?.checkConstraints?.some(
+                (check) => check.id === CHECK_IDS.discountLtePrice
+            )
+        ).toBe(false);
+        expect(
+            result.checkOmissions?.some(
+                (entry) =>
+                    entry.occurrenceId === CHECK_IDS.discountLtePrice &&
+                    entry.reason === 'resource_limit'
+            )
+        ).toBe(true);
+        expect(fieldByName(result.diagram, 'products', 'discount')?.check).toBe(
+            'discount <= price'
+        );
+    });
+
+    it('omits a resource_limit field CHECK on a partial table', () => {
+        const source = buildProductsExportDiagram();
+        const mixedResponse = {
+            ...productsResolvedAnalysisResponse,
+            results: productsResolvedAnalysisResponse.results.map((entry) =>
+                entry.scope === 'field' &&
+                entry.id === FIELD_IDS.productsDiscount
+                    ? {
+                          tableId: entry.tableId,
+                          id: entry.id,
+                          scope: entry.scope,
+                          fieldId: entry.fieldId,
+                          status: 'unresolved' as const,
+                          reason: 'resource_limit',
+                          constant: false,
+                      }
+                    : entry
+            ),
+        };
+        const analysis = trustedFromResponse(source, mixedResponse);
+        const result = projectStructuralExport(
+            source,
+            fieldNamesFilter('id', 'price', 'discount'),
+            { checkAnalysis: { mode: 'trusted', analysis } }
+        );
+
+        expect(result.status).toBe('ready');
+        if (result.status !== 'ready') {
+            return;
+        }
+
+        expect(
+            fieldByName(result.diagram, 'products', 'discount')?.check
+        ).toBeNull();
+        expect(
+            result.checkOmissions?.some(
+                (entry) =>
+                    entry.scope === 'field' &&
+                    entry.fieldId === FIELD_IDS.productsDiscount &&
+                    entry.reason === 'resource_limit'
+            )
+        ).toBe(true);
+        expect(
+            result.diagram.tables
+                ?.find((table) => table.id === PRODUCTS_TABLE_ID)
+                ?.checkConstraints?.some(
+                    (check) => check.id === CHECK_IDS.pricePositive
+                )
+        ).toBe(true);
     });
 
     it('omits partial-table CHECKs conservatively when analysis is unavailable', () => {

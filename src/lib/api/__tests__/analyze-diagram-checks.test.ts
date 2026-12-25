@@ -99,6 +99,14 @@ describe('analyzeDiagramChecks', () => {
                     checkAnalysisSourceFingerprintHex(diagram),
             })
         ).rejects.toBeInstanceOf(CheckAnalysisPayloadTooLargeError);
+
+        expect(
+            mapCheckAnalysisRequestError(
+                new ApiError('Unprocessable', 422, {
+                    code: 'payload_too_large',
+                })
+            ).type
+        ).toBe('payload_too_large');
     });
 
     it('rejects malformed correlated responses', async () => {

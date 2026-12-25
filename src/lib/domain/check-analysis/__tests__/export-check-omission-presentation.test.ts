@@ -1,13 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DatabaseType } from '@/lib/domain/database-type';
 import type { DBTable } from '@/lib/domain/db-table';
 import { projectStructuralExport } from '@/lib/domain/structural-export-projection';
 import {
     buildProductsExportDiagram,
+    CHECK_IDS,
     FIELD_IDS,
     PRODUCTS_TABLE_ID,
     productsResolvedAnalysisResponse,
 } from './products-export-fixture';
+import { checkOmissionDetailReasonMessage } from '@/dialogs/export-wizard/export-check-omission-copy';
+import { i18n, initI18n } from '@/i18n/i18n';
 import { decodeTrustedCheckAnalysis } from '../decode-response';
 import { buildExportCheckOmissionPresentation } from '../export-check-omission-presentation';
 import {
@@ -37,6 +40,15 @@ const partialFilter = createFilterGroup(
 );
 
 describe('buildExportCheckOmissionPresentation', () => {
+    beforeAll(async () => {
+        await initI18n();
+        await i18n.changeLanguage('en');
+    });
+
+    afterAll(async () => {
+        await i18n.changeLanguage('en');
+    });
+
     it('A. SQL counts table CHECK omissions only', () => {
         const diagram = buildProductsExportDiagram();
         const projected = projectStructuralExport(diagram, partialFilter, {
@@ -307,5 +319,58 @@ describe('buildExportCheckOmissionPresentation', () => {
         });
 
         expect(presentation?.details[0]?.reason).toBe('unsupported_dialect');
+    });
+
+    it('A. resource_limit omissions keep the existing presentation reason', () => {
+        const diagram = buildProductsExportDiagram();
+        const mixedResponse = {
+            ...productsResolvedAnalysisResponse,
+            results: productsResolvedAnalysisResponse.results.map((entry) =>
+                entry.id === CHECK_IDS.pricePositive
+                    ? {
+                          tableId: entry.tableId,
+                          id: entry.id,
+                          scope: entry.scope,
+                          status: 'unresolved' as const,
+                          reason: 'resource_limit',
+                          constant: false,
+                      }
+                    : entry
+            ),
+        };
+        const { snapshot, identities } = buildCheckAnalysisSnapshot(diagram);
+        const analysis = decodeTrustedCheckAnalysis(
+            snapshot,
+            identities,
+            mixedResponse,
+            checkAnalysisSourceFingerprintHex(diagram)
+        );
+        const projected = projectStructuralExport(diagram, partialFilter, {
+            checkAnalysis: { mode: 'trusted', analysis },
+        });
+
+        expect(projected.status).toBe('ready');
+        if (projected.status !== 'ready') {
+            return;
+        }
+
+        const presentation = buildExportCheckOmissionPresentation({
+            target: 'sql',
+            sourceDiagram: diagram,
+            structuralExportDiagram: projected.diagram,
+            omissions: projected.checkOmissions ?? [],
+        });
+
+        expect(
+            presentation?.details.some(
+                (detail) => detail.reason === 'resource_limit'
+            )
+        ).toBe(true);
+        expect(presentation?.summaryBuckets.resource_limit).toBeGreaterThan(0);
+        expect(
+            checkOmissionDetailReasonMessage(i18n.t, 'resource_limit', [])
+        ).toBe(
+            'This constraint could not be analyzed because the diagram exceeded analysis limits.'
+        );
     });
 });
