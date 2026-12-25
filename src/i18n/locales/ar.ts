@@ -1408,42 +1408,85 @@ export const ar: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'رجوع',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'بدون فلتر',
+                    current: 'الفلتر الحالي',
+                    custom: 'فلتر مخصص',
+                    saved: 'فلتر محفوظ',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'فلتر التصدير',
+                    current: 'فلتر المحرر الحالي',
+                    custom: 'فلتر تصدير مخصص',
+                    saved: 'فلتر محفوظ: {{name}}',
+                    saved_missing: 'الفلتر المحفوظ غير متاح',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'استخدام هذا الفلتر المخصص',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
-                    invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                    search_placeholder: 'البحث في الفلاتر…',
+                    search_aria: 'البحث في الفلاتر المحفوظة',
+                    empty: 'لا توجد فلاتر محفوظة بعد.',
+                    invalid: 'هذا الفلتر المحفوظ غير صالح لهذا المخطط.',
                 },
                 block: {
-                    custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
-                    current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                    custom_inactive: 'أضف شرطًا كاملاً أو اختر وضع فلتر آخر.',
+                    current_inactive: 'فلتر المحرر فارغ. اختر فلتر تصدير آخر.',
+                    saved_missing: 'هذا الفلتر المحفوظ لم يعد متاحًا.',
+                    saved_invalid: 'لا يمكن تطبيق هذا الفلتر المحفوظ.',
+                    too_complex: 'هذا الفلتر معقد جدًا للتصدير.',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'يشير هذا الفلتر إلى عناصر مفقودة في المخطط.',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one: 'قيد CHECK واحد مستبعد من هذا التصدير',
+                    trigger_aria_other:
+                        '{{count}} قيود CHECK مستبعدة من هذا التصدير',
+                },
+                tooltip: {
+                    title_one: 'قيد CHECK واحد مستبعد',
+                    title_other: '{{count}} قيود CHECK مستبعدة',
+                    excluded_field_one:
+                        'يستخدم هذا القيد حقلاً مستبعدًا بواسطة الفلتر.',
+                    excluded_field_other:
+                        'تستخدم هذه القيود حقولًا مستبعدة بواسطة الفلتر.',
+                    unverified_one:
+                        'تعذّر تحديد الحقول المستخدمة في هذا القيد بشكل مؤكد.',
+                    unverified_other:
+                        'تعذّر تحديد الحقول المستخدمة في هذه القيود بشكل مؤكد.',
+                    invalid_expression_one: 'تعذّر التحقق من صحة هذا القيد.',
+                    invalid_expression_other: 'تعذّر التحقق من صحة هذه القيود.',
+                    local_policy:
+                        'تحليل CHECK غير متاح للمخططات المحلية عند تصدير جداول جزئية.',
+                    service_unavailable:
+                        'خدمة التحليل غير متاحة مؤقتًا. استُبعدت القيود غير المتحقق منها احتياطًا.',
+                    unsupported_dialect: 'تحليل CHECK غير مدعوم لهذا اللهجة.',
+                    resource_limit:
+                        'المخطط كبير جدًا للتحليل. استُبعدت القيود غير المتحقق منها.',
+                    show_details: 'انقر للاطلاع على التفاصيل.',
+                },
+                popover: {
+                    title_one: 'قيد CHECK مستبعد ({{count}})',
+                    title_other: 'قيود CHECK مستبعدة ({{count}})',
+                    close_aria: 'إغلاق تفاصيل استبعاد CHECK',
+                },
+                detail: {
+                    excluded_field_one: 'حقل مستبعد بواسطة الفلتر: {{field}}',
+                    excluded_fields_other:
+                        'حقول مستبعدة بواسطة الفلتر: {{fields}}',
+                    excluded_field_unknown:
+                        'يستخدم هذا القيد حقولًا مستبعدة بواسطة الفلتر.',
+                    unverified: 'تعذّر تحديد تبعيات هذا القيد.',
+                    invalid_expression: 'تعذّر التحقق من صحة هذا القيد.',
+                    unsupported_dialect: 'تحليل CHECK غير مدعوم لهذا اللهجة.',
+                    analysis_unavailable:
+                        'تعذّر التحقق من هذا القيد لهذا التصدير.',
+                    resource_limit:
+                        'تعذّر تحليل هذا القيد لأن المخطط تجاوز حدود التحليل.',
                 },
             },
             title: 'تصدير',

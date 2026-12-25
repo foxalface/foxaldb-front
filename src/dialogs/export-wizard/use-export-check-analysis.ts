@@ -372,7 +372,6 @@ export const useExportCheckAnalysis = (
             generationToken,
             fallbackCause,
             omissionsSettled: !pending,
-            settledOmissions: null,
         }),
         [fallbackCause, generationToken, pending, stableProjectionInput, status]
     );

@@ -1510,6 +1510,63 @@ export const de: LanguageTranslation = {
                         'Dieser Filter verweist auf fehlende Diagrammelemente.',
                 },
             },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        '1 vom Export ausgeschlossene CHECK-Constraint',
+                    trigger_aria_other:
+                        '{{count}} vom Export ausgeschlossene CHECK-Constraints',
+                },
+                tooltip: {
+                    title_one: '1 CHECK-Constraint ausgeschlossen',
+                    title_other: '{{count}} CHECK-Constraints ausgeschlossen',
+                    excluded_field_one:
+                        'Diese Constraint verwendet ein durch den Filter ausgeschlossenes Feld.',
+                    excluded_field_other:
+                        'Diese Constraints verwenden durch den Filter ausgeschlossene Felder.',
+                    unverified_one:
+                        'Die von dieser Constraint verwendeten Felder konnten nicht sicher identifiziert werden.',
+                    unverified_other:
+                        'Die von diesen Constraints verwendeten Felder konnten nicht sicher identifiziert werden.',
+                    invalid_expression_one:
+                        'Diese Constraint konnte nicht validiert werden.',
+                    invalid_expression_other:
+                        'Diese Constraints konnten nicht validiert werden.',
+                    local_policy:
+                        'Die CHECK-Analyse ist für lokale Diagramme bei partiellen Tabellenexporten nicht verfügbar.',
+                    service_unavailable:
+                        'Der Analysedienst ist vorübergehend nicht verfügbar. Nicht verifizierte Constraints wurden vorsorglich ausgeschlossen.',
+                    unsupported_dialect:
+                        'Die CHECK-Analyse wird für diesen Datenbankdialekt nicht unterstützt.',
+                    resource_limit:
+                        'Das Diagramm war zu groß für die Analyse. Nicht verifizierte Constraints wurden ausgeschlossen.',
+                    show_details: 'Klicken Sie für Details.',
+                },
+                popover: {
+                    title_one: 'Ausgeschlossene CHECK-Constraint ({{count}})',
+                    title_other:
+                        'Ausgeschlossene CHECK-Constraints ({{count}})',
+                    close_aria: 'Details zu CHECK-Ausschlüssen schließen',
+                },
+                detail: {
+                    excluded_field_one:
+                        'Durch den Filter ausgeschlossenes Feld: {{field}}',
+                    excluded_fields_other:
+                        'Durch den Filter ausgeschlossene Felder: {{fields}}',
+                    excluded_field_unknown:
+                        'Diese Constraint verwendet durch den Filter ausgeschlossene Felder.',
+                    unverified:
+                        'Die Abhängigkeiten dieser Constraint konnten nicht ermittelt werden.',
+                    invalid_expression:
+                        'Diese Constraint konnte nicht validiert werden.',
+                    unsupported_dialect:
+                        'Die CHECK-Analyse wird für diesen Datenbankdialekt nicht unterstützt.',
+                    analysis_unavailable:
+                        'Diese Constraint konnte für diesen Export nicht verifiziert werden.',
+                    resource_limit:
+                        'Diese Constraint konnte nicht analysiert werden, weil das Diagramm die Analysegrenzen überschreitet.',
+                },
+            },
             title: 'Exportieren',
             description:
                 'Wählen Sie ein Format zum Exportieren Ihres Diagramms.',

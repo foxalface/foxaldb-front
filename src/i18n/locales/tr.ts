@@ -1408,42 +1408,91 @@ export const tr: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'Geri',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'Filtre yok',
+                    current: 'Geçerli filtre',
+                    custom: 'Özel filtre',
+                    saved: 'Kayıtlı filtre',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'Dışa aktarma filtresi',
+                    current: 'Düzenleyici geçerli filtresi',
+                    custom: 'Özel dışa aktarma filtresi',
+                    saved: 'Kayıtlı filtre: {{name}}',
+                    saved_missing: 'Kayıtlı filtre kullanılamıyor',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'Bu özel filtreyi kullan',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
-                    invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                    search_placeholder: 'Filtre ara…',
+                    search_aria: 'Kayıtlı filtreleri ara',
+                    empty: 'Henüz kayıtlı filtre yok.',
+                    invalid: 'Bu kayıtlı filtre bu diyagram için geçersiz.',
                 },
                 block: {
                     custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
+                        'Tam bir koşul ekleyin veya başka bir filtre modu seçin.',
                     current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                        'Düzenleyici filtresi boş. Başka bir dışa aktarma filtresi seçin.',
+                    saved_missing: 'Bu kayıtlı filtre artık kullanılamıyor.',
+                    saved_invalid: 'Bu kayıtlı filtre uygulanamıyor.',
+                    too_complex: 'Bu filtre dışa aktarma için fazla karmaşık.',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'Bu filtre diyagramda eksik öğelere başvuruyor.',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        'Bu dışa aktarmadan 1 CHECK kısıtı hariç tutuldu',
+                    trigger_aria_other:
+                        'Bu dışa aktarmadan {{count}} CHECK kısıtı hariç tutuldu',
+                },
+                tooltip: {
+                    title_one: '1 CHECK kısıtı hariç tutuldu',
+                    title_other: '{{count}} CHECK kısıtı hariç tutuldu',
+                    excluded_field_one:
+                        'Bu kısıt, filtre tarafından hariç tutulan bir alan kullanıyor.',
+                    excluded_field_other:
+                        'Bu kısıtlar, filtre tarafından hariç tutulan alanlar kullanıyor.',
+                    unverified_one:
+                        'Bu kısıtın kullandığı alanlar kesin olarak belirlenemedi.',
+                    unverified_other:
+                        'Bu kısıtların kullandığı alanlar kesin olarak belirlenemedi.',
+                    invalid_expression_one: 'Bu kısıt doğrulanamadı.',
+                    invalid_expression_other: 'Bu kısıtlar doğrulanamadı.',
+                    local_policy:
+                        'Kısmi tablo dışa aktarımlarında yerel diyagramlar için CHECK analizi kullanılamaz.',
+                    service_unavailable:
+                        'Analiz hizmeti geçici olarak kullanılamıyor. Doğrulanmamış kısıtlar önlem olarak hariç tutuldu.',
+                    unsupported_dialect:
+                        'Bu veritabanı lehçesi için CHECK analizi desteklenmiyor.',
+                    resource_limit:
+                        'Diyagram analiz için çok büyüktü. Doğrulanmamış kısıtlar hariç tutuldu.',
+                    show_details: 'Ayrıntılar için tıklayın.',
+                },
+                popover: {
+                    title_one: 'Hariç tutulan CHECK kısıtı ({{count}})',
+                    title_other: 'Hariç tutulan CHECK kısıtları ({{count}})',
+                    close_aria: 'CHECK hariç tutma ayrıntılarını kapat',
+                },
+                detail: {
+                    excluded_field_one:
+                        'Filtre tarafından hariç tutulan alan: {{field}}',
+                    excluded_fields_other:
+                        'Filtre tarafından hariç tutulan alanlar: {{fields}}',
+                    excluded_field_unknown:
+                        'Bu kısıt, filtre tarafından hariç tutulan alanları kullanıyor.',
+                    unverified: 'Bu kısıtın bağımlılıkları belirlenemedi.',
+                    invalid_expression: 'Bu kısıt doğrulanamadı.',
+                    unsupported_dialect:
+                        'Bu veritabanı lehçesi için CHECK analizi desteklenmiyor.',
+                    analysis_unavailable:
+                        'Bu dışa aktarma için bu kısıt doğrulanamadı.',
+                    resource_limit:
+                        'Diyagram analiz sınırlarını aştığı için bu kısıt analiz edilemedi.',
                 },
             },
             title: 'Dışa aktar',

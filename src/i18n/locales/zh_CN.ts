@@ -1366,6 +1366,45 @@ export const zh_CN: LanguageTranslation = {
                     invalid_references: '此筛选引用了缺失的图表项。',
                 },
             },
+            check_omission: {
+                warning: {
+                    trigger_aria_one: '1 条 CHECK 约束未包含在此导出中',
+                    trigger_aria_other:
+                        '{{count}} 条 CHECK 约束未包含在此导出中',
+                },
+                tooltip: {
+                    title_one: '1 条 CHECK 约束已排除',
+                    title_other: '{{count}} 条 CHECK 约束已排除',
+                    excluded_field_one: '此约束使用了被筛选排除的字段。',
+                    excluded_field_other: '这些约束使用了被筛选排除的字段。',
+                    unverified_one: '无法可靠识别此约束所使用的字段。',
+                    unverified_other: '无法可靠识别这些约束所使用的字段。',
+                    invalid_expression_one: '无法验证此约束。',
+                    invalid_expression_other: '无法验证这些约束。',
+                    local_policy: '本地图表在部分表导出时无法使用 CHECK 分析。',
+                    service_unavailable:
+                        '分析服务暂时不可用。未验证的约束已出于谨慎而排除。',
+                    unsupported_dialect: '此数据库方言不支持 CHECK 分析。',
+                    resource_limit:
+                        '图表过大，无法分析。未验证的约束已被排除。',
+                    show_details: '点击查看详情。',
+                },
+                popover: {
+                    title_one: '已排除的 CHECK 约束（{{count}}）',
+                    title_other: '已排除的 CHECK 约束（{{count}}）',
+                    close_aria: '关闭 CHECK 排除详情',
+                },
+                detail: {
+                    excluded_field_one: '被筛选排除的字段：{{field}}',
+                    excluded_fields_other: '被筛选排除的字段：{{fields}}',
+                    excluded_field_unknown: '此约束使用了被筛选排除的字段。',
+                    unverified: '无法确定此约束的依赖关系。',
+                    invalid_expression: '无法验证此约束。',
+                    unsupported_dialect: '此数据库方言不支持 CHECK 分析。',
+                    analysis_unavailable: '无法为此导出验证此约束。',
+                    resource_limit: '由于图表超出分析限制，无法分析此约束。',
+                },
+            },
             title: '导出',
             description: '选择要导出图表的格式。',
             back: '返回',

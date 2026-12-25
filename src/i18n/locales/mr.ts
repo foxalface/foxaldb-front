@@ -1415,42 +1415,91 @@ export const mr: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'मागे',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'फिल्टर नाही',
+                    current: 'सध्याचा फिल्टर',
+                    custom: 'सानुकूल फिल्टर',
+                    saved: 'जतन केलेला फिल्टर',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'निर्यात फिल्टर',
+                    current: 'संपादकाचा सध्याचा फिल्टर',
+                    custom: 'सानुकूल निर्यात फिल्टर',
+                    saved: 'जतन केलेला फिल्टर: {{name}}',
+                    saved_missing: 'जतन केलेला फिल्टर उपलब्ध नाही',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'हा सानुकूल फिल्टर वापरा',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
-                    invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                    search_placeholder: 'फिल्टर शोधा…',
+                    search_aria: 'जतन केलेले फिल्टर शोधा',
+                    empty: 'अद्याप जतन केलेले फिल्टर नाहीत.',
+                    invalid: 'हा जतन केलेला फिल्टर या आकृतीसाठी अवैध आहे.',
                 },
                 block: {
                     custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
+                        'पूर्ण अट जोडा किंवा दुसरी फिल्टर पद्धत निवडा.',
                     current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                        'संपादक फिल्टर रिक्त आहे. दुसरा निर्यात फिल्टर निवडा.',
+                    saved_missing: 'हा जतन केलेला फिल्टर आता उपलब्ध नाही.',
+                    saved_invalid: 'हा जतन केलेला फिल्टर लागू करता येत नाही.',
+                    too_complex: 'हा फिल्टर निर्यातीसाठी खूप जटिल आहे.',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'हा फिल्टर आकृतीतील गहाळ घटकांचा संदर्भ देतो.',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one: 'या निर्यातातून 1 CHECK मर्यादा वगळली',
+                    trigger_aria_other:
+                        'या निर्यातातून {{count}} CHECK मर्यादा वगळल्या',
+                },
+                tooltip: {
+                    title_one: '1 CHECK मर्यादा वगळली',
+                    title_other: '{{count}} CHECK मर्यादा वगळल्या',
+                    excluded_field_one:
+                        'ही मर्यादा फिल्टरने वगळलेल्या फील्डचा वापर करते.',
+                    excluded_field_other:
+                        'या मर्यादा फिल्टरने वगळलेल्या फील्डचा वापर करतात.',
+                    unverified_one:
+                        'या मर्यादेत वापरलेली फील्ड निश्चितपणे ओळखता आली नाहीत.',
+                    unverified_other:
+                        'या मर्यादांमध्ये वापरलेली फील्ड निश्चितपणे ओळखता आली नाहीत.',
+                    invalid_expression_one:
+                        'या मर्यादेची पडताळणी करता आली नाही.',
+                    invalid_expression_other:
+                        'या मर्यादांची पडताळणी करता आली नाही.',
+                    local_policy:
+                        'आंशिक टेबल निर्यातीवर स्थानिक आकृत्यांसाठी CHECK विश्लेषण उपलब्ध नाही.',
+                    service_unavailable:
+                        'विश्लेषण सेवा तात्पुरती अनुपलब्ध आहे. अप्रमाणित मर्यादा सावधानतेने वगळल्या.',
+                    unsupported_dialect:
+                        'या डेटाबेस बोलीसाठी CHECK विश्लेषण समर्थित नाही.',
+                    resource_limit:
+                        'आकृती विश्लेषणासाठी खूप मोठी होती. अप्रमाणित मर्यादा वगळल्या.',
+                    show_details: 'तपशीलासाठी क्लिक करा.',
+                },
+                popover: {
+                    title_one: 'वगळलेली CHECK मर्यादा ({{count}})',
+                    title_other: 'वगळलेल्या CHECK मर्यादा ({{count}})',
+                    close_aria: 'CHECK वगळण्याचे तपशील बंद करा',
+                },
+                detail: {
+                    excluded_field_one: 'फिल्टरने वगळलेले फील्ड: {{field}}',
+                    excluded_fields_other:
+                        'फिल्टरने वगळलेली फील्डे: {{fields}}',
+                    excluded_field_unknown:
+                        'ही मर्यादा फिल्टरने वगळलेल्या फील्डचा वापर करते.',
+                    unverified: 'या मर्यादेचे अवलंबित्व ठरवता आले नाही.',
+                    invalid_expression: 'या मर्यादेची पडताळणी करता आली नाही.',
+                    unsupported_dialect:
+                        'या डेटाबेस बोलीसाठी CHECK विश्लेषण समर्थित नाही.',
+                    analysis_unavailable:
+                        'या निर्यातीसाठी या मर्यादेची पडताळणी करता आली नाही.',
+                    resource_limit:
+                        'आकृतीने विश्लेषण मर्यादा ओलांडल्यामुळे या मर्यादेचे विश्लेषण करता आले नाही.',
                 },
             },
             title: 'निर्यात',

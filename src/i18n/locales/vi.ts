@@ -1419,42 +1419,92 @@ export const vi: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'Quay lại',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'Không lọc',
+                    current: 'Bộ lọc hiện tại',
+                    custom: 'Bộ lọc tùy chỉnh',
+                    saved: 'Bộ lọc đã lưu',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'Bộ lọc xuất',
+                    current: 'Bộ lọc hiện tại của trình soạn',
+                    custom: 'Bộ lọc xuất tùy chỉnh',
+                    saved: 'Bộ lọc đã lưu: {{name}}',
+                    saved_missing: 'Bộ lọc đã lưu không khả dụng',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'Dùng bộ lọc tùy chỉnh này',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
-                    invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                    search_placeholder: 'Tìm bộ lọc…',
+                    search_aria: 'Tìm bộ lọc đã lưu',
+                    empty: 'Chưa có bộ lọc đã lưu.',
+                    invalid: 'Bộ lọc đã lưu này không hợp lệ cho sơ đồ này.',
                 },
                 block: {
                     custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
+                        'Thêm điều kiện đầy đủ hoặc chọn chế độ lọc khác.',
                     current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                        'Bộ lọc trình soạn trống. Chọn bộ lọc xuất khác.',
+                    saved_missing: 'Bộ lọc đã lưu này không còn khả dụng.',
+                    saved_invalid: 'Không thể áp dụng bộ lọc đã lưu này.',
+                    too_complex: 'Bộ lọc này quá phức tạp để xuất.',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'Bộ lọc này tham chiếu các mục thiếu trong sơ đồ.',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        '1 ràng buộc CHECK bị loại khỏi lần xuất này',
+                    trigger_aria_other:
+                        '{{count}} ràng buộc CHECK bị loại khỏi lần xuất này',
+                },
+                tooltip: {
+                    title_one: '1 ràng buộc CHECK bị loại',
+                    title_other: '{{count}} ràng buộc CHECK bị loại',
+                    excluded_field_one:
+                        'Ràng buộc này dùng một trường bị bộ lọc loại.',
+                    excluded_field_other:
+                        'Các ràng buộc này dùng các trường bị bộ lọc loại.',
+                    unverified_one:
+                        'Không thể xác định chắc chắn các trường mà ràng buộc này sử dụng.',
+                    unverified_other:
+                        'Không thể xác định chắc chắn các trường mà các ràng buộc này sử dụng.',
+                    invalid_expression_one: 'Không thể xác thực ràng buộc này.',
+                    invalid_expression_other:
+                        'Không thể xác thực các ràng buộc này.',
+                    local_policy:
+                        'Phân tích CHECK không khả dụng cho sơ đồ cục bộ khi xuất một phần bảng.',
+                    service_unavailable:
+                        'Dịch vụ phân tích tạm thời không khả dụng. Các ràng buộc chưa xác minh đã bị loại để phòng ngừa.',
+                    unsupported_dialect:
+                        'Phân tích CHECK không được hỗ trợ cho phương ngữ cơ sở dữ liệu này.',
+                    resource_limit:
+                        'Sơ đồ quá lớn để phân tích. Các ràng buộc chưa xác minh đã bị loại.',
+                    show_details: 'Nhấp để xem chi tiết.',
+                },
+                popover: {
+                    title_one: 'Ràng buộc CHECK bị loại ({{count}})',
+                    title_other: 'Các ràng buộc CHECK bị loại ({{count}})',
+                    close_aria: 'Đóng chi tiết loại trừ CHECK',
+                },
+                detail: {
+                    excluded_field_one: 'Trường bị bộ lọc loại: {{field}}',
+                    excluded_fields_other:
+                        'Các trường bị bộ lọc loại: {{fields}}',
+                    excluded_field_unknown:
+                        'Ràng buộc này dùng các trường bị bộ lọc loại.',
+                    unverified:
+                        'Không thể xác định phụ thuộc của ràng buộc này.',
+                    invalid_expression: 'Không thể xác thực ràng buộc này.',
+                    unsupported_dialect:
+                        'Phân tích CHECK không được hỗ trợ cho phương ngữ cơ sở dữ liệu này.',
+                    analysis_unavailable:
+                        'Không thể xác minh ràng buộc này cho lần xuất này.',
+                    resource_limit:
+                        'Không thể phân tích ràng buộc này vì sơ đồ vượt giới hạn phân tích.',
                 },
             },
             title: 'Xuất',

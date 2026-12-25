@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExportWizardDialog } from '../export-wizard-dialog';
@@ -144,11 +144,46 @@ const productsDiagramWithPartialSavedFilter = (): Diagram => ({
                 'saved-root'
             ),
         },
+        {
+            id: 'saved-id-discount',
+            name: 'Id and discount',
+            expression: createFilterGroup(
+                'or',
+                [
+                    {
+                        kind: 'condition',
+                        id: 'field-id-discount',
+                        target: 'field',
+                        property: 'name',
+                        operator: 'is',
+                        value: 'id',
+                    },
+                    {
+                        kind: 'condition',
+                        id: 'field-discount',
+                        target: 'field',
+                        property: 'name',
+                        operator: 'is',
+                        value: 'discount',
+                    },
+                ],
+                'saved-root-discount'
+            ),
+        },
     ],
 });
 
-const trustedForCurrentDiagram = () => {
-    const diagram = chartDbState.currentDiagram;
+const applySavedFieldCheckPartialFilter = async () => {
+    await userEvent.click(screen.getByTestId('export-filter-trigger'));
+    await userEvent.click(screen.getByTestId('export-filter-mode-saved'));
+    await userEvent.click(
+        screen.getByTestId('export-filter-saved-saved-id-discount')
+    );
+};
+
+const trustedForCurrentDiagram = (
+    diagram: Diagram = chartDbState.currentDiagram
+) => {
     const { snapshot, identities } = buildCheckAnalysisSnapshot(diagram);
 
     return decodeTrustedCheckAnalysis(
@@ -259,5 +294,349 @@ describe('Export wizard CHECK analysis session', () => {
             expect(exportRailsProjectMock).toHaveBeenCalledTimes(2);
         });
         expect(analyzeDiagramChecksMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('D. blocks copy while CHECK analysis is pending and restores it after settlement', async () => {
+        let resolveAnalysis: ((value: unknown) => void) | undefined;
+        analyzeDiagramChecksMock.mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    resolveAnalysis = resolve;
+                })
+        );
+        chartDbState.currentDiagram = productsDiagramWithPartialSavedFilter();
+
+        render(<ExportWizardDialog dialog={{ open: true }} />);
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'export_wizard.targets.sql.title',
+            })
+        );
+        await userEvent.click(screen.getByText('PostgreSQL'));
+
+        await userEvent.click(screen.getByTestId('export-filter-trigger'));
+        await userEvent.click(screen.getByTestId('export-filter-mode-saved'));
+        await userEvent.click(
+            screen.getByTestId('export-filter-saved-saved-id-price')
+        );
+
+        await waitFor(() => {
+            expect(analyzeDiagramChecksMock).toHaveBeenCalled();
+        });
+
+        expect(screen.getByTestId('code-snippet-copy')).toHaveAttribute(
+            'disabled'
+        );
+
+        expect(
+            screen.queryByTestId('export-check-omission-trigger')
+        ).not.toBeInTheDocument();
+
+        resolveAnalysis?.(
+            trustedForCurrentDiagram(chartDbState.currentDiagram)
+        );
+
+        await waitFor(() => {
+            expect(screen.getByTestId('code-snippet-copy')).not.toHaveAttribute(
+                'disabled'
+            );
+        });
+
+        await waitFor(() => {
+            expect(
+                screen.getByTestId('export-check-omission-trigger')
+            ).toBeInTheDocument();
+        });
+    });
+
+    const openSqlPostgresPreview = async () => {
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'export_wizard.targets.sql.title',
+            })
+        );
+        await userEvent.click(screen.getByText('PostgreSQL'));
+        await waitFor(() => {
+            expect(exportBaseSQLMock).toHaveBeenCalled();
+        });
+    };
+
+    const applySavedPartialFilter = async () => {
+        await userEvent.click(screen.getByTestId('export-filter-trigger'));
+        await userEvent.click(screen.getByTestId('export-filter-mode-saved'));
+        await userEvent.click(
+            screen.getByTestId('export-filter-saved-saved-id-price')
+        );
+    };
+
+    const expectSingleWarningInFooterCluster = (primaryTestId?: string) => {
+        const cluster = screen.getByTestId(
+            'export-wizard-footer-primary-cluster'
+        );
+        const triggers = within(cluster).getAllByTestId(
+            'export-check-omission-trigger'
+        );
+
+        expect(triggers).toHaveLength(1);
+        expect(
+            screen.queryByTestId('export-wizard-title-row')
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryAllByTestId('export-check-omission-trigger')
+        ).toHaveLength(1);
+
+        if (primaryTestId) {
+            const primary = within(cluster).getByTestId(primaryTestId);
+            expect(
+                triggers[0]?.compareDocumentPosition(primary) &
+                    Node.DOCUMENT_POSITION_FOLLOWING
+            ).toBeTruthy();
+        }
+    };
+
+    const expectWarningAbsentFromPreviewContainer = (
+        containerTestId: string
+    ) => {
+        const container = screen.getByTestId(containerTestId);
+
+        expect(
+            within(container).queryByTestId('export-check-omission-trigger')
+        ).not.toBeInTheDocument();
+    };
+
+    it('disables SQL download while CHECK analysis is pending', async () => {
+        let resolveAnalysis: ((value: unknown) => void) | undefined;
+        analyzeDiagramChecksMock.mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    resolveAnalysis = resolve;
+                })
+        );
+
+        render(<ExportWizardDialog dialog={{ open: true }} />);
+        await openSqlPostgresPreview();
+        await applySavedPartialFilter();
+
+        await waitFor(() => {
+            expect(analyzeDiagramChecksMock).toHaveBeenCalled();
+        });
+
+        expect(
+            screen.queryByTestId('export-sql-download')
+        ).not.toBeInTheDocument();
+
+        resolveAnalysis?.(
+            trustedForCurrentDiagram(chartDbState.currentDiagram)
+        );
+
+        await waitFor(() => {
+            expect(
+                screen.getByTestId('export-sql-download')
+            ).toBeInTheDocument();
+        });
+    });
+
+    it('keeps export actions disabled until CHECK analysis and output sync settle', async () => {
+        let resolveAnalysis: ((value: unknown) => void) | undefined;
+        analyzeDiagramChecksMock.mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    resolveAnalysis = resolve;
+                })
+        );
+        exportBaseSQLMock.mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    setTimeout(() => resolve('CREATE TABLE products ();'), 50);
+                })
+        );
+
+        render(<ExportWizardDialog dialog={{ open: true }} />);
+        await openSqlPostgresPreview();
+        const initialSqlCalls = exportBaseSQLMock.mock.calls.length;
+        await applySavedPartialFilter();
+
+        await waitFor(() => {
+            expect(analyzeDiagramChecksMock).toHaveBeenCalled();
+        });
+
+        expect(screen.getByTestId('code-snippet-copy')).toHaveAttribute(
+            'disabled'
+        );
+
+        resolveAnalysis?.(
+            trustedForCurrentDiagram(chartDbState.currentDiagram)
+        );
+
+        await waitFor(() => {
+            expect(exportBaseSQLMock.mock.calls.length).toBeGreaterThan(
+                initialSqlCalls
+            );
+        });
+
+        await waitFor(() => {
+            expect(screen.getByTestId('code-snippet-copy')).not.toHaveAttribute(
+                'disabled'
+            );
+        });
+    });
+
+    it('recovers export actions after a conservative analysis fallback', async () => {
+        analyzeDiagramChecksMock.mockRejectedValueOnce(new Error('offline'));
+
+        render(<ExportWizardDialog dialog={{ open: true }} />);
+        await openSqlPostgresPreview();
+        await applySavedPartialFilter();
+
+        await waitFor(() => {
+            expect(analyzeDiagramChecksMock).toHaveBeenCalled();
+        });
+
+        await waitFor(() => {
+            expect(
+                screen.getByTestId('export-sql-download')
+            ).not.toBeDisabled();
+        });
+        await waitFor(() => {
+            expect(screen.getByTestId('code-snippet-copy')).not.toHaveAttribute(
+                'disabled'
+            );
+        });
+    });
+
+    it('does not issue extra CHECK analysis when browsing the filter popover', async () => {
+        render(<ExportWizardDialog dialog={{ open: true }} />);
+        await openSqlPostgresPreview();
+        await applySavedPartialFilter();
+
+        await waitFor(() => {
+            expect(analyzeDiagramChecksMock).toHaveBeenCalledTimes(1);
+        });
+
+        await userEvent.click(screen.getByTestId('export-filter-trigger'));
+        await userEvent.click(screen.getByTestId('export-filter-mode-saved'));
+        await userEvent.click(screen.getByTestId('export-filter-back'));
+        await userEvent.keyboard('{Escape}');
+
+        expect(analyzeDiagramChecksMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not trigger extra analysis or SQL generation when opening warning details', async () => {
+        render(<ExportWizardDialog dialog={{ open: true }} />);
+        await openSqlPostgresPreview();
+        await applySavedPartialFilter();
+
+        await waitFor(() => {
+            expect(
+                screen.getByTestId('export-check-omission-trigger')
+            ).toBeInTheDocument();
+        });
+
+        const analyzeCalls = analyzeDiagramChecksMock.mock.calls.length;
+        const sqlCalls = exportBaseSQLMock.mock.calls.length;
+
+        await userEvent.click(
+            screen.getByTestId('export-check-omission-trigger')
+        );
+
+        expect(analyzeDiagramChecksMock).toHaveBeenCalledTimes(analyzeCalls);
+        expect(exportBaseSQLMock).toHaveBeenCalledTimes(sqlCalls);
+        expect(
+            screen.getByTestId('export-check-omission-popover')
+        ).toBeInTheDocument();
+    });
+
+    it('renders one CHECK omission warning beside the footer export action on SQL preview', async () => {
+        render(<ExportWizardDialog dialog={{ open: true }} />);
+        await openSqlPostgresPreview();
+        await applySavedPartialFilter();
+
+        await waitFor(() => {
+            expectSingleWarningInFooterCluster('export-sql-download');
+        });
+
+        expectWarningAbsentFromPreviewContainer('export-sql-preview-container');
+    });
+
+    it('renders the CHECK omission warning beside the footer export action on DBML preview', async () => {
+        render(<ExportWizardDialog dialog={{ open: true }} />);
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'export_wizard.targets.dbml.title',
+            })
+        );
+        await applySavedPartialFilter();
+
+        await waitFor(() => {
+            expectSingleWarningInFooterCluster('export-dbml-download');
+        });
+        expectWarningAbsentFromPreviewContainer(
+            'export-dbml-preview-container'
+        );
+    });
+
+    it('renders the CHECK omission warning beside the footer export action on JSON download', async () => {
+        render(<ExportWizardDialog dialog={{ open: true }} />);
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'export_wizard.targets.diagram_json.title',
+            })
+        );
+        await applySavedFieldCheckPartialFilter();
+
+        await waitFor(() => {
+            expect(analyzeDiagramChecksMock).toHaveBeenCalled();
+        });
+        await waitFor(() => {
+            expectSingleWarningInFooterCluster('export-json-download');
+        });
+        expectWarningAbsentFromPreviewContainer(
+            'export-json-preview-container'
+        );
+    });
+
+    it('renders the CHECK omission warning beside the footer export action on Rails result', async () => {
+        render(<ExportWizardDialog dialog={{ open: true }} />);
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'export_wizard.targets.rails.title',
+            })
+        );
+        await applySavedFieldCheckPartialFilter();
+
+        await waitFor(() => {
+            expect(analyzeDiagramChecksMock).toHaveBeenCalled();
+        });
+        await waitFor(() => {
+            expectSingleWarningInFooterCluster();
+        });
+    });
+
+    it('does not carry warning details across SQL dialect target changes', async () => {
+        render(<ExportWizardDialog dialog={{ open: true }} />);
+        await openSqlPostgresPreview();
+        await applySavedPartialFilter();
+
+        await waitFor(() => {
+            expect(
+                screen.getByTestId('export-check-omission-trigger')
+            ).toBeInTheDocument();
+        });
+
+        await userEvent.click(
+            screen.getByRole('button', { name: 'export_wizard.back' })
+        );
+        await userEvent.click(screen.getByText('MySQL'));
+
+        await waitFor(() => {
+            expect(exportBaseSQLMock).toHaveBeenCalled();
+        });
+
+        expect(
+            screen.queryByTestId('export-check-omission-popover')
+        ).not.toBeInTheDocument();
     });
 });

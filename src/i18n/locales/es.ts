@@ -1488,6 +1488,61 @@ export const es: LanguageTranslation = {
                         'Este filtro hace referencia a elementos ausentes del diagrama.',
                 },
             },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        '1 restricción CHECK excluida de esta exportación',
+                    trigger_aria_other:
+                        '{{count}} restricciones CHECK excluidas de esta exportación',
+                },
+                tooltip: {
+                    title_one: '1 restricción CHECK excluida',
+                    title_other: '{{count}} restricciones CHECK excluidas',
+                    excluded_field_one:
+                        'Esta restricción usa un campo excluido por el filtro.',
+                    excluded_field_other:
+                        'Estas restricciones usan campos excluidos por el filtro.',
+                    unverified_one:
+                        'Los campos usados por esta restricción no pudieron identificarse con certeza.',
+                    unverified_other:
+                        'Los campos usados por estas restricciones no pudieron identificarse con certeza.',
+                    invalid_expression_one:
+                        'Esta restricción no pudo validarse.',
+                    invalid_expression_other:
+                        'Estas restricciones no pudieron validarse.',
+                    local_policy:
+                        'El análisis CHECK no está disponible para diagramas locales en exportaciones parciales de tablas.',
+                    service_unavailable:
+                        'El servicio de análisis no está disponible temporalmente. Las restricciones no verificadas se excluyeron por precaución.',
+                    unsupported_dialect:
+                        'El análisis CHECK no es compatible con este dialecto de base de datos.',
+                    resource_limit:
+                        'El diagrama era demasiado grande para analizarlo. Se excluyeron las restricciones no verificadas.',
+                    show_details: 'Haga clic para ver los detalles.',
+                },
+                popover: {
+                    title_one: 'Restricción CHECK excluida ({{count}})',
+                    title_other: 'Restricciones CHECK excluidas ({{count}})',
+                    close_aria: 'Cerrar detalles de exclusiones CHECK',
+                },
+                detail: {
+                    excluded_field_one:
+                        'Campo excluido por el filtro: {{field}}',
+                    excluded_fields_other:
+                        'Campos excluidos por el filtro: {{fields}}',
+                    excluded_field_unknown:
+                        'Esta restricción usa campos excluidos por el filtro.',
+                    unverified:
+                        'No se pudieron determinar las dependencias de esta restricción.',
+                    invalid_expression: 'Esta restricción no pudo validarse.',
+                    unsupported_dialect:
+                        'El análisis CHECK no es compatible con este dialecto de base de datos.',
+                    analysis_unavailable:
+                        'Esta restricción no pudo verificarse para esta exportación.',
+                    resource_limit:
+                        'Esta restricción no pudo analizarse porque el diagrama superó los límites de análisis.',
+                },
+            },
             title: 'Exportar',
             description: 'Elija un formato para exportar su diagrama.',
             back: 'Atrás',

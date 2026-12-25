@@ -1429,42 +1429,94 @@ export const ru: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'Назад',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'Без фильтра',
+                    current: 'Текущий фильтр',
+                    custom: 'Пользовательский фильтр',
+                    saved: 'Сохранённый фильтр',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'Фильтр экспорта',
+                    current: 'Текущий фильтр редактора',
+                    custom: 'Пользовательский фильтр экспорта',
+                    saved: 'Сохранённый фильтр: {{name}}',
+                    saved_missing: 'Сохранённый фильтр недоступен',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'Использовать этот фильтр',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
+                    search_placeholder: 'Поиск фильтров…',
+                    search_aria: 'Поиск сохранённых фильтров',
+                    empty: 'Сохранённых фильтров пока нет.',
                     invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                        'Этот сохранённый фильтр недействителен для этой диаграммы.',
                 },
                 block: {
                     custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
+                        'Добавьте полное условие или выберите другой режим фильтра.',
                     current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                        'Фильтр редактора пуст. Выберите другой фильтр экспорта.',
+                    saved_missing: 'Этот сохранённый фильтр больше недоступен.',
+                    saved_invalid: 'Этот сохранённый фильтр нельзя применить.',
+                    too_complex: 'Этот фильтр слишком сложен для экспорта.',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'Этот фильтр ссылается на отсутствующие элементы диаграммы.',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        '1 ограничение CHECK исключено из этого экспорта',
+                    trigger_aria_other:
+                        '{{count}} ограничений CHECK исключено из этого экспорта',
+                },
+                tooltip: {
+                    title_one: '1 ограничение CHECK исключено',
+                    title_other: '{{count}} ограничений CHECK исключено',
+                    excluded_field_one:
+                        'Это ограничение использует поле, исключённое фильтром.',
+                    excluded_field_other:
+                        'Эти ограничения используют поля, исключённые фильтром.',
+                    unverified_one:
+                        'Не удалось надёжно определить поля, используемые этим ограничением.',
+                    unverified_other:
+                        'Не удалось надёжно определить поля, используемые этими ограничениями.',
+                    invalid_expression_one:
+                        'Не удалось проверить это ограничение.',
+                    invalid_expression_other:
+                        'Не удалось проверить эти ограничения.',
+                    local_policy:
+                        'Анализ CHECK недоступен для локальных диаграмм при частичном экспорте таблиц.',
+                    service_unavailable:
+                        'Служба анализа временно недоступна. Непроверенные ограничения исключены в целях предосторожности.',
+                    unsupported_dialect:
+                        'Анализ CHECK не поддерживается для этого диалекта СУБД.',
+                    resource_limit:
+                        'Диаграмма слишком велика для анализа. Непроверенные ограничения исключены.',
+                    show_details: 'Нажмите для подробностей.',
+                },
+                popover: {
+                    title_one: 'Исключённое ограничение CHECK ({{count}})',
+                    title_other: 'Исключённые ограничения CHECK ({{count}})',
+                    close_aria: 'Закрыть сведения об исключённых CHECK',
+                },
+                detail: {
+                    excluded_field_one: 'Поле, исключённое фильтром: {{field}}',
+                    excluded_fields_other:
+                        'Поля, исключённые фильтром: {{fields}}',
+                    excluded_field_unknown:
+                        'Это ограничение использует поля, исключённые фильтром.',
+                    unverified:
+                        'Не удалось определить зависимости этого ограничения.',
+                    invalid_expression: 'Не удалось проверить это ограничение.',
+                    unsupported_dialect:
+                        'Анализ CHECK не поддерживается для этого диалекта СУБД.',
+                    analysis_unavailable:
+                        'Не удалось проверить это ограничение для данного экспорта.',
+                    resource_limit:
+                        'Не удалось проанализировать ограничение, так как диаграмма превысила лимиты анализа.',
                 },
             },
             title: 'Экспорт',

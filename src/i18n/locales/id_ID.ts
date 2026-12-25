@@ -1432,42 +1432,95 @@ export const id_ID: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'Kembali',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'Tanpa filter',
+                    current: 'Filter saat ini',
+                    custom: 'Filter kustom',
+                    saved: 'Filter tersimpan',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'Filter ekspor',
+                    current: 'Filter editor saat ini',
+                    custom: 'Filter ekspor kustom',
+                    saved: 'Filter tersimpan: {{name}}',
+                    saved_missing: 'Filter tersimpan tidak tersedia',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'Gunakan filter kustom ini',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
+                    search_placeholder: 'Cari filter…',
+                    search_aria: 'Cari filter tersimpan',
+                    empty: 'Belum ada filter tersimpan.',
                     invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                        'Filter tersimpan ini tidak valid untuk diagram ini.',
                 },
                 block: {
                     custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
+                        'Tambahkan kondisi lengkap atau pilih mode filter lain.',
                     current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                        'Filter editor kosong. Pilih filter ekspor lain.',
+                    saved_missing: 'Filter tersimpan ini tidak lagi tersedia.',
+                    saved_invalid:
+                        'Filter tersimpan ini tidak dapat diterapkan.',
+                    too_complex: 'Filter ini terlalu kompleks untuk diekspor.',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'Filter ini merujuk item diagram yang hilang.',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        '1 batasan CHECK dikecualikan dari ekspor ini',
+                    trigger_aria_other:
+                        '{{count}} batasan CHECK dikecualikan dari ekspor ini',
+                },
+                tooltip: {
+                    title_one: '1 batasan CHECK dikecualikan',
+                    title_other: '{{count}} batasan CHECK dikecualikan',
+                    excluded_field_one:
+                        'Batasan ini memakai kolom yang dikecualikan oleh filter.',
+                    excluded_field_other:
+                        'Batasan ini memakai kolom yang dikecualikan oleh filter.',
+                    unverified_one:
+                        'Kolom yang dipakai batasan ini tidak dapat diidentifikasi dengan pasti.',
+                    unverified_other:
+                        'Kolom yang dipakai batasan-batasan ini tidak dapat diidentifikasi dengan pasti.',
+                    invalid_expression_one:
+                        'Batasan ini tidak dapat divalidasi.',
+                    invalid_expression_other:
+                        'Batasan-batasan ini tidak dapat divalidasi.',
+                    local_policy:
+                        'Analisis CHECK tidak tersedia untuk diagram lokal pada ekspor tabel sebagian.',
+                    service_unavailable:
+                        'Layanan analisis sementara tidak tersedia. Batasan yang belum diverifikasi dikecualikan sebagai langkah pencegahan.',
+                    unsupported_dialect:
+                        'Analisis CHECK tidak didukung untuk dialek basis data ini.',
+                    resource_limit:
+                        'Diagram terlalu besar untuk dianalisis. Batasan yang belum diverifikasi dikecualikan.',
+                    show_details: 'Klik untuk detail.',
+                },
+                popover: {
+                    title_one: 'Batasan CHECK dikecualikan ({{count}})',
+                    title_other: 'Batasan CHECK dikecualikan ({{count}})',
+                    close_aria: 'Tutup detail pengecualian CHECK',
+                },
+                detail: {
+                    excluded_field_one: 'Kolom dikecualikan filter: {{field}}',
+                    excluded_fields_other:
+                        'Kolom dikecualikan filter: {{fields}}',
+                    excluded_field_unknown:
+                        'Batasan ini memakai kolom yang dikecualikan oleh filter.',
+                    unverified:
+                        'Dependensi batasan ini tidak dapat ditentukan.',
+                    invalid_expression: 'Batasan ini tidak dapat divalidasi.',
+                    unsupported_dialect:
+                        'Analisis CHECK tidak didukung untuk dialek basis data ini.',
+                    analysis_unavailable:
+                        'Batasan ini tidak dapat diverifikasi untuk ekspor ini.',
+                    resource_limit:
+                        'Batasan ini tidak dapat dianalisis karena diagram melampaui batas analisis.',
                 },
             },
             title: 'Ekspor',

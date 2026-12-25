@@ -1502,6 +1502,60 @@ export const fr: LanguageTranslation = {
                         'Ce filtre fait référence à des éléments manquants.',
                 },
             },
+            check_omission: {
+                warning: {
+                    trigger_aria_one: '1 contrainte CHECK exclue de cet export',
+                    trigger_aria_other:
+                        '{{count}} contraintes CHECK exclues de cet export',
+                },
+                tooltip: {
+                    title_one: '1 contrainte CHECK exclue',
+                    title_other: '{{count}} contraintes CHECK exclues',
+                    excluded_field_one:
+                        'Cette contrainte utilise un champ exclu par le filtre.',
+                    excluded_field_other:
+                        'Ces contraintes utilisent des champs exclus par le filtre.',
+                    unverified_one:
+                        'Les champs utilisés par cette contrainte n’ont pas pu être identifiés avec certitude.',
+                    unverified_other:
+                        'Les champs utilisés par ces contraintes n’ont pas pu être identifiés avec certitude.',
+                    invalid_expression_one:
+                        'Cette contrainte n’a pas pu être validée.',
+                    invalid_expression_other:
+                        'Ces contraintes n’ont pas pu être validées.',
+                    local_policy:
+                        'L’analyse des contraintes des tables partiellement exportées est indisponible pour les diagrammes locaux.',
+                    service_unavailable:
+                        'Le service d’analyse est temporairement indisponible. Les contraintes non vérifiées ont été exclues par précaution.',
+                    unsupported_dialect:
+                        'L’analyse CHECK n’est pas prise en charge pour ce dialecte SQL.',
+                    resource_limit:
+                        'Le diagramme était trop volumineux pour être analysé. Les contraintes non vérifiées ont été exclues.',
+                    show_details: 'Cliquez pour afficher les détails.',
+                },
+                popover: {
+                    title_one: 'Contrainte CHECK exclue ({{count}})',
+                    title_other: 'Contraintes CHECK exclues ({{count}})',
+                    close_aria: 'Fermer le détail des exclusions CHECK',
+                },
+                detail: {
+                    excluded_field_one: 'Champ exclu par le filtre : {{field}}',
+                    excluded_fields_other:
+                        'Champs exclus par le filtre : {{fields}}',
+                    excluded_field_unknown:
+                        'Cette contrainte utilise des champs exclus par le filtre.',
+                    unverified:
+                        'Les dépendances de cette contrainte n’ont pas pu être déterminées.',
+                    invalid_expression:
+                        'Cette contrainte n’a pas pu être validée.',
+                    unsupported_dialect:
+                        'L’analyse CHECK n’est pas prise en charge pour ce dialecte SQL.',
+                    analysis_unavailable:
+                        'Cette contrainte n’a pas pu être vérifiée pour cet export.',
+                    resource_limit:
+                        'Cette contrainte n’a pas pu être analysée car le diagramme dépasse les limites d’analyse.',
+                },
+            },
             title: 'Exporter',
             description: 'Choisissez un format pour exporter votre diagramme.',
             back: 'Retour',

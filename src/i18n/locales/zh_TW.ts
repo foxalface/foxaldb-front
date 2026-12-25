@@ -1366,6 +1366,49 @@ export const zh_TW: LanguageTranslation = {
                     invalid_references: '此篩選參照了缺失的圖表項目。',
                 },
             },
+            check_omission: {
+                warning: {
+                    trigger_aria_one: '1 條 CHECK 條件約束未包含在此匯出中',
+                    trigger_aria_other:
+                        '{{count}} 條 CHECK 條件約束未包含在此匯出中',
+                },
+                tooltip: {
+                    title_one: '1 條 CHECK 條件約束已排除',
+                    title_other: '{{count}} 條 CHECK 條件約束已排除',
+                    excluded_field_one: '此條件約束使用了被篩選排除的欄位。',
+                    excluded_field_other:
+                        '這些條件約束使用了被篩選排除的欄位。',
+                    unverified_one: '無法可靠識別此條件約束所使用的欄位。',
+                    unverified_other: '無法可靠識別這些條件約束所使用的欄位。',
+                    invalid_expression_one: '無法驗證此條件約束。',
+                    invalid_expression_other: '無法驗證這些條件約束。',
+                    local_policy:
+                        '本機圖表在部分資料表匯出時無法使用 CHECK 分析。',
+                    service_unavailable:
+                        '分析服務暫時無法使用。未驗證的條件約束已出於謹慎而排除。',
+                    unsupported_dialect: '此資料庫方言不支援 CHECK 分析。',
+                    resource_limit:
+                        '圖表過大，無法分析。未驗證的條件約束已被排除。',
+                    show_details: '點一下以查看詳細資料。',
+                },
+                popover: {
+                    title_one: '已排除的 CHECK 條件約束（{{count}}）',
+                    title_other: '已排除的 CHECK 條件約束（{{count}}）',
+                    close_aria: '關閉 CHECK 排除詳細資料',
+                },
+                detail: {
+                    excluded_field_one: '被篩選排除的欄位：{{field}}',
+                    excluded_fields_other: '被篩選排除的欄位：{{fields}}',
+                    excluded_field_unknown:
+                        '此條件約束使用了被篩選排除的欄位。',
+                    unverified: '無法判斷此條件約束的相依性。',
+                    invalid_expression: '無法驗證此條件約束。',
+                    unsupported_dialect: '此資料庫方言不支援 CHECK 分析。',
+                    analysis_unavailable: '無法為此匯出驗證此條件約束。',
+                    resource_limit:
+                        '由於圖表超出分析限制，無法分析此條件約束。',
+                },
+            },
             title: '匯出',
             description: '選擇要匯出圖表的格式。',
             back: '返回',

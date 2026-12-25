@@ -1418,42 +1418,94 @@ export const hi: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'वापस',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'कोई फ़िल्टर नहीं',
+                    current: 'वर्तमान फ़िल्टर',
+                    custom: 'कस्टम फ़िल्टर',
+                    saved: 'सहेजा गया फ़िल्टर',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'निर्यात फ़िल्टर',
+                    current: 'संपादक का वर्तमान फ़िल्टर',
+                    custom: 'कस्टम निर्यात फ़िल्टर',
+                    saved: 'सहेजा गया फ़िल्टर: {{name}}',
+                    saved_missing: 'सहेजा गया फ़िल्टर उपलब्ध नहीं',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'यह कस्टम फ़िल्टर उपयोग करें',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
-                    invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                    search_placeholder: 'फ़िल्टर खोजें…',
+                    search_aria: 'सहेजे गए फ़िल्टर खोजें',
+                    empty: 'अभी तक कोई सहेजा फ़िल्टर नहीं।',
+                    invalid: 'यह सहेजा फ़िल्टर इस आरेख के लिए अमान्य है।',
                 },
                 block: {
                     custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
+                        'पूरी शर्त जोड़ें या कोई अन्य फ़िल्टर मोड चुनें।',
                     current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                        'संपादक फ़िल्टर खाली है। कोई अन्य निर्यात फ़िल्टर चुनें।',
+                    saved_missing: 'यह सहेजा फ़िल्टर अब उपलब्ध नहीं है।',
+                    saved_invalid: 'यह सहेजा फ़िल्टर लागू नहीं किया जा सकता।',
+                    too_complex: 'यह फ़िल्टर निर्यात के लिए बहुत जटिल है।',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'यह फ़िल्टर आरेख में गायब वस्तुओं का संदर्भ देता है।',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        'इस निर्यात से 1 CHECK बाध्यता बाहर रखी गई',
+                    trigger_aria_other:
+                        'इस निर्यात से {{count}} CHECK बाध्यताएँ बाहर रखी गईं',
+                },
+                tooltip: {
+                    title_one: '1 CHECK बाध्यता बाहर रखी गई',
+                    title_other: '{{count}} CHECK बाध्यताएँ बाहर रखी गईं',
+                    excluded_field_one:
+                        'यह बाध्यता फ़िल्टर द्वारा बाहर रखे गए क्षेत्र का उपयोग करती है।',
+                    excluded_field_other:
+                        'ये बाध्यताएँ फ़िल्टर द्वारा बाहर रखे गए क्षेत्रों का उपयोग करती हैं।',
+                    unverified_one:
+                        'इस बाध्यता में उपयोग किए गए क्षेत्रों की निश्चित पहचान नहीं हो सकी।',
+                    unverified_other:
+                        'इन बाध्यताओं में उपयोग किए गए क्षेत्रों की निश्चित पहचान नहीं हो सकी।',
+                    invalid_expression_one:
+                        'इस बाध्यता को मान्य नहीं किया जा सका।',
+                    invalid_expression_other:
+                        'इन बाध्यताओं को मान्य नहीं किया जा सका।',
+                    local_policy:
+                        'आंशिक तालिका निर्यात पर स्थानीय आरेखों के लिए CHECK विश्लेषण उपलब्ध नहीं है।',
+                    service_unavailable:
+                        'विश्लेषण सेवा अस्थायी रूप से अनुपलब्ध है। अप्रमाणित बाध्यताएँ सावधानी से बाहर रखी गईं।',
+                    unsupported_dialect:
+                        'इस डेटाबेस बोली के लिए CHECK विश्लेषण समर्थित नहीं है।',
+                    resource_limit:
+                        'आरेख विश्लेषण के लिए बहुत बड़ा था। अप्रमाणित बाध्यताएँ बाहर रखी गईं।',
+                    show_details: 'विवरण के लिए क्लिक करें।',
+                },
+                popover: {
+                    title_one: 'बाहर रखी गई CHECK बाध्यता ({{count}})',
+                    title_other: 'बाहर रखी गई CHECK बाध्यताएँ ({{count}})',
+                    close_aria: 'CHECK बहिष्करण विवरण बंद करें',
+                },
+                detail: {
+                    excluded_field_one:
+                        'फ़िल्टर द्वारा बाहर रखा गया क्षेत्र: {{field}}',
+                    excluded_fields_other:
+                        'फ़िल्टर द्वारा बाहर रखे गए क्षेत्र: {{fields}}',
+                    excluded_field_unknown:
+                        'यह बाध्यता फ़िल्टर द्वारा बाहर रखे गए क्षेत्रों का उपयोग करती है।',
+                    unverified:
+                        'इस बाध्यता की निर्भरताएँ निर्धारित नहीं हो सकीं।',
+                    invalid_expression: 'इस बाध्यता को मान्य नहीं किया जा सका।',
+                    unsupported_dialect:
+                        'इस डेटाबेस बोली के लिए CHECK विश्लेषण समर्थित नहीं है।',
+                    analysis_unavailable:
+                        'इस निर्यात के लिए इस बाध्यता की पुष्टि नहीं हो सकी।',
+                    resource_limit:
+                        'आरेख ने विश्लेषण सीमा पार करने के कारण इस बाध्यता का विश्लेषण नहीं हो सका।',
                 },
             },
             title: 'निर्यात',

@@ -106,6 +106,8 @@ export interface CheckProjectionOmission {
     readonly scope: CheckOccurrenceScope;
     readonly fieldId?: string;
     readonly reason: CheckOmissionReason;
+    /** Proven by trusted analysis when `reason` is `referenced_field_excluded`. */
+    readonly missingFieldIds?: readonly string[];
 }
 
 export type CheckAnalysisProjectionInput =

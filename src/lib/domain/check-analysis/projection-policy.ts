@@ -85,7 +85,11 @@ export const projectTableWithCheckPolicy = (
 
     const decide = (
         identity: CheckOccurrenceIdentity
-    ): { keep: boolean; reason?: CheckOmissionReason } => {
+    ): {
+        keep: boolean;
+        reason?: CheckOmissionReason;
+        missingFieldIds?: readonly string[];
+    } => {
         const key = checkOccurrenceKey(identity);
 
         if (checkAnalysis.mode === 'conservative-unavailable') {
@@ -121,7 +125,13 @@ export const projectTableWithCheckPolicy = (
         );
 
         if (missingDependency) {
-            return { keep: false, reason: 'referenced_field_excluded' };
+            return {
+                keep: false,
+                reason: 'referenced_field_excluded',
+                missingFieldIds: result.fieldIds.filter(
+                    (fieldId) => !fieldIds.has(fieldId)
+                ),
+            };
         }
 
         return { keep: true };
@@ -152,6 +162,9 @@ export const projectTableWithCheckPolicy = (
                     occurrenceId: occurrence.occurrenceId,
                     scope: 'table',
                     reason: decision.reason ?? 'analysis_unavailable',
+                    ...(decision.missingFieldIds !== undefined
+                        ? { missingFieldIds: decision.missingFieldIds }
+                        : {}),
                 });
 
                 return false;
@@ -193,6 +206,9 @@ export const projectTableWithCheckPolicy = (
             scope: 'field',
             fieldId: field.id,
             reason: decision.reason ?? 'analysis_unavailable',
+            ...(decision.missingFieldIds !== undefined
+                ? { missingFieldIds: decision.missingFieldIds }
+                : {}),
         });
 
         return { ...field, check: null };

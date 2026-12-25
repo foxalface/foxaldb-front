@@ -42,7 +42,9 @@ import { useExportFilterSession } from './use-export-filter-session';
 import { useExportCheckAnalysis } from './use-export-check-analysis';
 import { exportWizardStepToCheckAnalysisTarget } from './export-check-analysis-session';
 import { exportTargetUsesCheckAnalysis } from '@/lib/domain/check-analysis/target-eligibility';
+import { ExportCheckOmissionWarning } from './export-check-omission-warning';
 import { ExportWizardStructuralFilter } from './export-wizard-structural-filter';
+import { useSettledExportCheckOmissions } from './use-settled-export-check-omissions';
 import { ExportWizardStep } from './export-wizard-step';
 import type { ExportTargetId } from './export-target-id';
 import { ExportTargetPickerStep } from './export-target-picker-step';
@@ -343,6 +345,46 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         (checkAnalysis.pending ||
             checkAnalysisInput.generationToken !==
                 checkAnalysis.generationToken);
+    const settledExportCheckOmissions = useSettledExportCheckOmissions({
+        target:
+            checkAnalysisTarget !== null &&
+            exportTargetUsesCheckAnalysis(checkAnalysisTarget)
+                ? checkAnalysisTarget
+                : null,
+        sourceDiagram: currentDiagram,
+        projectionResult: exportFilterProjection,
+        checkAnalysis,
+        checkAnalysisGenerationToken: checkAnalysisInput.generationToken,
+    });
+    const checkOmissionPresentationKey = `${exportFilterProjection.generationKey}|${checkAnalysis.generationToken}`;
+    const checkOmissionWarningElement = useMemo(() => {
+        if (settledExportCheckOmissions === null) {
+            return null;
+        }
+
+        const showOnStep =
+            step === ExportWizardStep.SQL_PREVIEW ||
+            step === ExportWizardStep.DBML_PREVIEW ||
+            step === ExportWizardStep.JSON_DOWNLOAD ||
+            step === ExportWizardStep.RAILS_RESULT;
+
+        if (!showOnStep) {
+            return null;
+        }
+
+        return (
+            <ExportCheckOmissionWarning
+                presentation={settledExportCheckOmissions.presentation}
+                fallbackCause={checkAnalysis.fallbackCause}
+                presentationKey={checkOmissionPresentationKey}
+            />
+        );
+    }, [
+        checkAnalysis.fallbackCause,
+        checkOmissionPresentationKey,
+        settledExportCheckOmissions,
+        step,
+    ]);
     const {
         resetSession: resetVisualFilterSession,
         applyCommittedSelection: applyVisualFilterCommittedSelection,
@@ -2294,6 +2336,12 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
     const primaryFooterAction = registeredFooterAction ?? staticFooterAction;
 
+    const checkOmissionFooterStep =
+        step === ExportWizardStep.SQL_PREVIEW ||
+        step === ExportWizardStep.DBML_PREVIEW ||
+        step === ExportWizardStep.JSON_DOWNLOAD ||
+        step === ExportWizardStep.RAILS_RESULT;
+
     const isVisualExportStep =
         step === ExportWizardStep.VISUAL_OPTIONS && visualFormat !== null;
 
@@ -2469,7 +2517,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                             'pr-[4.75rem]'
                     )}
                 >
-                    <DialogTitle className="flex items-center gap-1.5">
+                    <DialogTitle className="flex min-w-0 items-center gap-1.5">
                         {dialogTitle}
                         {step === ExportWizardStep.VISUAL_OPTIONS &&
                         visualFormat === 'svg' ? (
@@ -2775,33 +2823,45 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                         >
                             {t('export_wizard.back')}
                         </Button>
-                        {primaryFooterAction?.type === 'export' ? (
-                            <ExportWizardExportButton
-                                type="button"
-                                onClick={primaryFooterAction.onClick}
-                                disabled={primaryFooterAction.disabled}
-                                data-testid={primaryFooterAction.testId}
-                            />
-                        ) : null}
-                        {primaryFooterAction?.type === 'continue' ? (
-                            <Button
-                                type="button"
-                                onClick={primaryFooterAction.onClick}
-                                disabled={primaryFooterAction.disabled}
-                                data-testid={primaryFooterAction.testId}
+                        {primaryFooterAction || checkOmissionFooterStep ? (
+                            <div
+                                className="flex shrink-0 items-center gap-2"
+                                data-testid="export-wizard-footer-primary-cluster"
                             >
-                                {primaryFooterAction.label}
-                            </Button>
-                        ) : null}
-                        {primaryFooterAction?.type === 'retry' ? (
-                            <Button
-                                type="button"
-                                onClick={primaryFooterAction.onClick}
-                                disabled={primaryFooterAction.disabled}
-                                data-testid={primaryFooterAction.testId}
-                            >
-                                {primaryFooterAction.label}
-                            </Button>
+                                {checkOmissionFooterStep ? (
+                                    <div className="flex size-8 shrink-0 items-center justify-center">
+                                        {checkOmissionWarningElement}
+                                    </div>
+                                ) : null}
+                                {primaryFooterAction?.type === 'export' ? (
+                                    <ExportWizardExportButton
+                                        type="button"
+                                        onClick={primaryFooterAction.onClick}
+                                        disabled={primaryFooterAction.disabled}
+                                        data-testid={primaryFooterAction.testId}
+                                    />
+                                ) : null}
+                                {primaryFooterAction?.type === 'continue' ? (
+                                    <Button
+                                        type="button"
+                                        onClick={primaryFooterAction.onClick}
+                                        disabled={primaryFooterAction.disabled}
+                                        data-testid={primaryFooterAction.testId}
+                                    >
+                                        {primaryFooterAction.label}
+                                    </Button>
+                                ) : null}
+                                {primaryFooterAction?.type === 'retry' ? (
+                                    <Button
+                                        type="button"
+                                        onClick={primaryFooterAction.onClick}
+                                        disabled={primaryFooterAction.disabled}
+                                        data-testid={primaryFooterAction.testId}
+                                    >
+                                        {primaryFooterAction.label}
+                                    </Button>
+                                ) : null}
+                            </div>
                         ) : null}
                     </DialogFooter>
                 ) : null}

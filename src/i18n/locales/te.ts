@@ -1430,42 +1430,90 @@ export const te: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'వెనక్కి',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'ఫిల్టర్ లేదు',
+                    current: 'ప్రస్తుత ఫిల్టర్',
+                    custom: 'అనుకూల ఫిల్టర్',
+                    saved: 'సేవ్ చేసిన ఫిల్టర్',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'ఎగుమతి ఫిల్టర్',
+                    current: 'ఎడిటర్ ప్రస్తుత ఫిల్టర్',
+                    custom: 'అనుకూల ఎగుమతి ఫిల్టర్',
+                    saved: 'సేవ్ చేసిన ఫిల్టర్: {{name}}',
+                    saved_missing: 'సేవ్ చేసిన ఫిల్టర్ అందుబాటులో లేదు',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'ఈ అనుకూల ఫిల్టర్‌ను ఉపయోగించండి',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
-                    invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                    search_placeholder: 'ఫిల్టర్‌లు వెతకండి…',
+                    search_aria: 'సేవ్ చేసిన ఫిల్టర్‌లు వెతకండి',
+                    empty: 'ఇంకా సేవ్ చేసిన ఫిల్టర్‌లు లేవు.',
+                    invalid: 'ఈ సేవ్ చేసిన ఫిల్టర్ ఈ డయాగ్రామ్‌కు చెల్లదు.',
                 },
                 block: {
                     custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
+                        'పూర్తి షరతును జోడించండి లేదా మరొక ఫిల్టర్ మోడ్‌ను ఎంచుకోండి.',
                     current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                        'ఎడిటర్ ఫిల్టర్ ఖాళీగా ఉంది. మరొక ఎగుమతి ఫిల్టర్‌ను ఎంచుకోండి.',
+                    saved_missing: 'ఈ సేవ్ చేసిన ఫిల్టర్ ఇక అందుబాటులో లేదు.',
+                    saved_invalid: 'ఈ సేవ్ చేసిన ఫిల్టర్‌ను వర్తింపజేయలేము.',
+                    too_complex: 'ఈ ఫిల్టర్ ఎగుమతికి చాలా సంక్లిష్టంగా ఉంది.',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'ఈ ఫిల్టర్ డయాగ్రామ్‌లో లేని అంశాలను సూచిస్తుంది.',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        'ఈ ఎగుమతి నుండి 1 CHECK నియమం తొలగించబడింది',
+                    trigger_aria_other:
+                        'ఈ ఎగుమతి నుండి {{count}} CHECK నియమాలు తొలగించబడ్డాయి',
+                },
+                tooltip: {
+                    title_one: '1 CHECK నియమం తొలగించబడింది',
+                    title_other: '{{count}} CHECK నియమాలు తొలగించబడ్డాయి',
+                    excluded_field_one:
+                        'ఈ నియమం ఫిల్టర్ తొలగించిన ఫీల్డ్‌ను ఉపయోగిస్తుంది.',
+                    excluded_field_other:
+                        'ఈ నియమాలు ఫిల్టర్ తొలగించిన ఫీల్డ్‌లను ఉపయోగిస్తాయి.',
+                    unverified_one:
+                        'ఈ నియమం ఉపయోగించే ఫీల్డ్‌లను నిర్ధారణగా గుర్తించలేకపోయాం.',
+                    unverified_other:
+                        'ఈ నియమాలు ఉపయోగించే ఫీల్డ్‌లను నిర్ధారణగా గుర్తించలేకపోయాం.',
+                    invalid_expression_one: 'ఈ నియమాన్ని ధృవీకరించలేకపోయాం.',
+                    invalid_expression_other: 'ఈ నియమాలను ధృవీకరించలేకపోయాం.',
+                    local_policy:
+                        'పాక్షిక పట్టిక ఎగుమతులపై స్థానిక రేఖాచిత్రాలకు CHECK విశ్లేషణ అందుబాటులో లేదు.',
+                    service_unavailable:
+                        'విశ్లేషణ సేవ తాత్కాలికంగా అందుబాటులో లేదు. ధృవీకరించని నియమాలు జాగ్రత్తగా తొలగించబడ్డాయి.',
+                    unsupported_dialect:
+                        'ఈ డేటాబేస్ మాండలికానికి CHECK విశ్లేషణకు మద్దతు లేదు.',
+                    resource_limit:
+                        'రేఖాచిత్రం విశ్లేషణకు చాలా పెద్దది. ధృవీకరించని నియమాలు తొలగించబడ్డాయి.',
+                    show_details: 'వివరాల కోసం క్లిక్ చేయండి.',
+                },
+                popover: {
+                    title_one: 'తొలగించబడిన CHECK నియమం ({{count}})',
+                    title_other: 'తొలగించబడిన CHECK నియమాలు ({{count}})',
+                    close_aria: 'CHECK తొలగింపు వివరాలను మూసివేయండి',
+                },
+                detail: {
+                    excluded_field_one: 'ఫిల్టర్ తొలగించిన ఫీల్డ్: {{field}}',
+                    excluded_fields_other:
+                        'ఫిల్టర్ తొలగించిన ఫీల్డ్‌లు: {{fields}}',
+                    excluded_field_unknown:
+                        'ఈ నియమం ఫిల్టర్ తొలగించిన ఫీల్డ్‌లను ఉపయోగిస్తుంది.',
+                    unverified: 'ఈ నియమం యొక్క ఆధారాలను నిర్ణయించలేకపోయాం.',
+                    invalid_expression: 'ఈ నియమాన్ని ధృవీకరించలేకపోయాం.',
+                    unsupported_dialect:
+                        'ఈ డేటాబేస్ మాండలికానికి CHECK విశ్లేషణకు మద్దతు లేదు.',
+                    analysis_unavailable:
+                        'ఈ ఎగుమతికి ఈ నియమాన్ని ధృవీకరించలేకపోయాం.',
+                    resource_limit:
+                        'రేఖాచిత్రం విశ్లేషణ పరిమితులను మించినందున ఈ నియమాన్ని విశ్లేషించలేకపోయాం.',
                 },
             },
             title: 'ఎగుమతి',

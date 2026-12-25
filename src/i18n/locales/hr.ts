@@ -1434,42 +1434,96 @@ export const hr: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'Natrag',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'Bez filtra',
+                    current: 'Trenutačni filtar',
+                    custom: 'Prilagođeni filtar',
+                    saved: 'Spremljeni filtar',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'Filtar izvoza',
+                    current: 'Trenutačni filtar uređivača',
+                    custom: 'Prilagođeni filtar izvoza',
+                    saved: 'Spremljeni filtar: {{name}}',
+                    saved_missing: 'Spremljeni filtar nije dostupan',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'Upotrijebi ovaj prilagođeni filtar',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
+                    search_placeholder: 'Pretraži filtre…',
+                    search_aria: 'Pretraži spremljene filtre',
+                    empty: 'Još nema spremljenih filtara.',
                     invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                        'Ovaj spremljeni filtar nije valjan za ovaj dijagram.',
                 },
                 block: {
                     custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
+                        'Dodajte potpuni uvjet ili odaberite drugi način filtriranja.',
                     current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                        'Filtar uređivača je prazan. Odaberite drugi filtar izvoza.',
+                    saved_missing: 'Ovaj spremljeni filtar više nije dostupan.',
+                    saved_invalid:
+                        'Ovaj spremljeni filtar se ne može primijeniti.',
+                    too_complex: 'Ovaj filtar je previše složen za izvoz.',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'Ovaj filtar upućuje na nedostajuće stavke dijagrama.',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        '1 CHECK ograničenje isključeno iz ovog izvoza',
+                    trigger_aria_other:
+                        '{{count}} CHECK ograničenja isključena iz ovog izvoza',
+                },
+                tooltip: {
+                    title_one: '1 CHECK ograničenje isključeno',
+                    title_other: '{{count}} CHECK ograničenja isključena',
+                    excluded_field_one:
+                        'Ovo ograničenje koristi polje isključeno filtrom.',
+                    excluded_field_other:
+                        'Ova ograničenja koriste polja isključena filtrom.',
+                    unverified_one:
+                        'Polja koja koristi ovo ograničenje nisu se mogla pouzdano utvrditi.',
+                    unverified_other:
+                        'Polja koja koriste ova ograničenja nisu se mogla pouzdano utvrditi.',
+                    invalid_expression_one:
+                        'Ovo ograničenje nije bilo moguće provjeriti.',
+                    invalid_expression_other:
+                        'Ova ograničenja nije bilo moguće provjeriti.',
+                    local_policy:
+                        'CHECK analiza nije dostupna za lokalne dijagrame pri djelomičnom izvozu tablica.',
+                    service_unavailable:
+                        'Usluga analize privremeno nije dostupna. Neprovjerena ograničenja su izostavljena iz predostrožnosti.',
+                    unsupported_dialect:
+                        'CHECK analiza nije podržana za ovaj SQL dijalekt.',
+                    resource_limit:
+                        'Dijagram je bio prevelik za analizu. Neprovjerena ograničenja su izostavljena.',
+                    show_details: 'Kliknite za detalje.',
+                },
+                popover: {
+                    title_one: 'Isključeno CHECK ograničenje ({{count}})',
+                    title_other: 'Isključena CHECK ograničenja ({{count}})',
+                    close_aria: 'Zatvori detalje isključenja CHECK-a',
+                },
+                detail: {
+                    excluded_field_one: 'Polje isključeno filtrom: {{field}}',
+                    excluded_fields_other:
+                        'Polja isključena filtrom: {{fields}}',
+                    excluded_field_unknown:
+                        'Ovo ograničenje koristi polja isključena filtrom.',
+                    unverified:
+                        'Ovisnosti ovog ograničenja nisu se mogle utvrditi.',
+                    invalid_expression:
+                        'Ovo ograničenje nije bilo moguće provjeriti.',
+                    unsupported_dialect:
+                        'CHECK analiza nije podržana za ovaj SQL dijalekt.',
+                    analysis_unavailable:
+                        'Ovo ograničenje nije bilo moguće provjeriti za ovaj izvoz.',
+                    resource_limit:
+                        'Ovo ograničenje nije bilo moguće analizirati jer je dijagram premašio granice analize.',
                 },
             },
             title: 'Izvoz',

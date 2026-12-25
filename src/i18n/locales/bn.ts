@@ -1420,42 +1420,93 @@ export const bn: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'পিছনে',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'কোনো ফিল্টার নেই',
+                    current: 'বর্তমান ফিল্টার',
+                    custom: 'কাস্টম ফিল্টার',
+                    saved: 'সংরক্ষিত ফিল্টার',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'রপ্তানি ফিল্টার',
+                    current: 'সম্পাদকের বর্তমান ফিল্টার',
+                    custom: 'কাস্টম রপ্তানি ফিল্টার',
+                    saved: 'সংরক্ষিত ফিল্টার: {{name}}',
+                    saved_missing: 'সংরক্ষিত ফিল্টার অনুপলব্ধ',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'এই কাস্টম ফিল্টার ব্যবহার করুন',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
-                    invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                    search_placeholder: 'ফিল্টার খুঁজুন…',
+                    search_aria: 'সংরক্ষিত ফিল্টার খুঁজুন',
+                    empty: 'এখনও কোনো সংরক্ষিত ফিল্টার নেই।',
+                    invalid: 'এই সংরক্ষিত ফিল্টারটি এই ডায়াগ্রামের জন্য অবৈধ।',
                 },
                 block: {
                     custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
+                        'একটি সম্পূর্ণ শর্ত যোগ করুন অথবা অন্য ফিল্টার মোড বেছে নিন।',
                     current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                        'সম্পাদকের ফিল্টার খালি। অন্য রপ্তানি ফিল্টার বেছে নিন।',
+                    saved_missing: 'এই সংরক্ষিত ফিল্টার আর উপলব্ধ নেই।',
+                    saved_invalid: 'এই সংরক্ষিত ফিল্টার প্রয়োগ করা যাবে না।',
+                    too_complex: 'এই ফিল্টার রপ্তানির জন্য খুব জটিল।',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'এই ফিল্টার ডায়াগ্রামে অনুপস্থিত আইটেমের দিকে নির্দেশ করে।',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        'এই রপ্তানি থেকে ১টি CHECK সীমাবদ্ধতা বাদ দেওয়া হয়েছে',
+                    trigger_aria_other:
+                        'এই রপ্তানি থেকে {{count}}টি CHECK সীমাবদ্ধতা বাদ দেওয়া হয়েছে',
+                },
+                tooltip: {
+                    title_one: '১টি CHECK সীমাবদ্ধতা বাদ দেওয়া হয়েছে',
+                    title_other:
+                        '{{count}}টি CHECK সীমাবদ্ধতা বাদ দেওয়া হয়েছে',
+                    excluded_field_one:
+                        'এই সীমাবদ্ধতাটি ফিল্টার দ্বারা বাদ দেওয়া একটি ক্ষেত্র ব্যবহার করে।',
+                    excluded_field_other:
+                        'এই সীমাবদ্ধতাগুলো ফিল্টার দ্বারা বাদ দেওয়া ক্ষেত্র ব্যবহার করে।',
+                    unverified_one:
+                        'এই সীমাবদ্ধতায় ব্যবহৃত ক্ষেত্রগুলো নিশ্চিতভাবে চিহ্নিত করা যায়নি।',
+                    unverified_other:
+                        'এই সীমাবদ্ধতাগুলোতে ব্যবহৃত ক্ষেত্রগুলো নিশ্চিতভাবে চিহ্নিত করা যায়নি।',
+                    invalid_expression_one: 'এই সীমাবদ্ধতা যাচাই করা যায়নি।',
+                    invalid_expression_other:
+                        'এই সীমাবদ্ধতাগুলো যাচাই করা যায়নি।',
+                    local_policy:
+                        'আংশিক টেবিল রপ্তানিতে স্থানীয় ডায়াগ্রামের জন্য CHECK বিশ্লেষণ উপলব্ধ নয়।',
+                    service_unavailable:
+                        'বিশ্লেষণ পরিষেবা সাময়িকভাবে অনুপলব্ধ। অযাচাইকৃত সীমাবদ্ধতা সতর্কতার সাথে বাদ দেওয়া হয়েছে।',
+                    unsupported_dialect:
+                        'এই ডাটাবেস উপভাষার জন্য CHECK বিশ্লেষণ সমর্থিত নয়।',
+                    resource_limit:
+                        'ডায়াগ্রামটি বিশ্লেষণের জন্য খুব বড়। অযাচাইকৃত সীমাবদ্ধতা বাদ দেওয়া হয়েছে।',
+                    show_details: 'বিস্তারিত দেখতে ক্লিক করুন।',
+                },
+                popover: {
+                    title_one: 'বাদ দেওয়া CHECK সীমাবদ্ধতা ({{count}})',
+                    title_other: 'বাদ দেওয়া CHECK সীমাবদ্ধতা ({{count}})',
+                    close_aria: 'CHECK বাদ দেওয়ার বিবরণ বন্ধ করুন',
+                },
+                detail: {
+                    excluded_field_one:
+                        'ফিল্টার দ্বারা বাদ দেওয়া ক্ষেত্র: {{field}}',
+                    excluded_fields_other:
+                        'ফিল্টার দ্বারা বাদ দেওয়া ক্ষেত্র: {{fields}}',
+                    excluded_field_unknown:
+                        'এই সীমাবদ্ধতা ফিল্টার দ্বারা বাদ দেওয়া ক্ষেত্র ব্যবহার করে।',
+                    unverified: 'এই সীমাবদ্ধতার নির্ভরতা নির্ধারণ করা যায়নি।',
+                    invalid_expression: 'এই সীমাবদ্ধতা যাচাই করা যায়নি।',
+                    unsupported_dialect:
+                        'এই ডাটাবেস উপভাষার জন্য CHECK বিশ্লেষণ সমর্থিত নয়।',
+                    analysis_unavailable:
+                        'এই রপ্তানির জন্য এই সীমাবদ্ধতা যাচাই করা যায়নি।',
+                    resource_limit:
+                        'ডায়াগ্রাম বিশ্লেষণ সীমা অতিক্রম করায় এই সীমাবদ্ধতা বিশ্লেষণ করা যায়নি।',
                 },
             },
             title: 'রপ্তানি',

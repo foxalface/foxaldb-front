@@ -1457,6 +1457,62 @@ export const en = {
                         'This filter references missing diagram items.',
                 },
             },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        '1 CHECK constraint excluded from this export',
+                    trigger_aria_other:
+                        '{{count}} CHECK constraints excluded from this export',
+                },
+                tooltip: {
+                    title_one: '1 CHECK constraint excluded',
+                    title_other: '{{count}} CHECK constraints excluded',
+                    excluded_field_one:
+                        'This constraint uses a field excluded by the filter.',
+                    excluded_field_other:
+                        'These constraints use fields excluded by the filter.',
+                    unverified_one:
+                        'The fields used by this constraint could not be identified with certainty.',
+                    unverified_other:
+                        'The fields used by these constraints could not be identified with certainty.',
+                    invalid_expression_one:
+                        'This constraint could not be validated.',
+                    invalid_expression_other:
+                        'These constraints could not be validated.',
+                    local_policy:
+                        'CHECK analysis is unavailable for local diagrams on partial table exports.',
+                    service_unavailable:
+                        'The analysis service is temporarily unavailable. Unverified constraints were excluded as a precaution.',
+                    unsupported_dialect:
+                        'CHECK analysis is not supported for this database dialect.',
+                    resource_limit:
+                        'The diagram was too large to analyze. Unverified constraints were excluded.',
+                    show_details: 'Click for details.',
+                },
+                popover: {
+                    title_one: 'Excluded CHECK constraint ({{count}})',
+                    title_other: 'Excluded CHECK constraints ({{count}})',
+                    close_aria: 'Close CHECK omission details',
+                },
+                detail: {
+                    excluded_field_one:
+                        'Field excluded by the filter: {{field}}',
+                    excluded_fields_other:
+                        'Fields excluded by the filter: {{fields}}',
+                    excluded_field_unknown:
+                        'This constraint uses fields excluded by the filter.',
+                    unverified:
+                        'The dependencies of this constraint could not be determined.',
+                    invalid_expression:
+                        'This constraint could not be validated.',
+                    unsupported_dialect:
+                        'CHECK analysis is not supported for this database dialect.',
+                    analysis_unavailable:
+                        'This constraint could not be verified for this export.',
+                    resource_limit:
+                        'This constraint could not be analyzed because the diagram exceeded analysis limits.',
+                },
+            },
             title: 'Export',
             description: 'Choose a format to export your diagram.',
             back: 'Back',

@@ -108,6 +108,29 @@ describe('export wizard locale consistency', () => {
         }
     });
 
+    it('does not use Spanish export filter back label outside Spanish', () => {
+        const spanishBack = getValue(
+            es.translation,
+            'export_wizard.filter.back'
+        ) as string;
+
+        for (const { code, bundle } of locales) {
+            if (code === 'es') {
+                continue;
+            }
+
+            const localized = getValue(
+                bundle.translation,
+                'export_wizard.filter.back'
+            ) as string;
+
+            expect(
+                localized,
+                `${code} export filter back matches Spanish`
+            ).not.toBe(spanishBack);
+        }
+    });
+
     it('does not leave English visual export labels in non-English locales', () => {
         const englishOnly = [
             'export_wizard.visual.options_step.show_views',

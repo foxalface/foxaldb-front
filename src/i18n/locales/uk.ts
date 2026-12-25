@@ -1429,42 +1429,95 @@ export const uk: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'Назад',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'Без фільтра',
+                    current: 'Поточний фільтр',
+                    custom: 'Власний фільтр',
+                    saved: 'Збережений фільтр',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'Фільтр експорту',
+                    current: 'Поточний фільтр редактора',
+                    custom: 'Власний фільтр експорту',
+                    saved: 'Збережений фільтр: {{name}}',
+                    saved_missing: 'Збережений фільтр недоступний',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'Використати цей власний фільтр',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
+                    search_placeholder: 'Пошук фільтрів…',
+                    search_aria: 'Пошук збережених фільтрів',
+                    empty: 'Збережених фільтрів ще немає.',
                     invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                        'Цей збережений фільтр недійсний для цієї діаграми.',
                 },
                 block: {
                     custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
+                        'Додайте повну умову або виберіть інший режим фільтра.',
                     current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                        'Фільтр редактора порожній. Виберіть інший фільтр експорту.',
+                    saved_missing: 'Цей збережений фільтр більше недоступний.',
+                    saved_invalid:
+                        'Цей збережений фільтр не можна застосувати.',
+                    too_complex: 'Цей фільтр занадто складний для експорту.',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'Цей фільтр посилається на відсутні елементи діаграми.',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        '1 обмеження CHECK виключено з цього експорту',
+                    trigger_aria_other:
+                        '{{count}} обмежень CHECK виключено з цього експорту',
+                },
+                tooltip: {
+                    title_one: '1 обмеження CHECK виключено',
+                    title_other: '{{count}} обмежень CHECK виключено',
+                    excluded_field_one:
+                        'Це обмеження використовує поле, виключене фільтром.',
+                    excluded_field_other:
+                        'Ці обмеження використовують поля, виключені фільтром.',
+                    unverified_one:
+                        'Не вдалося надійно визначити поля, які використовує це обмеження.',
+                    unverified_other:
+                        'Не вдалося надійно визначити поля, які використовують ці обмеження.',
+                    invalid_expression_one:
+                        'Не вдалося перевірити це обмеження.',
+                    invalid_expression_other:
+                        'Не вдалося перевірити ці обмеження.',
+                    local_policy:
+                        'Аналіз CHECK недоступний для локальних діаграм при частковому експорті таблиць.',
+                    service_unavailable:
+                        'Служба аналізу тимчасово недоступна. Неперевірені обмеження виключено з обережності.',
+                    unsupported_dialect:
+                        'Аналіз CHECK не підтримується для цього діалекту СУБД.',
+                    resource_limit:
+                        'Діаграма занадто велика для аналізу. Неперевірені обмеження виключено.',
+                    show_details: 'Натисніть, щоб переглянути деталі.',
+                },
+                popover: {
+                    title_one: 'Виключене обмеження CHECK ({{count}})',
+                    title_other: 'Виключені обмеження CHECK ({{count}})',
+                    close_aria: 'Закрити деталі виключень CHECK',
+                },
+                detail: {
+                    excluded_field_one: 'Поле, виключене фільтром: {{field}}',
+                    excluded_fields_other:
+                        'Поля, виключені фільтром: {{fields}}',
+                    excluded_field_unknown:
+                        'Це обмеження використовує поля, виключені фільтром.',
+                    unverified:
+                        'Не вдалося визначити залежності цього обмеження.',
+                    invalid_expression: 'Не вдалося перевірити це обмеження.',
+                    unsupported_dialect:
+                        'Аналіз CHECK не підтримується для цього діалекту СУБД.',
+                    analysis_unavailable:
+                        'Не вдалося перевірити це обмеження для цього експорту.',
+                    resource_limit:
+                        'Не вдалося проаналізувати обмеження, оскільки діаграма перевищила ліміти аналізу.',
                 },
             },
             title: 'Експорт',

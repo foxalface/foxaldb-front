@@ -1404,42 +1404,92 @@ export const gu: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'પાછા',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'ફિલ્ટર નહીં',
+                    current: 'વર્તમાન ફિલ્ટર',
+                    custom: 'કસ્ટમ ફિલ્ટર',
+                    saved: 'સાચવેલો ફિલ્ટર',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'નિકાસ ફિલ્ટર',
+                    current: 'સંપાદકનો વર્તમાન ફિલ્ટર',
+                    custom: 'કસ્ટમ નિકાસ ફિલ્ટર',
+                    saved: 'સાચવેલો ફિલ્ટર: {{name}}',
+                    saved_missing: 'સાચવેલો ફિલ્ટર ઉપલબ્ધ નથી',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'આ કસ્ટમ ફિલ્ટર વાપરો',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
-                    invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                    search_placeholder: 'ફિલ્ટર શોધો…',
+                    search_aria: 'સાચવેલા ફિલ્ટર શોધો',
+                    empty: 'હજી સુધી કોઈ સાચવેલો ફિલ્ટર નથી.',
+                    invalid: 'આ સાચવેલો ફિલ્ટર આ આકૃતિ માટે અમાન્ય છે.',
                 },
                 block: {
                     custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
+                        'સંપૂર્ણ શરત ઉમેરો અથવા બીજી ફિલ્ટર પદ્ધતિ પસંદ કરો.',
                     current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                        'સંપાદક ફિલ્ટર ખાલી છે. બીજો નિકાસ ફિલ્ટર પસંદ કરો.',
+                    saved_missing: 'આ સાચવેલો ફિલ્ટર હવે ઉપલબ્ધ નથી.',
+                    saved_invalid: 'આ સાચવેલો ફિલ્ટર લાગુ કરી શકાતો નથી.',
+                    too_complex: 'આ ફિલ્ટર નિકાસ માટે ખૂબ જટિલ છે.',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'આ ફિલ્ટર આકૃતિમાં ખૂટતી વસ્તુઓનો સંદર્ભ આપે છે.',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        'આ નિકાસમાંથી 1 CHECK બંધન બાકાત રાખવામાં આવ્યું',
+                    trigger_aria_other:
+                        'આ નિકાસમાંથી {{count}} CHECK બંધનો બાકાત રાખવામાં આવ્યા',
+                },
+                tooltip: {
+                    title_one: '1 CHECK બંધન બાકાત રાખવામાં આવ્યું',
+                    title_other: '{{count}} CHECK બંધનો બાકાત રાખવામાં આવ્યા',
+                    excluded_field_one:
+                        'આ બંધન ફિલ્ટર દ્વારા બાકાત રાખેલ ક્ષેત્રનો ઉપયોગ કરે છે.',
+                    excluded_field_other:
+                        'આ બંધનો ફિલ્ટર દ્વારા બાકાત રાખેલા ક્ષેત્રોનો ઉપયોગ કરે છે.',
+                    unverified_one:
+                        'આ બંધનમાં ઉપયોગમાં લેવાયેલા ક્ષેત્રો નિશ્ચિતપણે ઓળખી શકાયા નહીં.',
+                    unverified_other:
+                        'આ બંધનોમાં ઉપયોગમાં લેવાયેલા ક્ષેત્રો નિશ્ચિતપણે ઓળખી શકાયા નહીં.',
+                    invalid_expression_one: 'આ બંધનની માન્યતા તપાસી શકાઈ નહીં.',
+                    invalid_expression_other:
+                        'આ બંધનોની માન્યતા તપાસી શકાઈ નહીં.',
+                    local_policy:
+                        'આંશિક ટેબલ નિકાસ માટે સ્થાનિક આકૃતિઓ પર CHECK વિશ્લેષણ ઉપલબ્ધ નથી.',
+                    service_unavailable:
+                        'વિશ્લેષણ સેવા અસ્થાયી રૂપે અનુપલબ્ધ છે. ચકાસાયેલ ન હોય તેવા બંધનો સાવચેતીથી બાકાત રાખવામાં આવ્યા.',
+                    unsupported_dialect:
+                        'આ ડેટાબેસ બોલી માટે CHECK વિશ્લેષણ સમર્થિત નથી.',
+                    resource_limit:
+                        'આકૃતિ વિશ્લેષણ માટે ખૂબ મોટી હતી. ચકાસાયેલ ન હોય તેવા બંધનો બાકાત રાખવામાં આવ્યા.',
+                    show_details: 'વિગતો માટે ક્લિક કરો.',
+                },
+                popover: {
+                    title_one: 'બાકાત CHECK બંધન ({{count}})',
+                    title_other: 'બાકાત CHECK બંધનો ({{count}})',
+                    close_aria: 'CHECK બાકાત વિગતો બંધ કરો',
+                },
+                detail: {
+                    excluded_field_one:
+                        'ફિલ્ટર દ્વારા બાકાત ક્ષેત્ર: {{field}}',
+                    excluded_fields_other:
+                        'ફિલ્ટર દ્વારા બાકાત ક્ષેત્રો: {{fields}}',
+                    excluded_field_unknown:
+                        'આ બંધન ફિલ્ટર દ્વારા બાકાત રાખેલા ક્ષેત્રોનો ઉપયોગ કરે છે.',
+                    unverified: 'આ બંધનની નિર્ભરતાઓ નક્કી કરી શકાઈ નહીં.',
+                    invalid_expression: 'આ બંધનની માન્યતા તપાસી શકાઈ નહીં.',
+                    unsupported_dialect:
+                        'આ ડેટાબેસ બોલી માટે CHECK વિશ્લેષણ સમર્થિત નથી.',
+                    analysis_unavailable:
+                        'આ નિકાસ માટે આ બંધનની ચકાસણી થઈ શકી નહીં.',
+                    resource_limit:
+                        'આકૃતિએ વિશ્લેષણ મર્યાદા ઓળંગી હોવાથી આ બંધનનું વિશ્લેષણ થઈ શક્યું નહીં.',
                 },
             },
             title: 'નિકાસ',

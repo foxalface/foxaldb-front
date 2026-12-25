@@ -1490,6 +1490,59 @@ export const ja: LanguageTranslation = {
                         'このフィルターは存在しない図要素を参照しています。',
                 },
             },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        'このエクスポートから除外された CHECK 制約が 1 件あります',
+                    trigger_aria_other:
+                        'このエクスポートから除外された CHECK 制約が {{count}} 件あります',
+                },
+                tooltip: {
+                    title_one: '除外された CHECK 制約が 1 件',
+                    title_other: '除外された CHECK 制約が {{count}} 件',
+                    excluded_field_one:
+                        'この制約は、フィルターで除外されたフィールドを使用しています。',
+                    excluded_field_other:
+                        'これらの制約は、フィルターで除外されたフィールドを使用しています。',
+                    unverified_one:
+                        'この制約で使用されるフィールドを確実に特定できませんでした。',
+                    unverified_other:
+                        'これらの制約で使用されるフィールドを確実に特定できませんでした。',
+                    invalid_expression_one: 'この制約を検証できませんでした。',
+                    invalid_expression_other:
+                        'これらの制約を検証できませんでした。',
+                    local_policy:
+                        'ローカル図の一部テーブルエクスポートでは CHECK 分析を利用できません。',
+                    service_unavailable:
+                        '分析サービスは一時的に利用できません。未検証の制約は安全のため除外されました。',
+                    unsupported_dialect:
+                        'このデータベース方言では CHECK 分析はサポートされていません。',
+                    resource_limit:
+                        '図が大きすぎるため分析できませんでした。未検証の制約は除外されました。',
+                    show_details: 'クリックして詳細を表示',
+                },
+                popover: {
+                    title_one: '除外された CHECK 制約 ({{count}})',
+                    title_other: '除外された CHECK 制約 ({{count}})',
+                    close_aria: 'CHECK 除外の詳細を閉じる',
+                },
+                detail: {
+                    excluded_field_one:
+                        'フィルターで除外されたフィールド: {{field}}',
+                    excluded_fields_other:
+                        'フィルターで除外されたフィールド: {{fields}}',
+                    excluded_field_unknown:
+                        'この制約は、フィルターで除外されたフィールドを使用しています。',
+                    unverified: 'この制約の依存関係を特定できませんでした。',
+                    invalid_expression: 'この制約を検証できませんでした。',
+                    unsupported_dialect:
+                        'このデータベース方言では CHECK 分析はサポートされていません。',
+                    analysis_unavailable:
+                        'このエクスポートではこの制約を検証できませんでした。',
+                    resource_limit:
+                        '図が分析上限を超えたため、この制約を分析できませんでした。',
+                },
+            },
             title: 'エクスポート',
             description: 'ダイアグラムのエクスポート形式を選択してください。',
             back: '戻る',

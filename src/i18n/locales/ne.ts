@@ -1414,42 +1414,92 @@ export const ne: LanguageTranslation = {
 
         export_wizard: {
             filter: {
-                back: 'Atrás',
+                back: 'पछाड्त',
                 mode: {
-                    none: 'Sin filtro',
-                    current: 'Filtro actual',
-                    custom: 'Filtro personalizado',
-                    saved: 'Filtro guardado',
+                    none: 'कुनै फिल्टर छैन',
+                    current: 'हालको फिल्टर',
+                    custom: 'अनुकूलन फिल्टर',
+                    saved: 'सुरक्षित फिल्टर',
                 },
                 trigger: {
-                    none: 'Filtro de exportación',
-                    current: 'Filtro actual del editor',
-                    custom: 'Filtro de exportación personalizado',
-                    saved: 'Filtro guardado: {{name}}',
-                    saved_missing: 'Filtro guardado no disponible',
+                    none: 'निर्यात फिल्टर',
+                    current: 'सम्पादकको हालको फिल्टर',
+                    custom: 'अनुकूलन निर्यात फिल्टर',
+                    saved: 'सुरक्षित फिल्टर: {{name}}',
+                    saved_missing: 'सुरक्षित फिल्टर उपलब्ध छैन',
                 },
                 custom: {
-                    use_draft: 'Usar este filtro personalizado',
+                    use_draft: 'यो अनुकूलन फिल्टर प्रयोग गर्नुहोस्',
                 },
                 saved: {
-                    search_placeholder: 'Buscar filtros…',
-                    search_aria: 'Buscar filtros guardados',
-                    empty: 'Aún no hay filtros guardados.',
-                    invalid:
-                        'Este filtro guardado no es válido para este diagrama.',
+                    search_placeholder: 'फिल्टर खोज्नुहोस्…',
+                    search_aria: 'सुरक्षित फिल्टर खोज्नुहोस्',
+                    empty: 'अहिलेसम्म कुनै सुरक्षित फिल्टर छैन।',
+                    invalid: 'यो सुरक्षित फिल्टर यो डायग्रामका लागि अमान्य छ।',
                 },
                 block: {
                     custom_inactive:
-                        'Añada una condición completa o elija otro modo de filtro.',
+                        'पूरा सर्त थप्नुहोस् वा अर्को फिल्टर मोड छान्नुहोस्।',
                     current_inactive:
-                        'El filtro del editor está vacío. Elija otro filtro de exportación.',
-                    saved_missing:
-                        'Este filtro guardado ya no está disponible.',
-                    saved_invalid: 'Este filtro guardado no se puede aplicar.',
-                    too_complex:
-                        'Este filtro es demasiado complejo para exportar.',
+                        'सम्पादक फिल्टर खाली छ। अर्को निर्यात फिल्टर छान्नुहोस्।',
+                    saved_missing: 'यो सुरक्षित फिल्टर अब उपलब्ध छैन।',
+                    saved_invalid: 'यो सुरक्षित फिल्टर लागू गर्न सकिँदैन।',
+                    too_complex: 'यो फिल्टर निर्यातका लागि धेरै जटिल छ।',
                     invalid_references:
-                        'Este filtro hace referencia a elementos ausentes del diagrama.',
+                        'यो फिल्टरले डायग्राममा हराएका वस्तुहरू सूचित गर्छ।',
+                },
+            },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        'यो निर्यातबाट १ CHECK बाध्यता बाहिर राखियो',
+                    trigger_aria_other:
+                        'यो निर्यातबाट {{count}} CHECK बाध्यताहरू बाहिर राखिए',
+                },
+                tooltip: {
+                    title_one: '१ CHECK बाध्यता बाहिर राखियो',
+                    title_other: '{{count}} CHECK बाध्यताहरू बाहिर राखिए',
+                    excluded_field_one:
+                        'यो बाध्यताले फिल्टरले बाहिर राखेको क्षेत्र प्रयोग गर्छ।',
+                    excluded_field_other:
+                        'यी बाध्यताहरूले फिल्टरले बाहिर राखेका क्षेत्रहरू प्रयोग गर्छन्।',
+                    unverified_one:
+                        'यो बाध्यताले प्रयोग गरेको क्षेत्र निश्चित रूपमा पहिचान गर्न सकिएन।',
+                    unverified_other:
+                        'यी बाध्यताहरूले प्रयोग गरेका क्षेत्रहरू निश्चित रूपमा पहिचान गर्न सकिएन।',
+                    invalid_expression_one: 'यो बाध्यता प्रमाणित गर्न सकिएन।',
+                    invalid_expression_other:
+                        'यी बाध्यताहरू प्रमाणित गर्न सकिएन।',
+                    local_policy:
+                        'आंशिक तालिका निर्यातमा स्थानीय डायाग्रामका लागि CHECK विश्लेषण उपलब्ध छैन।',
+                    service_unavailable:
+                        'विश्लेषण सेवा अस्थायी रूपमा उपलब्ध छैन। अप्रमाणित बाध्यताहरू सावधानीका लागि बाहिर राखिए।',
+                    unsupported_dialect:
+                        'यो डाटाबेस उपभाषाका लागि CHECK विश्लेषण समर्थित छैन।',
+                    resource_limit:
+                        'डायाग्राम विश्लेषणका लागि धेरै ठूलो थियो। अप्रमाणित बाध्यताहरू बाहिर राखिए।',
+                    show_details: 'विवरणका लागि क्लिक गर्नुहोस्।',
+                },
+                popover: {
+                    title_one: 'बाहिर राखिएको CHECK बाध्यता ({{count}})',
+                    title_other: 'बाहिर राखिएका CHECK बाध्यताहरू ({{count}})',
+                    close_aria: 'CHECK बहिष्करण विवरण बन्द गर्नुहोस्',
+                },
+                detail: {
+                    excluded_field_one:
+                        'फिल्टरले बाहिर राखेको क्षेत्र: {{field}}',
+                    excluded_fields_other:
+                        'फिल्टरले बाहिर राखेका क्षेत्रहरू: {{fields}}',
+                    excluded_field_unknown:
+                        'यो बाध्यताले फिल्टरले बाहिर राखेका क्षेत्रहरू प्रयोग गर्छ।',
+                    unverified: 'यो बाध्यताको निर्भरता निर्धारण गर्न सकिएन।',
+                    invalid_expression: 'यो बाध्यता प्रमाणित गर्न सकिएन।',
+                    unsupported_dialect:
+                        'यो डाटाबेस उपभाषाका लागि CHECK विश्लेषण समर्थित छैन।',
+                    analysis_unavailable:
+                        'यो निर्यातका लागि यो बाध्यता प्रमाणित गर्न सकिएन।',
+                    resource_limit:
+                        'डायाग्रामले विश्लेषण सीमा नाघेकाले यो बाध्यता विश्लेषण गर्न सकिएन।',
                 },
             },
             title: 'निर्यात',

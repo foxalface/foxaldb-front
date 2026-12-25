@@ -2,7 +2,6 @@ import type { ExportTargetId } from './export-target-id';
 import { ExportWizardStep } from './export-wizard-step';
 import type { CheckOmissionReason } from '@/lib/domain/check-analysis/types';
 import type { CheckAnalysisProjectionInput } from '@/lib/domain/check-analysis/types';
-import type { CheckProjectionOmission } from '@/lib/domain/check-analysis/types';
 import type { TrustedCheckAnalysis } from '@/lib/domain/check-analysis/types';
 
 export const CHECK_ANALYSIS_TIMEOUT_MS = 8000;
@@ -28,7 +27,6 @@ export interface ExportCheckAnalysisSessionView {
     readonly generationToken: string;
     readonly fallbackCause: ExportCheckAnalysisFallbackCause | null;
     readonly omissionsSettled: boolean;
-    readonly settledOmissions: readonly CheckProjectionOmission[] | null;
 }
 
 export const exportWizardStepToCheckAnalysisTarget = (

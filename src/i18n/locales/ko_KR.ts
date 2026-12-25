@@ -1464,6 +1464,57 @@ export const ko_KR: LanguageTranslation = {
                         '이 필터가 누락된 다이어그램 항목을 참조합니다.',
                 },
             },
+            check_omission: {
+                warning: {
+                    trigger_aria_one:
+                        '이 내보내기에서 제외된 CHECK 제약이 1개 있습니다',
+                    trigger_aria_other:
+                        '이 내보내기에서 제외된 CHECK 제약이 {{count}}개 있습니다',
+                },
+                tooltip: {
+                    title_one: '제외된 CHECK 제약 1개',
+                    title_other: '제외된 CHECK 제약 {{count}}개',
+                    excluded_field_one:
+                        '이 제약은 필터로 제외된 필드를 사용합니다.',
+                    excluded_field_other:
+                        '이 제약들은 필터로 제외된 필드를 사용합니다.',
+                    unverified_one:
+                        '이 제약에서 사용하는 필드를 확실히 식별할 수 없었습니다.',
+                    unverified_other:
+                        '이 제약들에서 사용하는 필드를 확실히 식별할 수 없었습니다.',
+                    invalid_expression_one: '이 제약을 검증할 수 없었습니다.',
+                    invalid_expression_other:
+                        '이 제약들을 검증할 수 없었습니다.',
+                    local_policy:
+                        '로컬 다이어그램의 부분 테이블 내보내기에서는 CHECK 분석을 사용할 수 없습니다.',
+                    service_unavailable:
+                        '분석 서비스를 일시적으로 사용할 수 없습니다. 검증되지 않은 제약은 안전을 위해 제외되었습니다.',
+                    unsupported_dialect:
+                        '이 데이터베이스 방언에서는 CHECK 분석이 지원되지 않습니다.',
+                    resource_limit:
+                        '다이어그램이 너무 커서 분석할 수 없었습니다. 검증되지 않은 제약이 제외되었습니다.',
+                    show_details: '자세히 보려면 클릭하세요.',
+                },
+                popover: {
+                    title_one: '제외된 CHECK 제약 ({{count}})',
+                    title_other: '제외된 CHECK 제약 ({{count}})',
+                    close_aria: 'CHECK 제외 세부 정보 닫기',
+                },
+                detail: {
+                    excluded_field_one: '필터로 제외된 필드: {{field}}',
+                    excluded_fields_other: '필터로 제외된 필드: {{fields}}',
+                    excluded_field_unknown:
+                        '이 제약은 필터로 제외된 필드를 사용합니다.',
+                    unverified: '이 제약의 종속성을 확인할 수 없었습니다.',
+                    invalid_expression: '이 제약을 검증할 수 없었습니다.',
+                    unsupported_dialect:
+                        '이 데이터베이스 방언에서는 CHECK 분석이 지원되지 않습니다.',
+                    analysis_unavailable:
+                        '이 내보내기에서 이 제약을 검증할 수 없었습니다.',
+                    resource_limit:
+                        '다이어그램이 분석 한도를 초과하여 이 제약을 분석할 수 없었습니다.',
+                },
+            },
             title: '보내기',
             description: '다이어그램을보낼 형식을 선택하세요.',
             back: '뒤로',
