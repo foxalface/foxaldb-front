@@ -147,17 +147,42 @@ const collectRailsKeptExpressions = (table: DBTable): ReadonlySet<string> => {
     return seen;
 };
 
+const railsTableCheckExpressions = (table: DBTable): ReadonlySet<string> => {
+    const expressions = new Set<string>();
+
+    for (const constraint of table.checkConstraints ?? []) {
+        const expression = constraint.expression?.trim();
+
+        if (expression) {
+            expressions.add(expression);
+        }
+    }
+
+    return expressions;
+};
+
 const railsDuplicateSuppressed = (
     target: ExportTargetId,
     omission: CheckProjectionOmission,
     expression: string,
+    sourceTable: DBTable,
     projectedTable: DBTable | undefined
 ): boolean => {
-    if (target !== 'rails' || omission.scope !== 'field' || !projectedTable) {
+    if (target !== 'rails' || omission.scope !== 'field') {
         return false;
     }
 
-    return collectRailsKeptExpressions(projectedTable).has(expression.trim());
+    const trimmed = expression.trim();
+
+    if (railsTableCheckExpressions(sourceTable).has(trimmed)) {
+        return true;
+    }
+
+    if (!projectedTable) {
+        return false;
+    }
+
+    return collectRailsKeptExpressions(projectedTable).has(trimmed);
 };
 
 const scopeEligibleForTarget = (
@@ -253,6 +278,7 @@ export const buildExportCheckOmissionPresentation = (
                 input.target,
                 omission,
                 expression,
+                table,
                 projectedTables?.get(omission.tableId)
             )
         ) {

@@ -255,6 +255,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     const [isRailsExporting, setIsRailsExporting] = useState(false);
     const railsExportRequestIdRef = useRef(0);
     const railsFetchedGenerationKeyRef = useRef<string | null>(null);
+    const railsActiveGenerationKeyRef = useRef<string | null>(null);
     const [djangoSuccess, setDjangoSuccess] =
         useState<DjangoExportSuccess | null>(null);
     const [djangoError, setDjangoError] =
@@ -480,6 +481,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     const resetRailsBranchState = useCallback(() => {
         railsExportRequestIdRef.current += 1;
         railsFetchedGenerationKeyRef.current = null;
+        railsActiveGenerationKeyRef.current = null;
         setRailsSuccess(null);
         setRailsError(null);
         setIsRailsExporting(false);
@@ -561,6 +563,8 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
     const structuralExportDiagram =
         exportFilterProjection.structuralExportDiagram;
     const exportFilterBlocked = exportFilterProjection.exportBlocked;
+    const exportGenerationKeyRef = useRef(exportFilterProjection.generationKey);
+    exportGenerationKeyRef.current = exportFilterProjection.generationKey;
 
     const invalidateRemoteStructuralOutputs = useCallback(() => {
         prismaExportRequestIdRef.current += 1;
@@ -571,11 +575,17 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
         setEfCoreSuccess(null);
         setEfCoreError(null);
         setIsEfCoreExporting(false);
-        railsExportRequestIdRef.current += 1;
-        railsFetchedGenerationKeyRef.current = null;
-        setRailsSuccess(null);
-        setRailsError(null);
-        setIsRailsExporting(false);
+        if (
+            railsActiveGenerationKeyRef.current !==
+            exportGenerationKeyRef.current
+        ) {
+            railsExportRequestIdRef.current += 1;
+            railsFetchedGenerationKeyRef.current = null;
+            railsActiveGenerationKeyRef.current = null;
+            setRailsSuccess(null);
+            setRailsError(null);
+            setIsRailsExporting(false);
+        }
         djangoExportRequestIdRef.current += 1;
         djangoFetchedGenerationKeyRef.current = null;
         setDjangoSuccess(null);
@@ -1688,6 +1698,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
         railsExportRequestIdRef.current += 1;
         railsFetchedGenerationKeyRef.current = null;
+        railsActiveGenerationKeyRef.current = null;
         setRailsSuccess(null);
         setRailsError(null);
     }, [isRailsExporting]);
@@ -1728,6 +1739,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
 
         const requestId = railsExportRequestIdRef.current + 1;
         railsExportRequestIdRef.current = requestId;
+        railsActiveGenerationKeyRef.current = generationKey;
         let cancelled = false;
         setIsRailsExporting(true);
 

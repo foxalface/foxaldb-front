@@ -1442,12 +1442,12 @@ export const gu: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        'આ નિકાસમાંથી 1 CHECK બંધન બાકાત રાખવામાં આવ્યું',
+                        'આ નિકાસમાંથી {{count}} CHECK બંધન બાકાત રાખવામાં આવ્યું',
                     trigger_aria_other:
                         'આ નિકાસમાંથી {{count}} CHECK બંધનો બાકાત રાખવામાં આવ્યા',
                 },
                 tooltip: {
-                    title_one: '1 CHECK બંધન બાકાત રાખવામાં આવ્યું',
+                    title_one: '{{count}} CHECK બંધન બાકાત રાખવામાં આવ્યું',
                     title_other: '{{count}} CHECK બંધનો બાકાત રાખવામાં આવ્યા',
                     excluded_field_one:
                         'આ બંધન ફિલ્ટર દ્વારા બાકાત રાખેલ ક્ષેત્રનો ઉપયોગ કરે છે.',

@@ -1469,23 +1469,41 @@ export const uk: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        '1 обмеження CHECK виключено з цього експорту',
+                        '{{count}} обмеження CHECK виключено з цього експорту',
+                    trigger_aria_few:
+                        '{{count}} обмеження CHECK виключено з цього експорту',
+                    trigger_aria_many:
+                        '{{count}} обмежень CHECK виключено з цього експорту',
                     trigger_aria_other:
                         '{{count}} обмежень CHECK виключено з цього експорту',
                 },
                 tooltip: {
-                    title_one: '1 обмеження CHECK виключено',
+                    title_one: '{{count}} обмеження CHECK виключено',
+                    title_few: '{{count}} обмеження CHECK виключено',
+                    title_many: '{{count}} обмежень CHECK виключено',
                     title_other: '{{count}} обмежень CHECK виключено',
                     excluded_field_one:
                         'Це обмеження використовує поле, виключене фільтром.',
+                    excluded_field_few:
+                        'Ці обмеження використовують поля, виключені фільтром.',
+                    excluded_field_many:
+                        'Ці обмеження використовують поля, виключені фільтром.',
                     excluded_field_other:
                         'Ці обмеження використовують поля, виключені фільтром.',
                     unverified_one:
                         'Не вдалося надійно визначити поля, які використовує це обмеження.',
+                    unverified_few:
+                        'Не вдалося надійно визначити поля, які використовують ці обмеження.',
+                    unverified_many:
+                        'Не вдалося надійно визначити поля, які використовують ці обмеження.',
                     unverified_other:
                         'Не вдалося надійно визначити поля, які використовують ці обмеження.',
                     invalid_expression_one:
                         'Не вдалося перевірити це обмеження.',
+                    invalid_expression_few:
+                        'Не вдалося перевірити ці обмеження.',
+                    invalid_expression_many:
+                        'Не вдалося перевірити ці обмеження.',
                     invalid_expression_other:
                         'Не вдалося перевірити ці обмеження.',
                     local_policy:
@@ -1500,6 +1518,8 @@ export const uk: LanguageTranslation = {
                 },
                 popover: {
                     title_one: 'Виключене обмеження CHECK ({{count}})',
+                    title_few: 'Виключені обмеження CHECK ({{count}})',
+                    title_many: 'Виключені обмеження CHECK ({{count}})',
                     title_other: 'Виключені обмеження CHECK ({{count}})',
                     close_aria: 'Закрити деталі виключень CHECK',
                 },

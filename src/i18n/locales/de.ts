@@ -1513,12 +1513,12 @@ export const de: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        '1 vom Export ausgeschlossene CHECK-Constraint',
+                        '{{count}} vom Export ausgeschlossene CHECK-Constraint',
                     trigger_aria_other:
                         '{{count}} vom Export ausgeschlossene CHECK-Constraints',
                 },
                 tooltip: {
-                    title_one: '1 CHECK-Constraint ausgeschlossen',
+                    title_one: '{{count}} CHECK-Constraint ausgeschlossen',
                     title_other: '{{count}} CHECK-Constraints ausgeschlossen',
                     excluded_field_one:
                         'Diese Constraint verwendet ein durch den Filter ausgeschlossenes Feld.',

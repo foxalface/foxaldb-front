@@ -1443,22 +1443,56 @@ export const ar: LanguageTranslation = {
             },
             check_omission: {
                 warning: {
-                    trigger_aria_one: 'قيد CHECK واحد مستبعد من هذا التصدير',
-                    trigger_aria_other:
+                    trigger_aria_zero:
+                        'لا توجد قيود CHECK مستبعدة من هذا التصدير',
+                    trigger_aria_one:
+                        '{{count}} قيد CHECK مستبعد من هذا التصدير',
+                    trigger_aria_two:
+                        'قيدا CHECK اثنان مستبعدان من هذا التصدير',
+                    trigger_aria_few:
                         '{{count}} قيود CHECK مستبعدة من هذا التصدير',
+                    trigger_aria_many:
+                        '{{count}} قيد CHECK مستبعد من هذا التصدير',
+                    trigger_aria_other:
+                        '{{count}} قيد CHECK مستبعد من هذا التصدير',
                 },
                 tooltip: {
-                    title_one: 'قيد CHECK واحد مستبعد',
-                    title_other: '{{count}} قيود CHECK مستبعدة',
+                    title_zero: 'لا توجد قيود CHECK مستبعدة',
+                    title_one: '{{count}} قيد CHECK مستبعد',
+                    title_two: 'قيدا CHECK اثنان مستبعدان',
+                    title_few: '{{count}} قيود CHECK مستبعدة',
+                    title_many: '{{count}} قيد CHECK مستبعد',
+                    title_other: '{{count}} قيد CHECK مستبعد',
+                    excluded_field_zero:
+                        'لا توجد قيود تستخدم حقولًا مستبعدة بواسطة الفلتر.',
                     excluded_field_one:
                         'يستخدم هذا القيد حقلاً مستبعدًا بواسطة الفلتر.',
+                    excluded_field_two:
+                        'يستخدم هذان القيدان حقولًا مستبعدة بواسطة الفلتر.',
+                    excluded_field_few:
+                        'تستخدم هذه القيود حقولًا مستبعدة بواسطة الفلتر.',
+                    excluded_field_many:
+                        'تستخدم هذه القيود حقولًا مستبعدة بواسطة الفلتر.',
                     excluded_field_other:
                         'تستخدم هذه القيود حقولًا مستبعدة بواسطة الفلتر.',
+                    unverified_zero:
+                        'لا توجد قيود تعذّر تحديد حقولها بشكل مؤكد.',
                     unverified_one:
                         'تعذّر تحديد الحقول المستخدمة في هذا القيد بشكل مؤكد.',
+                    unverified_two:
+                        'تعذّر تحديد الحقول المستخدمة في هذين القيدين بشكل مؤكد.',
+                    unverified_few:
+                        'تعذّر تحديد الحقول المستخدمة في هذه القيود بشكل مؤكد.',
+                    unverified_many:
+                        'تعذّر تحديد الحقول المستخدمة في هذه القيود بشكل مؤكد.',
                     unverified_other:
                         'تعذّر تحديد الحقول المستخدمة في هذه القيود بشكل مؤكد.',
+                    invalid_expression_zero:
+                        'لا توجد قيود تعذّر التحقق من صحتها.',
                     invalid_expression_one: 'تعذّر التحقق من صحة هذا القيد.',
+                    invalid_expression_two: 'تعذّر التحقق من صحة هذين القيدين.',
+                    invalid_expression_few: 'تعذّر التحقق من صحة هذه القيود.',
+                    invalid_expression_many: 'تعذّر التحقق من صحة هذه القيود.',
                     invalid_expression_other: 'تعذّر التحقق من صحة هذه القيود.',
                     local_policy:
                         'تحليل CHECK غير متاح للمخططات المحلية عند تصدير جداول جزئية.',
@@ -1470,8 +1504,12 @@ export const ar: LanguageTranslation = {
                     show_details: 'انقر للاطلاع على التفاصيل.',
                 },
                 popover: {
+                    title_zero: 'لا توجد قيود CHECK مستبعدة ({{count}})',
                     title_one: 'قيد CHECK مستبعد ({{count}})',
-                    title_other: 'قيود CHECK مستبعدة ({{count}})',
+                    title_two: 'قيدا CHECK مستبعدان ({{count}})',
+                    title_few: 'قيود CHECK مستبعدة ({{count}})',
+                    title_many: 'قيد CHECK مستبعد ({{count}})',
+                    title_other: 'قيد CHECK مستبعد ({{count}})',
                     close_aria: 'إغلاق تفاصيل استبعاد CHECK',
                 },
                 detail: {

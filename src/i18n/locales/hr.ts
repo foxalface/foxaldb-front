@@ -1474,23 +1474,32 @@ export const hr: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        '1 CHECK ograničenje isključeno iz ovog izvoza',
-                    trigger_aria_other:
+                        '{{count}} CHECK ograničenje isključeno iz ovog izvoza',
+                    trigger_aria_few:
                         '{{count}} CHECK ograničenja isključena iz ovog izvoza',
+                    trigger_aria_other:
+                        '{{count}} CHECK ograničenja isključeno iz ovog izvoza',
                 },
                 tooltip: {
-                    title_one: '1 CHECK ograničenje isključeno',
-                    title_other: '{{count}} CHECK ograničenja isključena',
+                    title_one: '{{count}} CHECK ograničenje isključeno',
+                    title_few: '{{count}} CHECK ograničenja isključena',
+                    title_other: '{{count}} CHECK ograničenja isključeno',
                     excluded_field_one:
                         'Ovo ograničenje koristi polje isključeno filtrom.',
+                    excluded_field_few:
+                        'Ova ograničenja koriste polja isključena filtrom.',
                     excluded_field_other:
                         'Ova ograničenja koriste polja isključena filtrom.',
                     unverified_one:
                         'Polja koja koristi ovo ograničenje nisu se mogla pouzdano utvrditi.',
+                    unverified_few:
+                        'Polja koja koriste ova ograničenja nisu se mogla pouzdano utvrditi.',
                     unverified_other:
                         'Polja koja koriste ova ograničenja nisu se mogla pouzdano utvrditi.',
                     invalid_expression_one:
                         'Ovo ograničenje nije bilo moguće provjeriti.',
+                    invalid_expression_few:
+                        'Ova ograničenja nije bilo moguće provjeriti.',
                     invalid_expression_other:
                         'Ova ograničenja nije bilo moguće provjeriti.',
                     local_policy:
@@ -1505,6 +1514,7 @@ export const hr: LanguageTranslation = {
                 },
                 popover: {
                     title_one: 'Isključeno CHECK ograničenje ({{count}})',
+                    title_few: 'Isključena CHECK ograničenja ({{count}})',
                     title_other: 'Isključena CHECK ograničenja ({{count}})',
                     close_aria: 'Zatvori detalje isključenja CHECK-a',
                 },

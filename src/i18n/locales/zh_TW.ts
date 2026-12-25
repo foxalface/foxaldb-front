@@ -1368,12 +1368,13 @@ export const zh_TW: LanguageTranslation = {
             },
             check_omission: {
                 warning: {
-                    trigger_aria_one: '1 條 CHECK 條件約束未包含在此匯出中',
+                    trigger_aria_one:
+                        '{{count}} 條 CHECK 條件約束未包含在此匯出中',
                     trigger_aria_other:
                         '{{count}} 條 CHECK 條件約束未包含在此匯出中',
                 },
                 tooltip: {
-                    title_one: '1 條 CHECK 條件約束已排除',
+                    title_one: '{{count}} 條 CHECK 條件約束已排除',
                     title_other: '{{count}} 條 CHECK 條件約束已排除',
                     excluded_field_one: '此條件約束使用了被篩選排除的欄位。',
                     excluded_field_other:

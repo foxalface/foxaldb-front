@@ -1472,12 +1472,12 @@ export const id_ID: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        '1 batasan CHECK dikecualikan dari ekspor ini',
+                        '{{count}} batasan CHECK dikecualikan dari ekspor ini',
                     trigger_aria_other:
                         '{{count}} batasan CHECK dikecualikan dari ekspor ini',
                 },
                 tooltip: {
-                    title_one: '1 batasan CHECK dikecualikan',
+                    title_one: '{{count}} batasan CHECK dikecualikan',
                     title_other: '{{count}} batasan CHECK dikecualikan',
                     excluded_field_one:
                         'Batasan ini memakai kolom yang dikecualikan oleh filter.',

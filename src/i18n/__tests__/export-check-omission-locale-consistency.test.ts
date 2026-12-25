@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { i18n, initI18n } from '@/i18n/i18n';
 import { ar } from '@/i18n/locales/ar';
 import { bn } from '@/i18n/locales/bn';
 import { de } from '@/i18n/locales/de';
@@ -136,8 +137,9 @@ describe('export CHECK omission locale consistency', () => {
         'The dependencies of this constraint could not be determined.',
         'This constraint could not be verified for this export.',
         'This constraint could not be analyzed because the diagram exceeded analysis limits.',
-        '1 CHECK constraint excluded from this export',
+        '{{count}} CHECK constraint excluded from this export',
         '{{count}} CHECK constraints excluded from this export',
+        '1 CHECK constraint excluded from this export',
     ] as const;
 
     it('does not keep wholesale English CHECK omission strings in non-English locales', () => {
@@ -153,6 +155,81 @@ describe('export CHECK omission locale consistency', () => {
                 expect(localized, `${code} copied English at ${path}`).not.toBe(
                     english
                 );
+            }
+        }
+    });
+
+    const extraPluralLeaves: Record<string, readonly string[]> = {
+        ar: [
+            'export_wizard.check_omission.warning.trigger_aria_zero',
+            'export_wizard.check_omission.warning.trigger_aria_two',
+            'export_wizard.check_omission.warning.trigger_aria_few',
+            'export_wizard.check_omission.warning.trigger_aria_many',
+            'export_wizard.check_omission.tooltip.title_zero',
+            'export_wizard.check_omission.tooltip.title_two',
+            'export_wizard.check_omission.tooltip.title_few',
+            'export_wizard.check_omission.tooltip.title_many',
+            'export_wizard.check_omission.tooltip.excluded_field_zero',
+            'export_wizard.check_omission.tooltip.excluded_field_two',
+            'export_wizard.check_omission.tooltip.excluded_field_few',
+            'export_wizard.check_omission.tooltip.excluded_field_many',
+            'export_wizard.check_omission.tooltip.unverified_zero',
+            'export_wizard.check_omission.tooltip.unverified_two',
+            'export_wizard.check_omission.tooltip.unverified_few',
+            'export_wizard.check_omission.tooltip.unverified_many',
+            'export_wizard.check_omission.tooltip.invalid_expression_zero',
+            'export_wizard.check_omission.tooltip.invalid_expression_two',
+            'export_wizard.check_omission.tooltip.invalid_expression_few',
+            'export_wizard.check_omission.tooltip.invalid_expression_many',
+            'export_wizard.check_omission.popover.title_zero',
+            'export_wizard.check_omission.popover.title_two',
+            'export_wizard.check_omission.popover.title_few',
+            'export_wizard.check_omission.popover.title_many',
+        ],
+        ru: [
+            'export_wizard.check_omission.warning.trigger_aria_few',
+            'export_wizard.check_omission.warning.trigger_aria_many',
+            'export_wizard.check_omission.tooltip.title_few',
+            'export_wizard.check_omission.tooltip.title_many',
+            'export_wizard.check_omission.tooltip.excluded_field_few',
+            'export_wizard.check_omission.tooltip.excluded_field_many',
+            'export_wizard.check_omission.tooltip.unverified_few',
+            'export_wizard.check_omission.tooltip.unverified_many',
+            'export_wizard.check_omission.tooltip.invalid_expression_few',
+            'export_wizard.check_omission.tooltip.invalid_expression_many',
+            'export_wizard.check_omission.popover.title_few',
+            'export_wizard.check_omission.popover.title_many',
+        ],
+        uk: [
+            'export_wizard.check_omission.warning.trigger_aria_few',
+            'export_wizard.check_omission.warning.trigger_aria_many',
+            'export_wizard.check_omission.tooltip.title_few',
+            'export_wizard.check_omission.tooltip.title_many',
+            'export_wizard.check_omission.tooltip.excluded_field_few',
+            'export_wizard.check_omission.tooltip.excluded_field_many',
+            'export_wizard.check_omission.tooltip.unverified_few',
+            'export_wizard.check_omission.tooltip.unverified_many',
+            'export_wizard.check_omission.tooltip.invalid_expression_few',
+            'export_wizard.check_omission.tooltip.invalid_expression_many',
+            'export_wizard.check_omission.popover.title_few',
+            'export_wizard.check_omission.popover.title_many',
+        ],
+        hr: [
+            'export_wizard.check_omission.warning.trigger_aria_few',
+            'export_wizard.check_omission.tooltip.title_few',
+            'export_wizard.check_omission.tooltip.excluded_field_few',
+            'export_wizard.check_omission.tooltip.unverified_few',
+            'export_wizard.check_omission.tooltip.invalid_expression_few',
+            'export_wizard.check_omission.popover.title_few',
+        ],
+    };
+
+    it('includes locale-specific CHECK omission plural forms', () => {
+        for (const { code, bundle } of locales) {
+            for (const path of extraPluralLeaves[code] ?? []) {
+                const value = getValue(bundle.translation, path);
+                expect(typeof value, `${code} missing ${path}`).toBe('string');
+                expect((value as string).trim().length).toBeGreaterThan(0);
             }
         }
     });
@@ -173,5 +250,74 @@ describe('export CHECK omission locale consistency', () => {
                 ).toBe(false);
             }
         }
+    });
+
+    describe('production i18next CHECK omission plurals', () => {
+        beforeAll(async () => {
+            await initI18n();
+        });
+
+        afterAll(async () => {
+            await i18n.changeLanguage('en');
+        });
+
+        const counts = [0, 1, 2, 3, 5, 11, 21, 22, 100, 125] as const;
+
+        it('resolves English one/other forms through i18next', async () => {
+            await i18n.changeLanguage('en');
+
+            expect(
+                i18n.t('export_wizard.check_omission.warning.trigger_aria', {
+                    count: 1,
+                })
+            ).toBe('1 CHECK constraint excluded from this export');
+            expect(
+                i18n.t('export_wizard.check_omission.warning.trigger_aria', {
+                    count: 2,
+                })
+            ).toBe('2 CHECK constraints excluded from this export');
+        });
+
+        it('resolves Arabic and Slavic plural categories for representative counts', async () => {
+            for (const language of ['ar', 'ru', 'uk', 'hr'] as const) {
+                await i18n.changeLanguage(language);
+
+                for (const count of counts) {
+                    const label = i18n.t(
+                        'export_wizard.check_omission.warning.trigger_aria',
+                        { count }
+                    );
+
+                    expect(label, `${language} count ${count}`).not.toMatch(
+                        /^export_wizard\./
+                    );
+                    expect(label.length).toBeGreaterThan(0);
+                }
+            }
+
+            await i18n.changeLanguage('ru');
+            expect(
+                i18n.t('export_wizard.check_omission.popover.title', {
+                    count: 2,
+                })
+            ).toContain('ограничения');
+            expect(
+                i18n.t('export_wizard.check_omission.popover.title', {
+                    count: 5,
+                })
+            ).toContain('ограничен');
+            expect(
+                i18n.t('export_wizard.check_omission.popover.title', {
+                    count: 21,
+                })
+            ).toContain('ограничение');
+
+            await i18n.changeLanguage('ar');
+            expect(
+                i18n.t('export_wizard.check_omission.popover.title', {
+                    count: 2,
+                })
+            ).toContain('قيدا');
+        });
     });
 });

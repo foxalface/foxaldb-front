@@ -1491,12 +1491,12 @@ export const es: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        '1 restricción CHECK excluida de esta exportación',
+                        '{{count}} restricción CHECK excluida de esta exportación',
                     trigger_aria_other:
                         '{{count}} restricciones CHECK excluidas de esta exportación',
                 },
                 tooltip: {
-                    title_one: '1 restricción CHECK excluida',
+                    title_one: '{{count}} restricción CHECK excluida',
                     title_other: '{{count}} restricciones CHECK excluidas',
                     excluded_field_one:
                         'Esta restricción usa un campo excluido por el filtro.',

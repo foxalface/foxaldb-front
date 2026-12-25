@@ -97,6 +97,9 @@ describe('buildExportCheckOmissionPresentation', () => {
         expect(
             presentation?.details.some((detail) => detail.scope === 'field')
         ).toBe(true);
+        expect(
+            presentation?.details.some((detail) => detail.scope === 'table')
+        ).toBe(true);
     });
 
     it('A. unsupported targets return null', () => {

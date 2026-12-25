@@ -1456,12 +1456,12 @@ export const hi: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        'इस निर्यात से 1 CHECK बाध्यता बाहर रखी गई',
+                        'इस निर्यात से {{count}} CHECK बाध्यता बाहर रखी गई',
                     trigger_aria_other:
                         'इस निर्यात से {{count}} CHECK बाध्यताएँ बाहर रखी गईं',
                 },
                 tooltip: {
-                    title_one: '1 CHECK बाध्यता बाहर रखी गई',
+                    title_one: '{{count}} CHECK बाध्यता बाहर रखी गई',
                     title_other: '{{count}} CHECK बाध्यताएँ बाहर रखी गईं',
                     excluded_field_one:
                         'यह बाध्यता फ़िल्टर द्वारा बाहर रखे गए क्षेत्र का उपयोग करती है।',

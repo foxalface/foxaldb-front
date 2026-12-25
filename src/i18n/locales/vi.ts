@@ -1457,12 +1457,12 @@ export const vi: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        '1 ràng buộc CHECK bị loại khỏi lần xuất này',
+                        '{{count}} ràng buộc CHECK bị loại khỏi lần xuất này',
                     trigger_aria_other:
                         '{{count}} ràng buộc CHECK bị loại khỏi lần xuất này',
                 },
                 tooltip: {
-                    title_one: '1 ràng buộc CHECK bị loại',
+                    title_one: '{{count}} ràng buộc CHECK bị loại',
                     title_other: '{{count}} ràng buộc CHECK bị loại',
                     excluded_field_one:
                         'Ràng buộc này dùng một trường bị bộ lọc loại.',

@@ -1493,12 +1493,12 @@ export const ja: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        'このエクスポートから除外された CHECK 制約が 1 件あります',
+                        'このエクスポートから除外された CHECK 制約が {{count}} 件あります',
                     trigger_aria_other:
                         'このエクスポートから除外された CHECK 制約が {{count}} 件あります',
                 },
                 tooltip: {
-                    title_one: '除外された CHECK 制約が 1 件',
+                    title_one: '除外された CHECK 制約が {{count}} 件',
                     title_other: '除外された CHECK 制約が {{count}} 件',
                     excluded_field_one:
                         'この制約は、フィルターで除外されたフィールドを使用しています。',

@@ -122,4 +122,28 @@ describe('CHECK occurrence ID allocation', () => {
             checkAnalysisFingerprintHex(diagram)
         );
     });
+
+    it('keeps generated occurrence ids within the backend 255-byte cap', () => {
+        const longId = 'x'.repeat(250);
+        const allocate = createTableOccurrenceIdAllocator();
+        const table = tableShell({
+            id: 't-long',
+            checkConstraints: [
+                { id: longId, expression: 'a > 0', createdAt: 1 },
+                { id: longId, expression: 'b > 0', createdAt: 1 },
+            ],
+        });
+
+        const ids = listTableCheckOccurrences(table, allocate).map(
+            (entry) => entry.occurrenceId
+        );
+        const encoder = new TextEncoder();
+
+        expect(ids).toHaveLength(2);
+        expect(new Set(ids).size).toBe(2);
+        for (const id of ids) {
+            expect(encoder.encode(id).length).toBeLessThanOrEqual(255);
+        }
+        expect(ids[1]?.startsWith('__foxaldb:')).toBe(true);
+    });
 });

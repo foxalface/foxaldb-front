@@ -1468,23 +1468,41 @@ export const ru: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        '1 ограничение CHECK исключено из этого экспорта',
+                        '{{count}} ограничение CHECK исключено из этого экспорта',
+                    trigger_aria_few:
+                        '{{count}} ограничения CHECK исключены из этого экспорта',
+                    trigger_aria_many:
+                        '{{count}} ограничений CHECK исключено из этого экспорта',
                     trigger_aria_other:
                         '{{count}} ограничений CHECK исключено из этого экспорта',
                 },
                 tooltip: {
-                    title_one: '1 ограничение CHECK исключено',
+                    title_one: '{{count}} ограничение CHECK исключено',
+                    title_few: '{{count}} ограничения CHECK исключены',
+                    title_many: '{{count}} ограничений CHECK исключено',
                     title_other: '{{count}} ограничений CHECK исключено',
                     excluded_field_one:
                         'Это ограничение использует поле, исключённое фильтром.',
+                    excluded_field_few:
+                        'Эти ограничения используют поля, исключённые фильтром.',
+                    excluded_field_many:
+                        'Эти ограничения используют поля, исключённые фильтром.',
                     excluded_field_other:
                         'Эти ограничения используют поля, исключённые фильтром.',
                     unverified_one:
                         'Не удалось надёжно определить поля, используемые этим ограничением.',
+                    unverified_few:
+                        'Не удалось надёжно определить поля, используемые этими ограничениями.',
+                    unverified_many:
+                        'Не удалось надёжно определить поля, используемые этими ограничениями.',
                     unverified_other:
                         'Не удалось надёжно определить поля, используемые этими ограничениями.',
                     invalid_expression_one:
                         'Не удалось проверить это ограничение.',
+                    invalid_expression_few:
+                        'Не удалось проверить эти ограничения.',
+                    invalid_expression_many:
+                        'Не удалось проверить эти ограничения.',
                     invalid_expression_other:
                         'Не удалось проверить эти ограничения.',
                     local_policy:
@@ -1499,6 +1517,8 @@ export const ru: LanguageTranslation = {
                 },
                 popover: {
                     title_one: 'Исключённое ограничение CHECK ({{count}})',
+                    title_few: 'Исключённые ограничения CHECK ({{count}})',
+                    title_many: 'Исключённых ограничений CHECK ({{count}})',
                     title_other: 'Исключённые ограничения CHECK ({{count}})',
                     close_aria: 'Закрыть сведения об исключённых CHECK',
                 },

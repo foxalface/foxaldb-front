@@ -1468,12 +1468,12 @@ export const te: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        'ఈ ఎగుమతి నుండి 1 CHECK నియమం తొలగించబడింది',
+                        'ఈ ఎగుమతి నుండి {{count}} CHECK నియమం తొలగించబడింది',
                     trigger_aria_other:
                         'ఈ ఎగుమతి నుండి {{count}} CHECK నియమాలు తొలగించబడ్డాయి',
                 },
                 tooltip: {
-                    title_one: '1 CHECK నియమం తొలగించబడింది',
+                    title_one: '{{count}} CHECK నియమం తొలగించబడింది',
                     title_other: '{{count}} CHECK నియమాలు తొలగించబడ్డాయి',
                     excluded_field_one:
                         'ఈ నియమం ఫిల్టర్ తొలగించిన ఫీల్డ్‌ను ఉపయోగిస్తుంది.',

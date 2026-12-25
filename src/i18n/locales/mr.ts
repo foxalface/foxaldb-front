@@ -1452,12 +1452,13 @@ export const mr: LanguageTranslation = {
             },
             check_omission: {
                 warning: {
-                    trigger_aria_one: 'या निर्यातातून 1 CHECK मर्यादा वगळली',
+                    trigger_aria_one:
+                        'या निर्यातातून {{count}} CHECK मर्यादा वगळली',
                     trigger_aria_other:
                         'या निर्यातातून {{count}} CHECK मर्यादा वगळल्या',
                 },
                 tooltip: {
-                    title_one: '1 CHECK मर्यादा वगळली',
+                    title_one: '{{count}} CHECK मर्यादा वगळली',
                     title_other: '{{count}} CHECK मर्यादा वगळल्या',
                     excluded_field_one:
                         'ही मर्यादा फिल्टरने वगळलेल्या फील्डचा वापर करते.',

@@ -1467,12 +1467,12 @@ export const ko_KR: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        '이 내보내기에서 제외된 CHECK 제약이 1개 있습니다',
+                        '이 내보내기에서 제외된 CHECK 제약이 {{count}}개 있습니다',
                     trigger_aria_other:
                         '이 내보내기에서 제외된 CHECK 제약이 {{count}}개 있습니다',
                 },
                 tooltip: {
-                    title_one: '제외된 CHECK 제약 1개',
+                    title_one: '제외된 CHECK 제약 {{count}}개',
                     title_other: '제외된 CHECK 제약 {{count}}개',
                     excluded_field_one:
                         '이 제약은 필터로 제외된 필드를 사용합니다.',

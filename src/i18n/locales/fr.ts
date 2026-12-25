@@ -1504,12 +1504,13 @@ export const fr: LanguageTranslation = {
             },
             check_omission: {
                 warning: {
-                    trigger_aria_one: '1 contrainte CHECK exclue de cet export',
+                    trigger_aria_one:
+                        '{{count}} contrainte CHECK exclue de cet export',
                     trigger_aria_other:
                         '{{count}} contraintes CHECK exclues de cet export',
                 },
                 tooltip: {
-                    title_one: '1 contrainte CHECK exclue',
+                    title_one: '{{count}} contrainte CHECK exclue',
                     title_other: '{{count}} contraintes CHECK exclues',
                     excluded_field_one:
                         'Cette contrainte utilise un champ exclu par le filtre.',

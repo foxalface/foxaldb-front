@@ -1460,12 +1460,12 @@ export const en = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        '1 CHECK constraint excluded from this export',
+                        '{{count}} CHECK constraint excluded from this export',
                     trigger_aria_other:
                         '{{count}} CHECK constraints excluded from this export',
                 },
                 tooltip: {
-                    title_one: '1 CHECK constraint excluded',
+                    title_one: '{{count}} CHECK constraint excluded',
                     title_other: '{{count}} CHECK constraints excluded',
                     excluded_field_one:
                         'This constraint uses a field excluded by the filter.',

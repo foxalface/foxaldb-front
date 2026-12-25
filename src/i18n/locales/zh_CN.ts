@@ -1368,12 +1368,12 @@ export const zh_CN: LanguageTranslation = {
             },
             check_omission: {
                 warning: {
-                    trigger_aria_one: '1 条 CHECK 约束未包含在此导出中',
+                    trigger_aria_one: '{{count}} 条 CHECK 约束未包含在此导出中',
                     trigger_aria_other:
                         '{{count}} 条 CHECK 约束未包含在此导出中',
                 },
                 tooltip: {
-                    title_one: '1 条 CHECK 约束已排除',
+                    title_one: '{{count}} 条 CHECK 约束已排除',
                     title_other: '{{count}} 条 CHECK 约束已排除',
                     excluded_field_one: '此约束使用了被筛选排除的字段。',
                     excluded_field_other: '这些约束使用了被筛选排除的字段。',

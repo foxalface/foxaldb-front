@@ -1446,12 +1446,12 @@ export const tr: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        'Bu dışa aktarmadan 1 CHECK kısıtı hariç tutuldu',
+                        'Bu dışa aktarmadan {{count}} CHECK kısıtı hariç tutuldu',
                     trigger_aria_other:
                         'Bu dışa aktarmadan {{count}} CHECK kısıtı hariç tutuldu',
                 },
                 tooltip: {
-                    title_one: '1 CHECK kısıtı hariç tutuldu',
+                    title_one: '{{count}} CHECK kısıtı hariç tutuldu',
                     title_other: '{{count}} CHECK kısıtı hariç tutuldu',
                     excluded_field_one:
                         'Bu kısıt, filtre tarafından hariç tutulan bir alan kullanıyor.',

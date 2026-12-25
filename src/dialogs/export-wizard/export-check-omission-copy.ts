@@ -18,24 +18,17 @@ const plural = (
 export const checkOmissionTriggerAriaLabel = (
     t: TFunction,
     count: number
-): string =>
-    plural(
-        t,
-        count === 1 ? 'warning.trigger_aria_one' : 'warning.trigger_aria_other',
-        count
-    );
+): string => plural(t, 'warning.trigger_aria', count);
 
 export const checkOmissionTooltipTitle = (
     t: TFunction,
     count: number
-): string =>
-    plural(t, count === 1 ? 'tooltip.title_one' : 'tooltip.title_other', count);
+): string => plural(t, 'tooltip.title', count);
 
 export const checkOmissionPopoverTitle = (
     t: TFunction,
     count: number
-): string =>
-    plural(t, count === 1 ? 'popover.title_one' : 'popover.title_other', count);
+): string => plural(t, 'popover.title', count);
 
 const bucketMessage = (
     t: TFunction,
@@ -48,29 +41,11 @@ const bucketMessage = (
 
     switch (bucket) {
         case 'excluded_field':
-            return plural(
-                t,
-                count === 1
-                    ? 'tooltip.excluded_field_one'
-                    : 'tooltip.excluded_field_other',
-                count
-            );
+            return plural(t, 'tooltip.excluded_field', count);
         case 'unverified':
-            return plural(
-                t,
-                count === 1
-                    ? 'tooltip.unverified_one'
-                    : 'tooltip.unverified_other',
-                count
-            );
+            return plural(t, 'tooltip.unverified', count);
         case 'invalid_expression':
-            return plural(
-                t,
-                count === 1
-                    ? 'tooltip.invalid_expression_one'
-                    : 'tooltip.invalid_expression_other',
-                count
-            );
+            return plural(t, 'tooltip.invalid_expression', count);
         case 'unsupported_dialect':
             return t(`${I18N_PREFIX}.tooltip.unsupported_dialect`);
         case 'resource_limit':

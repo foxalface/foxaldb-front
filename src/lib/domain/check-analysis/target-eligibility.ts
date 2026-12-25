@@ -13,6 +13,8 @@ import {
 const TARGET_EMITS_TABLE_CHECKS: ReadonlySet<ExportTargetId> = new Set([
     'sql',
     'dbml',
+    'diagram_json',
+    'rails',
 ]);
 
 const TARGET_EMITS_FIELD_CHECKS: ReadonlySet<ExportTargetId> = new Set([

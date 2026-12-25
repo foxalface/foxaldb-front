@@ -1,3 +1,5 @@
+import { sha256HexFromBytes } from '@/lib/utils/sha256-pure';
+
 import type { DBTable } from '../db-table';
 import type { Diagram } from '../diagram';
 import type {
@@ -9,6 +11,20 @@ import type {
 
 const GENERATED_PREFIX = '__foxaldb:';
 const DUPLICATE_PREFIX = '__foxaldb:dup:';
+const HASHED_PREFIX = '__foxaldb:h:';
+/** Matches backend `AnalyzeDiagramChecksRequest` identifier byte cap. */
+export const CHECK_ANALYSIS_MAX_IDENTIFIER_BYTES = 255;
+
+const identifierByteLength = (value: string): number =>
+    new TextEncoder().encode(value).length;
+
+const hashedOccurrenceId = (value: string): string =>
+    `${HASHED_PREFIX}${sha256HexFromBytes(new TextEncoder().encode(value))}`;
+
+const fitOccurrenceId = (value: string): string =>
+    identifierByteLength(value) <= CHECK_ANALYSIS_MAX_IDENTIFIER_BYTES
+        ? value
+        : hashedOccurrenceId(value);
 
 export type OccurrenceIdAllocate = (baseId: string) => string;
 
@@ -16,16 +32,20 @@ export const createTableOccurrenceIdAllocator = (): OccurrenceIdAllocate => {
     const used = new Set<string>();
 
     return (desiredId: string): string => {
-        if (!used.has(desiredId)) {
-            used.add(desiredId);
+        const fittedDesired = fitOccurrenceId(desiredId);
 
-            return desiredId;
+        if (!used.has(fittedDesired)) {
+            used.add(fittedDesired);
+
+            return fittedDesired;
         }
 
         let counter = 2;
 
         while (true) {
-            const candidate = `${DUPLICATE_PREFIX}${counter}\u001f${desiredId}`;
+            const candidate = fitOccurrenceId(
+                `${DUPLICATE_PREFIX}${counter}\u001f${desiredId}`
+            );
 
             if (!used.has(candidate)) {
                 used.add(candidate);

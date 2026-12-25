@@ -1458,12 +1458,12 @@ export const bn: LanguageTranslation = {
             check_omission: {
                 warning: {
                     trigger_aria_one:
-                        'এই রপ্তানি থেকে ১টি CHECK সীমাবদ্ধতা বাদ দেওয়া হয়েছে',
+                        'এই রপ্তানি থেকে {{count}}টি CHECK সীমাবদ্ধতা বাদ দেওয়া হয়েছে',
                     trigger_aria_other:
                         'এই রপ্তানি থেকে {{count}}টি CHECK সীমাবদ্ধতা বাদ দেওয়া হয়েছে',
                 },
                 tooltip: {
-                    title_one: '১টি CHECK সীমাবদ্ধতা বাদ দেওয়া হয়েছে',
+                    title_one: '{{count}}টি CHECK সীমাবদ্ধতা বাদ দেওয়া হয়েছে',
                     title_other:
                         '{{count}}টি CHECK সীমাবদ্ধতা বাদ দেওয়া হয়েছে',
                     excluded_field_one:

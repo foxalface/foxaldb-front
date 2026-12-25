@@ -523,6 +523,54 @@ describe('CHECK-aware structural projection (products fixture)', () => {
 });
 
 describe('exportRequiresCheckAnalysis', () => {
+    it('requires analysis for partial JSON and Rails exports with table CHECKs only', () => {
+        const diagram = buildProductsExportDiagram();
+        const products = diagram.tables?.find(
+            (table) => table.id === PRODUCTS_TABLE_ID
+        );
+
+        if (products) {
+            products.fields = products.fields.map((field) => ({
+                ...field,
+                check: undefined,
+            }));
+        }
+
+        const evaluation = evaluateFilterExpression(
+            diagram,
+            fieldNamesFilter('id', 'price')
+        );
+
+        expect(evaluation.status).toBe('ok');
+        if (evaluation.status !== 'ok') {
+            return;
+        }
+
+        const inclusion = buildExportInclusion(
+            diagram,
+            evaluation.evaluation.direct
+        );
+
+        expect(
+            exportRequiresCheckAnalysis({
+                diagram,
+                target: 'diagram_json',
+                filterActive: true,
+                exportBlocked: false,
+                inclusion,
+            })
+        ).toBe(true);
+        expect(
+            exportRequiresCheckAnalysis({
+                diagram,
+                target: 'rails',
+                filterActive: true,
+                exportBlocked: false,
+                inclusion,
+            })
+        ).toBe(true);
+    });
+
     it('requires analysis for partial JSON export with field CHECKs', () => {
         const diagram = buildProductsExportDiagram();
         const evaluation = evaluateFilterExpression(
