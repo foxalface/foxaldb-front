@@ -12,6 +12,11 @@ import {
     type FilterGroup,
     type NameFilterCondition,
 } from '@/lib/domain/filter-expression';
+import {
+    buildProductsExportDiagram,
+    FIELD_IDS,
+    PRODUCTS_TABLE_ID,
+} from '@/lib/domain/check-analysis/__tests__/products-export-fixture';
 
 describe('export-filter-selection', () => {
     it('blocks custom selection without active conditions', () => {
@@ -84,5 +89,50 @@ describe('export-filter-selection', () => {
         });
 
         expect(a.generationKey).toBe(b.generationKey);
+    });
+
+    it('J. conservatively clears dangling field CHECKs on partial export without session analysis', () => {
+        const diagram = buildProductsExportDiagram();
+        const expression = createFilterGroup(
+            'or',
+            [
+                {
+                    kind: 'condition',
+                    id: 'field-id',
+                    target: 'field',
+                    property: 'name',
+                    operator: 'is',
+                    value: 'id',
+                },
+                {
+                    kind: 'condition',
+                    id: 'field-discount',
+                    target: 'field',
+                    property: 'name',
+                    operator: 'is',
+                    value: 'discount',
+                },
+            ],
+            'partial-products'
+        );
+
+        const result = resolveExportFilterProjection({
+            selection: { kind: 'custom', expression },
+            diagram,
+            editorExpression: emptyFilterGroup(),
+            editorPreservesReferences: false,
+            savedFilters: [],
+        });
+
+        expect(result.exportBlocked).toBe(false);
+        const products = result.structuralExportDiagram?.tables?.find(
+            (table) => table.id === PRODUCTS_TABLE_ID
+        );
+        const discount = products?.fields.find(
+            (field) => field.id === FIELD_IDS.productsDiscount
+        );
+
+        expect(discount?.check).toBeNull();
+        expect(products?.checkConstraints).toBeUndefined();
     });
 });

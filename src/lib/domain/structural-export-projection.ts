@@ -10,10 +10,15 @@ import {
     filterNormalizationScopeFromDiagram,
     hasActiveFilter,
 } from './filter-expression';
-import {
-    buildExportInclusion,
-    indexesForIncludedFields,
-} from './filter-inclusion';
+import { buildExportInclusion } from './filter-inclusion';
+import { resolveCheckAnalysisForProjection } from './check-analysis/projection-input';
+import { projectTableWithCheckPolicy } from './check-analysis/projection-policy';
+import type {
+    CheckProjectionOmission,
+    StructuralExportProjectionOptions,
+} from './check-analysis/types';
+
+export type { StructuralExportProjectionOptions };
 
 const customTypeReferencedByField = (
     customType: DBCustomType,
@@ -109,24 +114,12 @@ export const requiredCustomTypes = (
     return customTypes.filter((customType) => kept.has(customType.id));
 };
 
-const projectTable = (
-    table: DBTable,
-    fieldIds: ReadonlySet<string>,
-    completeness: 'complete' | 'minimal'
-): DBTable => {
-    const fields = table.fields.filter((field) => fieldIds.has(field.id));
-
-    return {
-        ...table,
-        fields,
-        indexes: indexesForIncludedFields(table.indexes, fieldIds),
-        checkConstraints:
-            completeness === 'complete' ? table.checkConstraints : undefined,
-    };
-};
-
 export type StructuralExportProjection =
-    | { readonly status: 'ready'; readonly diagram: Diagram }
+    | {
+          readonly status: 'ready';
+          readonly diagram: Diagram;
+          readonly checkOmissions?: readonly CheckProjectionOmission[];
+      }
     | { readonly status: 'too_complex' }
     | { readonly status: 'invalid_references' };
 
@@ -139,7 +132,7 @@ export type StructuralExportProjection =
 export const projectStructuralExport = (
     diagram: Diagram,
     expression: FilterGroup | null,
-    options?: { readonly rejectMissingReferences?: boolean }
+    options?: StructuralExportProjectionOptions
 ): StructuralExportProjection => {
     if (!expression || !hasActiveFilter(expression)) {
         return { status: 'ready', diagram };
@@ -171,6 +164,11 @@ export const projectStructuralExport = (
     const includedTables = new Map(
         inclusion.tables.map((table) => [table.tableId, table])
     );
+    const resolvedCheckAnalysis = resolveCheckAnalysisForProjection(
+        diagram,
+        options?.checkAnalysis
+    );
+    const checkOmissions: CheckProjectionOmission[] = [];
     const tables = (diagram.tables ?? [])
         .filter((table) => includedTables.has(table.id))
         .map((table) => {
@@ -180,11 +178,15 @@ export const projectStructuralExport = (
                 return table;
             }
 
-            return projectTable(
+            const projected = projectTableWithCheckPolicy(
                 table,
                 included.fieldIds,
-                included.completeness
+                included.completeness,
+                resolvedCheckAnalysis
             );
+            checkOmissions.push(...projected.omissions);
+
+            return projected.table;
         });
     const includedTableIds = new Set(tables.map((table) => table.id));
     const relationships = (diagram.relationships ?? []).filter(
@@ -230,5 +232,6 @@ export const projectStructuralExport = (
             dependencies,
             customTypes,
         }),
+        checkOmissions,
     };
 };
