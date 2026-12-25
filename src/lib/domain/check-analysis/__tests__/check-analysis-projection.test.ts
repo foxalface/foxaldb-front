@@ -613,30 +613,33 @@ describe('exportRequiresCheckAnalysis', () => {
         ).toBe(false);
     });
 
-    it('does not require analysis for Laravel exports', () => {
-        const diagram = buildProductsExportDiagram();
-        const evaluation = evaluateFilterExpression(
-            diagram,
-            fieldNamesFilter('id', 'discount')
-        );
-
-        if (evaluation.status !== 'ok') {
-            return;
-        }
-
-        const inclusion = buildExportInclusion(
-            diagram,
-            evaluation.evaluation.direct
-        );
-
-        expect(
-            exportRequiresCheckAnalysis({
+    it.each(['laravel', 'prisma', 'django', 'drizzle', 'ef_core'] as const)(
+        'does not require analysis for %s exports',
+        (target) => {
+            const diagram = buildProductsExportDiagram();
+            const evaluation = evaluateFilterExpression(
                 diagram,
-                target: 'laravel',
-                filterActive: true,
-                exportBlocked: false,
-                inclusion,
-            })
-        ).toBe(false);
-    });
+                fieldNamesFilter('id', 'discount')
+            );
+
+            if (evaluation.status !== 'ok') {
+                return;
+            }
+
+            const inclusion = buildExportInclusion(
+                diagram,
+                evaluation.evaluation.direct
+            );
+
+            expect(
+                exportRequiresCheckAnalysis({
+                    diagram,
+                    target,
+                    filterActive: true,
+                    exportBlocked: false,
+                    inclusion,
+                })
+            ).toBe(false);
+        }
+    );
 });

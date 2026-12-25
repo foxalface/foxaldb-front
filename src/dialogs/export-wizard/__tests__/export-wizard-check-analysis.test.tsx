@@ -14,12 +14,21 @@ import { checkAnalysisSourceFingerprintHex } from '@/lib/domain/check-analysis/s
 import type { Diagram } from '@/lib/domain/diagram';
 import { createFilterGroup } from '@/lib/domain/filter-expression';
 
-const { analyzeDiagramChecksMock, exportRailsProjectMock, exportBaseSQLMock } =
-    vi.hoisted(() => ({
-        analyzeDiagramChecksMock: vi.fn(),
-        exportRailsProjectMock: vi.fn(),
-        exportBaseSQLMock: vi.fn(),
-    }));
+const {
+    analyzeDiagramChecksMock,
+    exportRailsProjectMock,
+    exportBaseSQLMock,
+    exportDjangoProjectMock,
+    exportDrizzleProjectMock,
+    exportEfCoreProjectMock,
+} = vi.hoisted(() => ({
+    analyzeDiagramChecksMock: vi.fn(),
+    exportRailsProjectMock: vi.fn(),
+    exportBaseSQLMock: vi.fn(),
+    exportDjangoProjectMock: vi.fn(),
+    exportDrizzleProjectMock: vi.fn(),
+    exportEfCoreProjectMock: vi.fn(),
+}));
 
 vi.mock('@/lib/api/analyze-diagram-checks', () => ({
     analyzeDiagramChecks: analyzeDiagramChecksMock,
@@ -27,6 +36,18 @@ vi.mock('@/lib/api/analyze-diagram-checks', () => ({
 
 vi.mock('@/lib/api/rails-export', () => ({
     exportRailsProject: exportRailsProjectMock,
+}));
+
+vi.mock('@/lib/api/django-export', () => ({
+    exportDjangoProject: exportDjangoProjectMock,
+}));
+
+vi.mock('@/lib/api/drizzle-export', () => ({
+    exportDrizzleProject: exportDrizzleProjectMock,
+}));
+
+vi.mock('@/lib/api/ef-core-export', () => ({
+    exportEfCoreProject: exportEfCoreProjectMock,
 }));
 
 vi.mock('@/lib/data/sql-export/export-sql-script', () => ({
@@ -209,6 +230,15 @@ describe('Export wizard CHECK analysis session', () => {
             files: [{ path: 'README.md', content: '# Rails' }],
             notes: [],
         });
+        const frameworkZipSuccess = {
+            success: true as const,
+            filename: 'products-framework.zip',
+            files: [{ path: 'README.md', content: '# OK' }],
+            notes: [],
+        };
+        exportDjangoProjectMock.mockResolvedValue(frameworkZipSuccess);
+        exportDrizzleProjectMock.mockResolvedValue(frameworkZipSuccess);
+        exportEfCoreProjectMock.mockResolvedValue(frameworkZipSuccess);
         analyzeDiagramChecksMock.mockImplementation(async () =>
             trustedForCurrentDiagram()
         );
@@ -250,6 +280,143 @@ describe('Export wizard CHECK analysis session', () => {
 
         expect(analyzeDiagramChecksMock).not.toHaveBeenCalled();
     });
+
+    it.each([
+        {
+            targetKey: 'django',
+            title: 'export_wizard.targets.django.title',
+            exportMock: () => exportDjangoProjectMock,
+            downloadTestId: 'export-django-download-zip',
+        },
+        {
+            targetKey: 'drizzle',
+            title: 'export_wizard.targets.drizzle.title',
+            exportMock: () => exportDrizzleProjectMock,
+            downloadTestId: 'export-drizzle-download-zip',
+        },
+        {
+            targetKey: 'ef_core',
+            title: 'export_wizard.targets.ef_core.title',
+            exportMock: () => exportEfCoreProjectMock,
+            downloadTestId: 'export-ef-core-download-zip',
+        },
+    ] as const)(
+        'does not request analysis or show shared warning for $targetKey with a partial filter',
+        async ({ title, exportMock, downloadTestId }) => {
+            const frameworkExport = exportMock();
+            render(<ExportWizardDialog dialog={{ open: true }} />);
+
+            await userEvent.click(
+                screen.getByRole('button', {
+                    name: title,
+                })
+            );
+            await applySavedFieldCheckPartialFilter();
+
+            await waitFor(() => {
+                expect(frameworkExport.mock.calls.length).toBeGreaterThan(0);
+            });
+
+            expect(analyzeDiagramChecksMock).not.toHaveBeenCalled();
+            expect(
+                screen.queryByTestId('export-check-omission-trigger')
+            ).not.toBeInTheDocument();
+            await waitFor(() => {
+                expect(screen.getByTestId(downloadTestId)).toBeInTheDocument();
+            });
+        }
+    );
+
+    it.each([
+        {
+            targetKey: 'django',
+            title: 'export_wizard.targets.django.title',
+            exportMock: () => exportDjangoProjectMock,
+            downloadTestId: 'export-django-download-zip',
+        },
+        {
+            targetKey: 'drizzle',
+            title: 'export_wizard.targets.drizzle.title',
+            exportMock: () => exportDrizzleProjectMock,
+            downloadTestId: 'export-drizzle-download-zip',
+        },
+        {
+            targetKey: 'ef_core',
+            title: 'export_wizard.targets.ef_core.title',
+            exportMock: () => exportEfCoreProjectMock,
+            downloadTestId: 'export-ef-core-download-zip',
+        },
+    ] as const)(
+        'does not wait for pending SQL analysis when switching to $targetKey',
+        async ({ title, exportMock, downloadTestId }) => {
+            const frameworkExport = exportMock();
+            let resolveAnalysis: ((value: unknown) => void) | undefined;
+            analyzeDiagramChecksMock.mockImplementation(
+                () =>
+                    new Promise((resolve) => {
+                        resolveAnalysis = resolve;
+                    })
+            );
+
+            render(<ExportWizardDialog dialog={{ open: true }} />);
+            await openSqlPostgresPreview();
+            await applySavedPartialFilter();
+
+            await waitFor(() => {
+                expect(analyzeDiagramChecksMock).toHaveBeenCalledTimes(1);
+            });
+
+            const sqlCallsBeforeSwitch = exportBaseSQLMock.mock.calls.length;
+
+            await userEvent.click(screen.getByText('export_wizard.back'));
+            if (
+                screen.queryByRole('button', {
+                    name: title,
+                }) === null
+            ) {
+                await userEvent.click(screen.getByText('export_wizard.back'));
+            }
+            const frameworkCallsBeforeSwitch =
+                frameworkExport.mock.calls.length;
+
+            await userEvent.click(
+                screen.getByRole('button', {
+                    name: title,
+                })
+            );
+
+            await waitFor(() => {
+                expect(frameworkExport.mock.calls.length).toBeGreaterThan(
+                    frameworkCallsBeforeSwitch
+                );
+            });
+
+            const frameworkCallsAfterSwitch = frameworkExport.mock.calls.length;
+
+            expect(analyzeDiagramChecksMock).toHaveBeenCalledTimes(1);
+            expect(
+                screen.queryByTestId('export-check-omission-trigger')
+            ).not.toBeInTheDocument();
+            expect(screen.getByTestId(downloadTestId)).toBeInTheDocument();
+            expect(exportBaseSQLMock).toHaveBeenCalledTimes(
+                sqlCallsBeforeSwitch
+            );
+
+            resolveAnalysis?.(
+                trustedForCurrentDiagram(chartDbState.currentDiagram)
+            );
+
+            await waitFor(() => {
+                expect(analyzeDiagramChecksMock).toHaveBeenCalledTimes(1);
+            });
+            expect(frameworkExport.mock.calls.length).toBe(
+                frameworkCallsAfterSwitch
+            );
+            expect(exportBaseSQLMock).toHaveBeenCalledTimes(
+                sqlCallsBeforeSwitch
+            );
+        }
+    );
 
     it('waits for settled analysis before the first Rails generation', async () => {
         let resolveAnalysis: ((value: unknown) => void) | undefined;

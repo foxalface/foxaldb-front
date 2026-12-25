@@ -169,13 +169,14 @@ describe('useExportCheckAnalysis', () => {
         expect(analyzeDiagramChecksMock).not.toHaveBeenCalled();
     });
 
-    it('A. unsupported target causes zero requests', () => {
-        renderHook(() =>
-            useExportCheckAnalysis(onlineParams({ target: 'laravel' }))
-        );
+    it.each(['laravel', 'prisma', 'django', 'drizzle', 'ef_core'] as const)(
+        'A. unsupported target %s causes zero requests',
+        (target) => {
+            renderHook(() => useExportCheckAnalysis(onlineParams({ target })));
 
-        expect(analyzeDiagramChecksMock).not.toHaveBeenCalled();
-    });
+            expect(analyzeDiagramChecksMock).not.toHaveBeenCalled();
+        }
+    );
 
     it('A. unsupported dialect causes zero requests', () => {
         const diagram = {

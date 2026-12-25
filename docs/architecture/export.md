@@ -441,6 +441,51 @@ The export wizard owns an in-memory CHECK analysis session (`useExportCheckAnaly
 
 Deploy the backend CHECK analysis route before, or together with, the frontend export CHECK integrity client. An older frontend that does not call the route remains compatible. A newer frontend talking to a backend without the route falls back to conservative omission.
 
+#### CHECK capability matrix (executable vs metadata vs notes)
+
+| Export target | Table CHECKs | Field `DBField.check` | Executable CHECK in output | Batch CHECK analysis | Shared footer omission warning |
+| --- | --- | --- | --- | --- | --- |
+| SQL | DDL `CHECK` in script | — | Yes (table) | When eligible partial filter | Yes |
+| DBML | `Table { check { ... } }` | — | Yes (table) | When eligible partial filter | Yes |
+| Diagram JSON | Preserved in `checkConstraints` | Preserved in fields | **Metadata preservation** (not DDL) | When eligible partial filter | Yes |
+| Rails | `t.check_constraint` in `schema.rb` / migrations | Column checks in dump | Yes | When eligible partial filter | Yes |
+| Django | — | — | **No** (`check_omitted` notes only) | No | No |
+| Drizzle | — | — | **No** (`check_omitted` notes only) | No | No |
+| EF Core | — | — | **No** (`check_constraint_omitted` notes) | No | No |
+| Laravel migrations | Not emitted | Not emitted | No | No | No |
+| Prisma | Not emitted | Not emitted | No | No | No |
+| PNG / JPG / SVG | — | — | N/A (canvas capture) | No | No |
+| Diagram JSON (whole diagram / backup) | Unfiltered serializer | Unfiltered serializer | Metadata clone; filter not applied by default | No | No |
+
+**Structural projection CHECK policy (all structural targets):** On constrained exports, `projectStructuralExport()` applies CHECK omission rules. Complete tables retain all CHECK metadata. Partial tables without trusted analysis conservatively drop unverified table CHECKs and clear unverified field `check` values. Notes-only framework generators may therefore receive **fewer** CHECK candidates on partial filtered exports than on unfiltered exports; generator-specific note panels still describe omissions when CHECK metadata is present in the payload. That behavior is intentional for EXPORT-FILTERS4.3; analysis eligibility is unchanged.
+
+**Target switching:** CHECK analysis is keyed to the **wizard step** (`exportWizardStepToCheckAnalysisTarget`). Navigating from SQL, DBML, JSON, or Rails to Django, Drizzle, or EF Core does not block framework ZIP generation on analysis settlement and does not dispatch additional analysis requests for the new target. An in-flight analysis started for a previous eligible step may still complete into the session cache; it does not regenerate the current notes-only export or show the shared omission warning there.
+
+```mermaid
+flowchart LR
+  subgraph emits [Analysis eligible]
+    SQL[SQL DDL]
+    DBML[DBML checks]
+    JSON[JSON metadata]
+    Rails[Rails check_constraint]
+  end
+  subgraph notesOnly [Notes only]
+    Django[Django check_omitted]
+    Drizzle[Drizzle check_omitted]
+    EfCore[EF check_constraint_omitted]
+  end
+  subgraph none [No CHECK handling]
+    Laravel[Laravel]
+    Prisma[Prisma]
+    Visual[Visual]
+  end
+  diagram[Canonical diagram] --> filter[Structural projection]
+  filter --> emits
+  filter --> notesOnly
+  filter --> none
+  analyze[Batch CHECK analysis] -.-> emits
+```
+
 ### Legacy dialog routing (`ExportSQLDialog`)
 
 `hasDeterministicPath` is true when:
