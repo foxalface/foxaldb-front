@@ -1,6 +1,6 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DatabaseType } from '@/lib/domain/database-type';
 import type { Diagram } from '@/lib/domain/diagram';
 import { emptyMergePreviewDecorations } from '@/lib/schema-merge/preview/preview-types';
@@ -93,6 +93,10 @@ const renderPreview = () =>
     );
 
 describe('MergePreviewCanvas', () => {
+    afterEach(() => {
+        cleanup();
+    });
+
     it('mounts an isolated preview canvas with controls', () => {
         renderPreview();
 
@@ -113,6 +117,33 @@ describe('MergePreviewCanvas', () => {
 
         expect(screen.getByText('users')).toBeInTheDocument();
         expect(screen.getByText('active_users')).toBeInTheDocument();
+    });
+
+    it('does not mutate the source diagram while rendering the isolated preview', () => {
+        const snapshot = structuredClone(diagram);
+
+        renderPreview();
+
+        expect(diagram).toEqual(snapshot);
+        expect(diagram.tables?.[0]?.x).toBe(0);
+        expect(diagram.tables?.[0]?.y).toBe(0);
+        expect(diagram.relationships?.[0]?.sourceFieldId).toBe('f-id');
+    });
+
+    it('remounts a fresh isolated preview without leaking the previous canvas', () => {
+        const first = renderPreview();
+
+        expect(screen.getByTestId('merge-preview-canvas')).toBeInTheDocument();
+        first.unmount();
+
+        expect(
+            screen.queryByTestId('merge-preview-canvas')
+        ).not.toBeInTheDocument();
+
+        renderPreview();
+
+        expect(screen.getByTestId('merge-preview-canvas')).toBeInTheDocument();
+        expect(screen.getByText('users')).toBeInTheDocument();
     });
 
     it('keeps editor relationship handle identities on the isolated preview canvas', () => {
