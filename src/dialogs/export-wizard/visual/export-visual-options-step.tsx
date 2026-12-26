@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TooltipProvider } from '@/components/tooltip/tooltip';
-import { ExportInlineLoadingSkeleton } from '../export-inline-loading-skeleton';
 import type {
     VisualExportExtent,
     VisualExportFormat,
@@ -167,15 +166,6 @@ export const ExportVisualOptionsStep: React.FC<
                     >
                         {errorMessage}
                     </p>
-                ) : null}
-
-                {isExporting ? (
-                    <ExportInlineLoadingSkeleton
-                        testId="export-visual-generating"
-                        ariaLabel={t(
-                            'export_wizard.visual.options_step.generating'
-                        )}
-                    />
                 ) : null}
             </div>
         </TooltipProvider>

@@ -2850,6 +2850,7 @@ export const ExportWizardDialog: React.FC<ExportWizardDialogProps> = ({
                                         type="button"
                                         onClick={primaryFooterAction.onClick}
                                         disabled={primaryFooterAction.disabled}
+                                        loading={isVisualExporting}
                                         data-testid={primaryFooterAction.testId}
                                     />
                                 ) : null}

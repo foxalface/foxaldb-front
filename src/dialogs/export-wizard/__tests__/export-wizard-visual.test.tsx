@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExportWizardDialog } from '../export-wizard-dialog';
@@ -333,7 +333,7 @@ describe('ExportWizardDialog visual branch', () => {
         );
     });
 
-    it('disables Export while generation is active', async () => {
+    it('keeps visual options and preview mounted while capture is pending', async () => {
         let resolveExport: (() => void) | undefined;
         captureAndDownloadMock.mockImplementation(
             () =>
@@ -346,13 +346,73 @@ describe('ExportWizardDialog visual branch', () => {
         await userEvent.click(screen.getByTestId('export-visual-submit'));
 
         expect(screen.getByTestId('export-visual-submit')).toBeDisabled();
+        expect(screen.getByTestId('export-visual-submit')).toHaveAttribute(
+            'aria-busy',
+            'true'
+        );
         expect(
-            screen.getByTestId('export-visual-generating')
+            screen.getByTestId('export-visual-options-step')
         ).toBeInTheDocument();
+        expect(screen.getByTestId('visual-extent-diagram')).toBeInTheDocument();
+        expect(
+            screen.getByLabelText(
+                'export_wizard.visual.options_step.show_views'
+            )
+        ).toBeDisabled();
+        expect(
+            screen.getByTestId('visual-export-preview-panel')
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByTestId('export-visual-generating')
+        ).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByTestId('export-visual-submit'));
+        expect(captureAndDownloadMock).toHaveBeenCalledTimes(1);
 
         resolveExport?.();
-        await screen.findByTestId('export-visual-submit');
-        expect(screen.getByTestId('export-visual-submit')).not.toBeDisabled();
+        await waitFor(() => {
+            expect(
+                screen.getByTestId('export-visual-submit')
+            ).not.toBeDisabled();
+        });
+        expect(screen.getByTestId('export-visual-submit')).not.toHaveAttribute(
+            'aria-busy'
+        );
+    });
+
+    it('clears the capture loading state after a failed export', async () => {
+        let rejectExport: ((error: Error) => void) | undefined;
+        captureAndDownloadMock.mockImplementation(
+            () =>
+                new Promise<void>((_resolve, reject) => {
+                    rejectExport = reject;
+                })
+        );
+
+        await openVisualBranch('png');
+        await userEvent.click(screen.getByTestId('export-visual-submit'));
+
+        expect(screen.getByTestId('export-visual-submit')).toBeDisabled();
+        expect(
+            screen.getByTestId('visual-export-preview-panel')
+        ).toBeInTheDocument();
+
+        rejectExport?.(new VisualExportError('generation_failed'));
+
+        await waitFor(() => {
+            expect(
+                screen.getByTestId('export-visual-submit')
+            ).not.toBeDisabled();
+        });
+        expect(screen.getByTestId('export-visual-error')).toHaveTextContent(
+            'export_wizard.visual.options_step.error'
+        );
+        expect(
+            screen.getByTestId('export-visual-options-step')
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByTestId('export-visual-generating')
+        ).not.toBeInTheDocument();
     });
 
     it('shows a user-facing error and stays on the visual step', async () => {
