@@ -1,5 +1,17 @@
-import React, { useEffect, useReducer, useRef, useState } from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import React, {
+    useCallback,
+    useEffect,
+    useReducer,
+    useRef,
+    useState,
+} from 'react';
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     MemoryRouter,
@@ -103,11 +115,13 @@ vi.mock('@/hooks/use-storage', () => ({
     useStorage: () => storage,
 }));
 
+const configState = vi.hoisted(() => ({
+    config: { defaultDiagramId: '' },
+    updateConfig: vi.fn(),
+}));
+
 vi.mock('@/hooks/use-config', () => ({
-    useConfig: () => ({
-        config: { defaultDiagramId: '' },
-        updateConfig: vi.fn(),
-    }),
+    useConfig: () => configState,
 }));
 
 vi.mock('@/hooks/use-dialog', () => ({
@@ -129,30 +143,36 @@ vi.mock('@/hooks/use-realtime', () => ({
     }),
 }));
 
+const chartApi = vi.hoisted(() => ({
+    loadDiagramFromData: (diagram: Diagram) => {
+        memoryLoads.push(diagram);
+        chartState.currentDiagram = diagram;
+    },
+    loadDiagram: async (id: string) => {
+        loadedIds.push(id);
+        const diagram: Diagram = {
+            id,
+            name: 'On this device',
+            databaseType: DatabaseType.GENERIC,
+            tables: [],
+            createdAt: new Date(0),
+            updatedAt: new Date(0),
+        };
+        chartState.currentDiagram = diagram;
+        return diagram;
+    },
+    deleteDiagram: vi.fn(),
+}));
+
 vi.mock('@/hooks/use-chartdb', () => ({
     useChartDB: () => ({
         get currentDiagram() {
             return chartState.currentDiagram;
         },
         readonly: false,
-        loadDiagramFromData: (diagram: Diagram) => {
-            memoryLoads.push(diagram);
-            chartState.currentDiagram = diagram;
-        },
-        loadDiagram: async (id: string) => {
-            loadedIds.push(id);
-            const diagram: Diagram = {
-                id,
-                name: 'On this device',
-                databaseType: DatabaseType.GENERIC,
-                tables: [],
-                createdAt: new Date(0),
-                updatedAt: new Date(0),
-            };
-            chartState.currentDiagram = diagram;
-            return diagram;
-        },
-        deleteDiagram: vi.fn(),
+        loadDiagramFromData: chartApi.loadDiagramFromData,
+        loadDiagram: chartApi.loadDiagram,
+        deleteDiagram: chartApi.deleteDiagram,
     }),
 }));
 
@@ -198,6 +218,17 @@ const Harness = ({ mode }: { mode: Mode }): React.ReactElement => {
     const [edits, setEdits] = useState(0);
     const [locationTrace, setLocationTrace] = useState<string[]>([]);
     const generation = useRef(0);
+    const beginResolution = useCallback(() => {
+        generation.current += 1;
+        return generation.current;
+    }, []);
+    const isResolutionCurrent = useCallback(
+        (token: number) => token === generation.current,
+        []
+    );
+    const dispatchEvent = useCallback((event: EntryFlowEvent) => {
+        dispatch(event);
+    }, []);
 
     useEffect(() => {
         if (mode !== 'online') {
@@ -239,14 +270,9 @@ const Harness = ({ mode }: { mode: Mode }): React.ReactElement => {
         state: entryState,
         isAuthenticated,
         isAuthLoading: isLoading,
-        beginResolution: () => {
-            generation.current += 1;
-            return generation.current;
-        },
-        isResolutionCurrent: (token) => token === generation.current,
-        dispatchEvent: (event: EntryFlowEvent) => {
-            dispatch(event);
-        },
+        beginResolution,
+        isResolutionCurrent,
+        dispatchEvent,
     });
 
     useAuthIntentContinuation({
@@ -576,5 +602,44 @@ describe('session-end orchestrator', () => {
 
         expect(dialog.openAuthDialog).toHaveBeenCalledTimes(1);
         expect(openOnlineIds).toEqual(['42']);
+    });
+
+    it('loads the local diagram once for each independent online session end', async () => {
+        renderSession('online');
+        await waitUntilAuthenticated();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Expire session' }));
+
+        await waitFor(() => {
+            expect(screen.getByTestId('entry')).toHaveTextContent('ready');
+            expect(screen.getByTestId('location-id')).toHaveTextContent(
+                'local-1'
+            );
+        });
+
+        expect(loadedIds).toEqual(['local-1']);
+        expect(screen.getByTestId('path').textContent).toBe('/');
+
+        cleanup();
+        memoryLoads.length = 0;
+        loadedIds.length = 0;
+        openOnlineIds.length = 0;
+        authApi.fetchSessionUser.mockResolvedValue(user);
+
+        renderSession('online');
+        await waitUntilAuthenticated();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
+
+        await waitFor(() => {
+            expect(screen.getByTestId('entry')).toHaveTextContent('ready');
+            expect(screen.getByTestId('location-id')).toHaveTextContent(
+                'local-1'
+            );
+        });
+
+        expect(loadedIds).toEqual(['local-1']);
+        expect(screen.getByTestId('path').textContent).toBe('/');
+        expect(openOnlineIds).toEqual([]);
     });
 });

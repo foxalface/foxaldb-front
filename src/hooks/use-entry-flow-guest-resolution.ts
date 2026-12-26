@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useChartDB } from '@/hooks/use-chartdb';
 import { useDiagramLocation } from '@/hooks/use-diagram-location';
 import { useConfig } from '@/hooks/use-config';
@@ -39,6 +39,7 @@ export const useEntryFlowGuestResolution = ({
     const [guestInitialDiagram, setGuestInitialDiagram] = useState<
         Diagram | undefined
     >();
+    const openingEpisodeRef = useRef<string | null>(null);
 
     useEffect(() => {
         if (state.kind === 'creatingDiagram') {
@@ -101,8 +102,19 @@ export const useEntryFlowGuestResolution = ({
         state.kind === 'openingDiagram' ? state.diagramSource : undefined;
     const openingEntrySource =
         state.kind === 'openingDiagram' ? state.entrySource : undefined;
+    const openingEpisodeKey =
+        state.kind === 'openingDiagram' &&
+        state.entrySource === 'guestContinuation' &&
+        (state.diagramSource === 'local' || state.diagramSource === 'created')
+            ? `${state.diagramId}:${state.diagramSource}:${state.entrySource}`
+            : undefined;
 
     useEffect(() => {
+        if (openingEpisodeKey === undefined) {
+            openingEpisodeRef.current = null;
+            return;
+        }
+
         if (isAuthLoading || !config || isAuthenticated) {
             return;
         }
@@ -122,6 +134,11 @@ export const useEntryFlowGuestResolution = ({
             return;
         }
 
+        if (openingEpisodeRef.current === openingEpisodeKey) {
+            return;
+        }
+
+        openingEpisodeRef.current = openingEpisodeKey;
         const token = beginResolution();
         const { diagramId, diagramSource } = state;
         const alreadyLoadedDiagram =
@@ -183,6 +200,7 @@ export const useEntryFlowGuestResolution = ({
         openingDiagramId,
         openingDiagramSource,
         openingEntrySource,
+        openingEpisodeKey,
         isAuthenticated,
         isAuthLoading,
         config,

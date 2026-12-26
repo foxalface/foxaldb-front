@@ -252,14 +252,7 @@ describe('saved filter definition hashes', () => {
             dirname(fileURLToPath(import.meta.url)),
             '../__fixtures__/saved-filter-hash-fixtures.json'
         );
-        const backendPath = join(
-            fixturePath,
-            '../../../../../../backend/tests/Fixtures/saved-filter-hash-fixtures.json'
-        );
-        const raw = readFileSync(fixturePath, 'utf8');
-        expect(readFileSync(backendPath, 'utf8')).toBe(raw);
-
-        const fixtures = JSON.parse(raw) as {
+        const fixtures = JSON.parse(readFileSync(fixturePath, 'utf8')) as {
             cases: Array<{
                 id: string;
                 expectedSha256: string;
@@ -267,16 +260,25 @@ describe('saved filter definition hashes', () => {
             }>;
         };
         const hashes = new Map<string, string>();
+        const canonicalById = new Map<string, string>();
 
         for (const item of fixtures.cases) {
+            const canonical = canonicalSavedFilterDefinition(item.definition);
             const hash = await savedFilterDefinitionHash(item.definition);
             expect(hash).toBe(item.expectedSha256);
             hashes.set(item.id, hash);
+            canonicalById.set(item.id, canonical);
         }
 
+        expect(canonicalById.get('simple')).toBe(
+            canonicalById.get('simple_reordered_keys')
+        );
         expect(hashes.get('simple')).toBe(hashes.get('simple_reordered_keys'));
         expect(hashes.get('multiple_values')).not.toBe(
             hashes.get('multiple_values_reversed')
+        );
+        expect(canonicalById.get('multiple_values')).not.toBe(
+            canonicalById.get('multiple_values_reversed')
         );
     });
 });

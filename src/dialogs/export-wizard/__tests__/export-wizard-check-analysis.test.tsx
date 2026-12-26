@@ -13,6 +13,20 @@ import { buildCheckAnalysisSnapshot } from '@/lib/domain/check-analysis/snapshot
 import { checkAnalysisSourceFingerprintHex } from '@/lib/domain/check-analysis/source-identity';
 import type { Diagram } from '@/lib/domain/diagram';
 import { createFilterGroup } from '@/lib/domain/filter-expression';
+import type * as ExportSqlScript from '@/lib/data/sql-export/export-sql-script';
+
+type ExportBaseSqlOptions = Parameters<typeof ExportSqlScript.exportBaseSQL>[0];
+
+const isDbmlSqlCall = (call: unknown[]): boolean => {
+    const options = call[0];
+
+    return (
+        typeof options === 'object' &&
+        options !== null &&
+        'isDBMLFlow' in options &&
+        options.isDBMLFlow === true
+    );
+};
 
 const {
     analyzeDiagramChecksMock,
@@ -50,9 +64,15 @@ vi.mock('@/lib/api/ef-core-export', () => ({
     exportEfCoreProject: exportEfCoreProjectMock,
 }));
 
-vi.mock('@/lib/data/sql-export/export-sql-script', () => ({
-    exportBaseSQL: exportBaseSQLMock,
-}));
+vi.mock('@/lib/data/sql-export/export-sql-script', async (importOriginal) => {
+    const actual = await importOriginal<typeof ExportSqlScript>();
+
+    return {
+        ...actual,
+        exportBaseSQL: (options: ExportBaseSqlOptions) =>
+            exportBaseSQLMock(options),
+    };
+});
 
 const dialogMocks = {
     closeExportWizardDialog: vi.fn(),
@@ -223,7 +243,18 @@ describe('Export wizard CHECK analysis session', () => {
         locationState.onlineDiagramId = '42';
         chartDbState.databaseType = DatabaseType.POSTGRESQL;
         chartDbState.currentDiagram = productsDiagramWithPartialSavedFilter();
-        exportBaseSQLMock.mockResolvedValue('CREATE TABLE products ();');
+        exportBaseSQLMock.mockImplementation(
+            async (options: ExportBaseSqlOptions) => {
+                if (options.isDBMLFlow) {
+                    const actual = await vi.importActual<
+                        typeof ExportSqlScript
+                    >('@/lib/data/sql-export/export-sql-script');
+                    return actual.exportBaseSQL(options);
+                }
+
+                return 'CREATE TABLE products ();';
+            }
+        );
         exportRailsProjectMock.mockResolvedValue({
             success: true,
             filename: 'products-rails.zip',
@@ -736,10 +767,66 @@ describe('Export wizard CHECK analysis session', () => {
         await applySavedPartialFilter();
 
         await waitFor(() => {
+            expect(analyzeDiagramChecksMock).toHaveBeenCalled();
+        });
+        await waitFor(() => {
             expectSingleWarningInFooterCluster('export-dbml-download');
         });
         expectWarningAbsentFromPreviewContainer(
             'export-dbml-preview-container'
+        );
+        expect(screen.getByTestId('code-snippet').textContent).toContain(
+            'Table "public"."products"'
+        );
+    });
+
+    it('keeps DBML download unavailable while CHECK analysis is pending and generates after settlement', async () => {
+        let resolveAnalysis: ((value: unknown) => void) | undefined;
+        analyzeDiagramChecksMock.mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    resolveAnalysis = resolve;
+                })
+        );
+
+        render(<ExportWizardDialog dialog={{ open: true }} />);
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'export_wizard.targets.dbml.title',
+            })
+        );
+        await applySavedPartialFilter();
+
+        await waitFor(() => {
+            expect(analyzeDiagramChecksMock).toHaveBeenCalledTimes(1);
+        });
+
+        expect(
+            screen.queryByTestId('export-dbml-download')
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByTestId('export-check-omission-trigger')
+        ).not.toBeInTheDocument();
+
+        const dbmlSqlCallsWhilePending =
+            exportBaseSQLMock.mock.calls.filter(isDbmlSqlCall).length;
+
+        resolveAnalysis?.(
+            trustedForCurrentDiagram(chartDbState.currentDiagram)
+        );
+
+        await waitFor(() => {
+            expectSingleWarningInFooterCluster('export-dbml-download');
+        });
+        expect(screen.getByTestId('code-snippet').textContent).toContain(
+            'Table "public"."products"'
+        );
+        expect(analyzeDiagramChecksMock).toHaveBeenCalledTimes(1);
+
+        const dbmlSqlCallsAfterSettle =
+            exportBaseSQLMock.mock.calls.filter(isDbmlSqlCall).length;
+        expect(dbmlSqlCallsAfterSettle).toBeGreaterThanOrEqual(
+            dbmlSqlCallsWhilePending
         );
     });
 

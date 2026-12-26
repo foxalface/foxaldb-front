@@ -62,7 +62,8 @@ describe('useEntryFlowGuestResolution', () => {
         clearDiagramAccess.mockReset();
         dispatchEvent.mockReset();
         setDiagramLocation.mockReset();
-        beginResolution.mockClear();
+        beginResolution.mockReset();
+        beginResolution.mockImplementation(() => 1);
         isResolutionCurrent.mockImplementation((token: number) => token === 1);
         currentDiagram = null;
         config = { defaultDiagramId: null };
@@ -151,6 +152,103 @@ describe('useEntryFlowGuestResolution', () => {
             localId: 'local-1',
         });
         expect(result.current.guestInitialDiagram).toEqual(diagram);
+    });
+
+    it('loads a local diagram once while the same opening episode rerenders', async () => {
+        const diagram: Diagram = {
+            id: 'local-1',
+            name: 'Guest diagram',
+            databaseType: DatabaseType.GENERIC,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        };
+        loadDiagram.mockResolvedValue(diagram);
+
+        const openingState: EntryFlowState = {
+            kind: 'openingDiagram',
+            diagramId: 'local-1',
+            diagramSource: 'local',
+            entrySource: 'guestContinuation',
+        };
+        const { rerender } = renderHook(
+            ({ state }: { state: EntryFlowState }) =>
+                useEntryFlowGuestResolution({
+                    state,
+                    isAuthenticated: false,
+                    isAuthLoading: false,
+                    beginResolution,
+                    isResolutionCurrent,
+                    dispatchEvent,
+                }),
+            { initialProps: { state: openingState } }
+        );
+
+        await waitFor(() => {
+            expect(dispatchEvent).toHaveBeenCalledWith({
+                type: 'DIAGRAM_OPENED',
+            });
+        });
+
+        rerender({ state: openingState });
+        rerender({
+            state: {
+                ...openingState,
+            },
+        });
+
+        expect(loadDiagram).toHaveBeenCalledTimes(1);
+        expect(beginResolution).toHaveBeenCalledTimes(1);
+    });
+
+    it('loads a local diagram again for a later independent opening episode', async () => {
+        const diagram: Diagram = {
+            id: 'local-1',
+            name: 'Guest diagram',
+            databaseType: DatabaseType.GENERIC,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        };
+        loadDiagram.mockResolvedValue(diagram);
+        let token = 0;
+        beginResolution.mockImplementation(() => {
+            token += 1;
+            return token;
+        });
+        isResolutionCurrent.mockImplementation(
+            (current: number) => current === token
+        );
+
+        const openingState: EntryFlowState = {
+            kind: 'openingDiagram',
+            diagramId: 'local-1',
+            diagramSource: 'local',
+            entrySource: 'guestContinuation',
+        };
+        const { rerender } = renderHook(
+            ({ state }: { state: EntryFlowState }) =>
+                useEntryFlowGuestResolution({
+                    state,
+                    isAuthenticated: false,
+                    isAuthLoading: false,
+                    beginResolution,
+                    isResolutionCurrent,
+                    dispatchEvent,
+                }),
+            {
+                initialProps: { state: openingState as EntryFlowState },
+            }
+        );
+
+        await waitFor(() => {
+            expect(loadDiagram).toHaveBeenCalledTimes(1);
+        });
+
+        rerender({ state: { kind: 'ready' } });
+        rerender({ state: openingState });
+
+        await waitFor(() => {
+            expect(loadDiagram).toHaveBeenCalledTimes(2);
+        });
     });
 
     it('does not set device location for legacy numeric Dexie shadow ids', async () => {
