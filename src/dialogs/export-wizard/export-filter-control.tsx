@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { Check, ChevronLeft, ChevronRight, ListFilter } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button/button';
@@ -141,14 +147,21 @@ export const ExportFilterControl: React.FC<ExportFilterControlProps> = ({
         suppressTooltipUntilPointerLeave,
         setSuppressTooltipUntilPointerLeave,
     ] = useState(false);
+    const popoverWasOpenRef = useRef(false);
+    const pointerFocusRef = useRef(false);
+    const [keyboardTooltipOpen, setKeyboardTooltipOpen] = useState(false);
 
     useEffect(() => {
         if (!open) {
             setLevel('menu');
-            setSuppressTooltipUntilPointerLeave(true);
+            if (popoverWasOpenRef.current) {
+                setSuppressTooltipUntilPointerLeave(true);
+            }
         }
 
+        popoverWasOpenRef.current = open;
         setTooltipOpen(false);
+        setKeyboardTooltipOpen(false);
         onPopoverOpenChange?.(open);
     }, [onPopoverOpenChange, open]);
 
@@ -159,7 +172,7 @@ export const ExportFilterControl: React.FC<ExportFilterControlProps> = ({
                 return;
             }
 
-            setTooltipOpen(nextOpen);
+            setTooltipOpen(true);
         },
         [suppressTooltipUntilPointerLeave]
     );
@@ -213,12 +226,22 @@ export const ExportFilterControl: React.FC<ExportFilterControlProps> = ({
             setSuppressTooltipUntilPointerLeave(false);
             setTooltipOpen(false);
         },
+        onPointerDown: () => {
+            pointerFocusRef.current = true;
+        },
         onFocus: (event: React.FocusEvent<HTMLElement>) => {
-            if (!open && event.currentTarget.matches(':focus-visible')) {
-                setTooltipOpen(true);
+            const fromPointer = pointerFocusRef.current;
+            pointerFocusRef.current = false;
+            if (
+                !open &&
+                !fromPointer &&
+                event.currentTarget.matches(':focus-visible')
+            ) {
+                setKeyboardTooltipOpen(true);
             }
         },
         onBlur: () => {
+            setKeyboardTooltipOpen(false);
             setTooltipOpen(false);
         },
         onMouseDown: (event: React.MouseEvent) => {
@@ -268,7 +291,11 @@ export const ExportFilterControl: React.FC<ExportFilterControlProps> = ({
         <TooltipProvider>
             <Popover open={open} onOpenChange={setOpen} modal={false}>
                 <Tooltip
-                    open={tooltipOpen && !suppressTooltipUntilPointerLeave}
+                    open={
+                        !open &&
+                        (keyboardTooltipOpen ||
+                            (tooltipOpen && !suppressTooltipUntilPointerLeave))
+                    }
                     onOpenChange={handleTooltipOpenChange}
                 >
                     <TooltipTrigger asChild>

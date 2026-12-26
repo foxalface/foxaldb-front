@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ExportFilterControl } from '../export-filter-control';
@@ -12,6 +12,11 @@ vi.mock('react-i18next', () => ({
             vars?.name ? `${key}:${vars.name}` : key,
     }),
 }));
+
+const openTooltips = () =>
+    document.querySelectorAll(
+        '[role="tooltip"][data-state="delayed-open"], [role="tooltip"][data-state="instant-open"]'
+    );
 
 const baseProps = () => ({
     committed: { kind: 'all' as const },
@@ -86,11 +91,136 @@ describe('ExportFilterControl', () => {
         await userEvent.click(trigger);
         await userEvent.click(screen.getByTestId('export-filter-mode-none'));
 
+        expect(openTooltips()).toHaveLength(0);
+    });
+
+    it('opens the tooltip on pointer hover', async () => {
+        render(<ExportFilterControl {...baseProps()} variant="code_preview" />);
+
+        await userEvent.hover(screen.getByTestId('export-filter-trigger'));
+
+        await waitFor(() => {
+            expect(openTooltips()).toHaveLength(1);
+        });
+        expect(openTooltips()[0]).toHaveTextContent(
+            'export_wizard.filter.trigger.none'
+        );
+    });
+
+    it('dismisses the tooltip when the popover opens', async () => {
+        render(<ExportFilterControl {...baseProps()} variant="code_preview" />);
+
+        const trigger = screen.getByTestId('export-filter-trigger');
+        await userEvent.hover(trigger);
+        await waitFor(() => {
+            expect(openTooltips()).toHaveLength(1);
+        });
+
+        await userEvent.click(trigger);
+
         expect(
-            document.querySelectorAll(
-                '[role="tooltip"][data-state="delayed-open"], [role="tooltip"][data-state="instant-open"]'
-            )
-        ).toHaveLength(0);
+            screen.getByTestId('export-filter-level-menu')
+        ).toBeInTheDocument();
+        expect(openTooltips()).toHaveLength(0);
+    });
+
+    it('restores pointer tooltip behavior after leaving and re-entering', async () => {
+        render(<ExportFilterControl {...baseProps()} variant="code_preview" />);
+
+        const trigger = screen.getByTestId('export-filter-trigger');
+        await userEvent.click(trigger);
+        await userEvent.click(screen.getByTestId('export-filter-mode-none'));
+        expect(openTooltips()).toHaveLength(0);
+
+        await userEvent.unhover(trigger);
+        await userEvent.hover(trigger);
+
+        await waitFor(() => {
+            expect(openTooltips()).toHaveLength(1);
+        });
+    });
+
+    it('opens the tooltip for keyboard-only focus', async () => {
+        render(<ExportFilterControl {...baseProps()} variant="code_preview" />);
+
+        await userEvent.tab();
+
+        expect(screen.getByTestId('export-filter-trigger')).toHaveFocus();
+        await waitFor(() => {
+            expect(openTooltips()).toHaveLength(1);
+        });
+    });
+
+    it('closes the popover with Escape and restores trigger focus', async () => {
+        render(<ExportFilterControl {...baseProps()} variant="code_preview" />);
+
+        const trigger = screen.getByTestId('export-filter-trigger');
+        await userEvent.click(trigger);
+        expect(
+            screen.getByTestId('export-filter-level-menu')
+        ).toBeInTheDocument();
+
+        await userEvent.keyboard('{Escape}');
+
+        await waitFor(() => {
+            expect(
+                screen.queryByTestId('export-filter-level-menu')
+            ).not.toBeInTheDocument();
+        });
+        expect(trigger).toHaveFocus();
+    });
+
+    it('restores keyboard tooltip availability after tabbing away and refocusing', async () => {
+        render(
+            <>
+                <ExportFilterControl {...baseProps()} variant="code_preview" />
+                <button type="button">After filter</button>
+            </>
+        );
+
+        const trigger = screen.getByTestId('export-filter-trigger');
+        await userEvent.tab();
+        expect(trigger).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
+        expect(
+            screen.getByTestId('export-filter-level-menu')
+        ).toBeInTheDocument();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => {
+            expect(
+                screen.queryByTestId('export-filter-level-menu')
+            ).not.toBeInTheDocument();
+        });
+
+        await userEvent.tab();
+        expect(
+            screen.getByRole('button', { name: 'After filter' })
+        ).toHaveFocus();
+        expect(openTooltips()).toHaveLength(0);
+
+        await userEvent.tab({ shift: true });
+        expect(trigger).toHaveFocus();
+        await waitFor(() => {
+            expect(openTooltips()).toHaveLength(1);
+        });
+    });
+
+    it('does not leave keyboard tooltips suppressed after a touch interaction', async () => {
+        render(<ExportFilterControl {...baseProps()} variant="code_preview" />);
+
+        const trigger = screen.getByTestId('export-filter-trigger');
+        await userEvent.pointer({
+            keys: '[TouchA]',
+            target: trigger,
+        });
+        await userEvent.keyboard('{Escape}');
+        trigger.blur();
+
+        await userEvent.tab();
+        expect(trigger).toHaveFocus();
+        await waitFor(() => {
+            expect(openTooltips()).toHaveLength(1);
+        });
     });
 
     it('opens menu and navigates to custom and saved levels', async () => {
