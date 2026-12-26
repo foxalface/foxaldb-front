@@ -137,21 +137,32 @@ export const ExportFilterControl: React.FC<ExportFilterControlProps> = ({
     const [open, setOpen] = useState(false);
     const [level, setLevel] = useState<PopoverLevel>('menu');
     const [tooltipOpen, setTooltipOpen] = useState(false);
+    const [
+        suppressTooltipUntilPointerLeave,
+        setSuppressTooltipUntilPointerLeave,
+    ] = useState(false);
 
     useEffect(() => {
         if (!open) {
             setLevel('menu');
+            setSuppressTooltipUntilPointerLeave(true);
         }
 
         setTooltipOpen(false);
         onPopoverOpenChange?.(open);
     }, [onPopoverOpenChange, open]);
 
-    const handleTooltipOpenChange = useCallback((nextOpen: boolean) => {
-        if (!nextOpen) {
-            setTooltipOpen(false);
-        }
-    }, []);
+    const handleTooltipOpenChange = useCallback(
+        (nextOpen: boolean) => {
+            if (!nextOpen || suppressTooltipUntilPointerLeave) {
+                setTooltipOpen(false);
+                return;
+            }
+
+            setTooltipOpen(nextOpen);
+        },
+        [suppressTooltipUntilPointerLeave]
+    );
 
     const tooltipLabel = useMemo(() => {
         if (!filterActive) {
@@ -194,11 +205,12 @@ export const ExportFilterControl: React.FC<ExportFilterControlProps> = ({
 
     const triggerPointerHandlers = {
         onPointerEnter: () => {
-            if (!open) {
+            if (!open && !suppressTooltipUntilPointerLeave) {
                 setTooltipOpen(true);
             }
         },
         onPointerLeave: () => {
+            setSuppressTooltipUntilPointerLeave(false);
             setTooltipOpen(false);
         },
         onFocus: (event: React.FocusEvent<HTMLElement>) => {
@@ -256,7 +268,7 @@ export const ExportFilterControl: React.FC<ExportFilterControlProps> = ({
         <TooltipProvider>
             <Popover open={open} onOpenChange={setOpen} modal={false}>
                 <Tooltip
-                    open={tooltipOpen}
+                    open={tooltipOpen && !suppressTooltipUntilPointerLeave}
                     onOpenChange={handleTooltipOpenChange}
                 >
                     <TooltipTrigger asChild>
