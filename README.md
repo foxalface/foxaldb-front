@@ -59,6 +59,8 @@ Use **Backup → Restore diagram** (backup JSON) to create a **new** diagram fro
 
 Developer documentation: [`docs/architecture/import.md`](docs/architecture/import.md).
 
+Container development startup and dependency fingerprinting: [`docs/architecture/dev-startup.md`](docs/architecture/dev-startup.md).
+
 ---
 
 <h1 align="center">

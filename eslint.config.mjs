@@ -74,4 +74,12 @@ export default [
             '@typescript-eslint/no-empty-object-type': 'off',
         },
     },
+    {
+        files: ['docker/**/*.{js,mjs,cjs,ts}'],
+        languageOptions: {
+            globals: {
+                ...globals.node,
+            },
+        },
+    },
 ];
