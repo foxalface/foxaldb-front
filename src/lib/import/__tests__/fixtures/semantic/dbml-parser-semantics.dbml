@@ -1,0 +1,40 @@
+Table "sales"."users" {
+  id int [pk, increment]
+  "order" varchar(32) [not null]
+  note varchar(255) [default: '   ']
+  qty int [default: 0]
+  flag boolean [default: false]
+  code varchar(8) [default: '0']
+  price decimal(10,2) [default: 0.00]
+
+  checks {
+    `price > 0 AND qty >= 0` [name: 'ck_sales_users_price']
+  }
+}
+
+Table "hr"."users" {
+  id int [pk]
+  email varchar(255) [not null]
+}
+
+Table "sales"."orders" {
+  tenant_id int
+  order_id int
+  user_id int [not null]
+
+  indexes {
+    (tenant_id, order_id) [pk]
+  }
+}
+
+Table "sales"."accounts" {
+  id int [pk]
+  parent_id int
+  owner_id int [not null]
+  reviewer_id int
+}
+
+Ref: "sales"."accounts".parent_id > "sales"."accounts".id
+Ref: "sales"."accounts".owner_id > "sales"."users".id
+Ref: "sales"."accounts".reviewer_id > "sales"."users".id
+Ref: "sales"."orders".user_id > "sales"."users".id
