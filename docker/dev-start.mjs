@@ -333,8 +333,29 @@ export function startVite(root = process.cwd()) {
     });
 }
 
+export function assertConfiguredDevHost(
+    value = process.env.VITE_DEV_HOST || process.env.DEV_HOST || ''
+) {
+    if (value === '') {
+        return;
+    }
+
+    if (
+        value.includes('://') ||
+        value.includes('/') ||
+        value.includes(':') ||
+        value.includes(' ') ||
+        value.includes(',')
+    ) {
+        throw new Error(
+            'DEV_HOST must be a hostname or IPv4 address without a scheme, path, or port.'
+        );
+    }
+}
+
 export function main(root = process.cwd()) {
     try {
+        assertConfiguredDevHost();
         ensureDependencies({ root });
         startVite(root);
     } catch (error) {

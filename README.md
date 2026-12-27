@@ -61,6 +61,8 @@ Developer documentation: [`docs/architecture/import.md`](docs/architecture/impor
 
 Container development startup and dependency fingerprinting: [`docs/architecture/dev-startup.md`](docs/architecture/dev-startup.md).
 
+Localhost and LAN development hosts: [`docs/architecture/dev-network.md`](docs/architecture/dev-network.md).
+
 ---
 
 <h1 align="center">

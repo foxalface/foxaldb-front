@@ -1,7 +1,4 @@
-import { ApiError } from './client';
-
-const API_BASE_URL: string =
-    import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api';
+import { ApiError, API_BASE_URL } from './client';
 
 export type LaravelVersion = '10' | '11' | '12' | '13';
 

@@ -11,6 +11,7 @@ import {
     MARKER_NAME,
     nativePackageNames,
     readMarker,
+    assertConfiguredDevHost,
 } from './dev-start.mjs';
 
 const tempDirs = [];
@@ -285,6 +286,17 @@ describe('frontend docker dependency startup', () => {
         const after = computeFingerprint(harness.root, harness.runtime);
 
         expect(after).toBe(before);
+    });
+
+    it('rejects a DEV_HOST value that includes a scheme, path, or port', () => {
+        expect(() => assertConfiguredDevHost('http://192.0.2.10')).toThrow(
+            /DEV_HOST must be a hostname/
+        );
+        expect(() => assertConfiguredDevHost('192.0.2.10:5173')).toThrow(
+            /DEV_HOST must be a hostname/
+        );
+        expect(() => assertConfiguredDevHost('192.0.2.10')).not.toThrow();
+        expect(() => assertConfiguredDevHost('')).not.toThrow();
     });
 
     it('keeps the helper executable through the shell wrapper', () => {

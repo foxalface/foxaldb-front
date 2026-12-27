@@ -7,6 +7,7 @@ import React, {
     useState,
 } from 'react';
 import { BACKEND_URL } from '@/lib/api/client';
+import { resolveRuntimeBrowserServiceUrls } from '@/lib/dev-browser-urls';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 import type { Channel } from 'pusher-js';
@@ -49,7 +50,7 @@ declare global {
 
 const REVERB_APP_KEY: string =
     import.meta.env.VITE_REVERB_APP_KEY ?? 'foxaldb-key';
-const REVERB_HOST: string = import.meta.env.VITE_REVERB_HOST ?? 'localhost';
+const REVERB_HOST: string = resolveRuntimeBrowserServiceUrls().reverbHost;
 const REVERB_PORT: number = Number(import.meta.env.VITE_REVERB_PORT ?? '8080');
 const REVERB_SCHEME: string = import.meta.env.VITE_REVERB_SCHEME ?? 'http';
 

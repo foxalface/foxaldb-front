@@ -4,9 +4,45 @@ import { visualizer } from 'rollup-plugin-visualizer';
 import path from 'path';
 import UnpluginInjectPreload from 'unplugin-inject-preload/vite';
 
-// HMR host for LAN QA (Docker injects VITE_HMR_HOST from root DEV_HOST).
-// Defaults to localhost so single-machine dev is unchanged.
-const hmrHost: string = process.env.VITE_HMR_HOST || 'localhost';
+function isValidDevHost(value: string): boolean {
+    if (
+        value === '' ||
+        value.includes('://') ||
+        value.includes('/') ||
+        value.includes(':') ||
+        value.includes(' ') ||
+        value.includes(',')
+    ) {
+        return false;
+    }
+
+    if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(value)) {
+        return value.split('.').every((octet) => {
+            const parsed = Number(octet);
+            return parsed >= 0 && parsed <= 255 && String(parsed) === octet;
+        });
+    }
+
+    return /^(localhost|[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$/.test(
+        value
+    );
+}
+
+const configuredDevHost: string =
+    process.env.VITE_DEV_HOST || process.env.DEV_HOST || '';
+
+if (configuredDevHost !== '' && !isValidDevHost(configuredDevHost)) {
+    throw new Error(
+        'DEV_HOST must be a hostname or IPv4 address without a scheme, path, or port.'
+    );
+}
+
+// Allow only loopback plus the explicitly configured development host.
+// HMR follows the browser page host so localhost and LAN can coexist.
+const allowedHosts = ['localhost', '127.0.0.1'];
+if (configuredDevHost !== '' && !allowedHosts.includes(configuredDevHost)) {
+    allowedHosts.push(configuredDevHost);
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -31,9 +67,7 @@ export default defineConfig({
     ],
     server: {
         host: true,
-        hmr: {
-            host: hmrHost,
-        },
+        allowedHosts,
     },
     optimizeDeps: {
         include: ['frimousse'],

@@ -1,7 +1,9 @@
+import { resolveRuntimeBrowserServiceUrls } from '@/lib/dev-browser-urls';
 import { notifySessionExpired } from './session-expired';
 
-const API_BASE_URL: string =
-    import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api';
+const runtimeUrls = resolveRuntimeBrowserServiceUrls();
+
+export const API_BASE_URL: string = runtimeUrls.apiBaseUrl;
 
 const PUBLIC_AUTH_PATHS = new Set([
     '/login',
@@ -26,8 +28,7 @@ const shouldNotifySessionExpired = (path: string, status: number): boolean => {
     return !PUBLIC_AUTH_PATHS.has(normalizedPath);
 };
 
-export const BACKEND_URL: string =
-    import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8000';
+export const BACKEND_URL: string = runtimeUrls.backendUrl;
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
