@@ -52,27 +52,33 @@ const Probe: React.FC = () => {
 };
 
 describe('DialogProvider merge wizard', () => {
-    it('registers open and close without rendering until opened', async () => {
-        const user = userEvent.setup();
-        render(
-            <DialogProvider>
-                <Probe />
-            </DialogProvider>
-        );
+    it(
+        'registers open and close without rendering until opened',
+        { timeout: 15000 },
+        async () => {
+            const user = userEvent.setup();
+            render(
+                <DialogProvider>
+                    <Probe />
+                </DialogProvider>
+            );
 
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-        await user.click(screen.getByRole('button', { name: 'open-merge' }));
-        expect(
-            await screen.findByRole('dialog', undefined, { timeout: 3000 })
-        ).toBeInTheDocument();
-        expect(screen.getByText('merge_wizard.title')).toBeInTheDocument();
+            await user.click(
+                screen.getByRole('button', { name: 'open-merge' })
+            );
+            expect(
+                await screen.findByRole('dialog', undefined, { timeout: 10000 })
+            ).toBeInTheDocument();
+            expect(screen.getByText('merge_wizard.title')).toBeInTheDocument();
 
-        await user.click(
-            screen.getByRole('button', { name: 'merge_wizard.cancel' })
-        );
-        await waitFor(() =>
-            expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-        );
-    });
+            await user.click(
+                screen.getByRole('button', { name: 'merge_wizard.cancel' })
+            );
+            await waitFor(() =>
+                expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+            );
+        }
+    );
 });

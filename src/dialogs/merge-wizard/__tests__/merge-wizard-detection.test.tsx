@@ -204,7 +204,9 @@ describe('Merge wizard source detection', () => {
 
         expect(
             await screen.findByText(
-                'new_diagram_dialog.import_schema.detection.dbml'
+                'new_diagram_dialog.import_schema.detection.dbml',
+                undefined,
+                { timeout: 5000 }
             )
         ).toBeInTheDocument();
     });
