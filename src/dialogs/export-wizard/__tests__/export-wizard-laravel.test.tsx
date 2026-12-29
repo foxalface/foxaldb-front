@@ -106,6 +106,14 @@ vi.mock('@/lib/download-blob', () => ({
 vi.mock('@/lib/api/diagram-laravel-export', () => ({
     LARAVEL_VERSIONS: ['10', '11', '12', '13'],
     DEFAULT_LARAVEL_VERSION: '13',
+    laravelVersionBadge: (version: string) =>
+        version === '13'
+            ? 'recommended'
+            : version === '10' || version === '11'
+              ? 'legacy'
+              : null,
+    isLegacyLaravelVersion: (version: string) =>
+        version === '10' || version === '11',
     exportLaravelMigrations: vi.fn(),
 }));
 
@@ -207,6 +215,9 @@ describe('ExportWizardDialog Laravel branch', () => {
         expect(screen.getByTestId('laravel-version-select')).toHaveTextContent(
             '13'
         );
+        expect(
+            screen.queryByTestId('laravel-legacy-warning')
+        ).not.toBeInTheDocument();
         expect(
             screen.getByLabelText(
                 'export_wizard.laravel.options_step.include_indexes'
@@ -471,5 +482,147 @@ describe('ExportWizardDialog Laravel branch', () => {
             'id',
             'email',
         ]);
+    });
+
+    it('shows Recommended on Laravel 13, no badge on 12, and Legacy on 10 and 11', async () => {
+        await openLaravelBranch();
+
+        await userEvent.click(screen.getByTestId('laravel-version-select'));
+
+        expect(screen.getByTestId('laravel-version-13')).toHaveTextContent(
+            'export_wizard.laravel.options_step.version_recommended'
+        );
+        expect(screen.getByTestId('laravel-version-12')).not.toHaveTextContent(
+            'export_wizard.laravel.options_step.version_recommended'
+        );
+        expect(screen.getByTestId('laravel-version-12')).not.toHaveTextContent(
+            'export_wizard.laravel.options_step.version_legacy'
+        );
+        expect(screen.getByTestId('laravel-version-11')).toHaveTextContent(
+            'export_wizard.laravel.options_step.version_legacy'
+        );
+        expect(screen.getByTestId('laravel-version-10')).toHaveTextContent(
+            'export_wizard.laravel.options_step.version_legacy'
+        );
+        expect(screen.getByTestId('laravel-version-select')).toHaveTextContent(
+            'export_wizard.laravel.options_step.version_recommended'
+        );
+        expect(screen.getByTestId('laravel-version-13')).toHaveTextContent(
+            'export_wizard.laravel.options_step.version_recommended'
+        );
+        expect(
+            screen.getAllByTestId('laravel-version-badge-legacy')
+        ).toHaveLength(2);
+    });
+
+    it('shows the Legacy warning only for Laravel 10 and 11 and keeps export available', async () => {
+        await openLaravelBranch();
+
+        const selectVersion = async (version: string) => {
+            await userEvent.click(screen.getByTestId('laravel-version-select'));
+            await userEvent.click(
+                screen.getByTestId(`laravel-version-${version}`)
+            );
+        };
+
+        await selectVersion('10');
+        expect(screen.getByTestId('laravel-legacy-warning')).toHaveTextContent(
+            'export_wizard.laravel.options_step.legacy_warning_title'
+        );
+        expect(screen.getAllByTestId('laravel-legacy-warning')).toHaveLength(1);
+        expect(screen.getByTestId('export-laravel-submit')).not.toBeDisabled();
+
+        await selectVersion('11');
+        expect(
+            screen.getByTestId('laravel-legacy-warning')
+        ).toBeInTheDocument();
+
+        await selectVersion('12');
+        expect(
+            screen.queryByTestId('laravel-legacy-warning')
+        ).not.toBeInTheDocument();
+
+        await selectVersion('13');
+        expect(
+            screen.queryByTestId('laravel-legacy-warning')
+        ).not.toBeInTheDocument();
+        expect(mockedExportLaravelMigrations).not.toHaveBeenCalled();
+    });
+
+    it('preserves Laravel 10 through 13 payloads and option state across version changes', async () => {
+        await openLaravelBranch();
+
+        await userEvent.click(
+            screen.getByLabelText(
+                'export_wizard.laravel.options_step.include_indexes'
+            )
+        );
+        await userEvent.click(
+            screen.getByLabelText(
+                'export_wizard.laravel.options_step.include_foreign_keys'
+            )
+        );
+
+        for (const version of ['10', '11', '12', '13'] as const) {
+            await userEvent.click(screen.getByTestId('laravel-version-select'));
+            await userEvent.click(
+                screen.getByTestId(`laravel-version-${version}`)
+            );
+            expect(
+                screen.getByLabelText(
+                    'export_wizard.laravel.options_step.include_indexes'
+                )
+            ).not.toBeChecked();
+            expect(
+                screen.getByLabelText(
+                    'export_wizard.laravel.options_step.include_foreign_keys'
+                )
+            ).not.toBeChecked();
+        }
+
+        await userEvent.click(screen.getByTestId('export-laravel-submit'));
+
+        expect(mockedExportLaravelMigrations).toHaveBeenCalledTimes(1);
+        expect(mockedExportLaravelMigrations).toHaveBeenCalledWith('42', {
+            laravelVersion: '13',
+            includeIndexes: false,
+            includeForeignKeys: false,
+            content: currentDiagram,
+        });
+    });
+
+    it('exports Laravel 10 without an extra generation request', async () => {
+        await openLaravelBranch();
+
+        await userEvent.click(screen.getByTestId('laravel-version-select'));
+        await userEvent.click(screen.getByTestId('laravel-version-10'));
+        expect(mockedExportLaravelMigrations).not.toHaveBeenCalled();
+
+        await userEvent.click(screen.getByTestId('export-laravel-submit'));
+
+        expect(mockedExportLaravelMigrations).toHaveBeenCalledTimes(1);
+        expect(mockedExportLaravelMigrations).toHaveBeenCalledWith('42', {
+            laravelVersion: '10',
+            includeIndexes: true,
+            includeForeignKeys: true,
+            content: currentDiagram,
+        });
+    });
+
+    it('keeps keyboard Laravel version selection usable', async () => {
+        await openLaravelBranch();
+
+        const trigger = screen.getByTestId('laravel-version-select');
+        trigger.focus();
+        await userEvent.keyboard('{Enter}');
+        await userEvent.keyboard('{ArrowUp}');
+        await userEvent.keyboard('{Enter}');
+
+        expect(screen.getByTestId('laravel-version-select')).toHaveTextContent(
+            '12'
+        );
+        expect(
+            screen.queryByTestId('laravel-legacy-warning')
+        ).not.toBeInTheDocument();
     });
 });

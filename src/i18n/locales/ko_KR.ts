@@ -1982,6 +1982,11 @@ export const ko_KR: LanguageTranslation = {
                         '현재 다이어그램에서 Laravel 마이그레이션 파일 ZIP을 생성합니다.',
                     filename_label: '파일 이름: {{filename}}',
                     laravel_version: 'Laravel 버전',
+                    version_recommended: '권장',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Legacy 버전',
+                    legacy_warning_description:
+                        '이 Laravel 버전은 더 이상 보안 수정을 받지 않습니다. 마이그레이션 구조는 검사하지만, 이 버전에서의 실행은 더 이상 자동으로 테스트하지 않습니다.',
                     include_indexes: '테이블 인덱스 포함',
                     include_indexes_description:
                         '명시적 테이블 인덱스 정의를 내보냅니다.\n필드 수준 고유 제약은 항상 포함됩니다.',

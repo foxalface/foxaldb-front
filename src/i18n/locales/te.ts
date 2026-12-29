@@ -1993,6 +1993,11 @@ export const te: LanguageTranslation = {
                         'ప్రస్తుత రేఖాచిత్రం నుండి Laravel మైగ్రేషన్ ఫైళ్ల ZIPను రూపొందించండి.',
                     filename_label: 'ఫైల్ పేరు: {{filename}}',
                     laravel_version: 'Laravel వెర్షన్',
+                    version_recommended: 'సిఫార్సు చేయబడింది',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Legacy వెర్షన్',
+                    legacy_warning_description:
+                        'ఈ Laravel వెర్షన్ ఇకపై భద్రతా పరిష్కారాలను అందుకోదు. మైగ్రేషన్ నిర్మాణం తనిఖీ చేయబడుతుంది, కానీ ఈ వెర్షన్‌పై అమలు ఇకపై స్వయంచాలకంగా పరీక్షించబడదు.',
                     include_indexes: 'టేబుల్ ఇండెక్స్‌లను చేర్చండి',
                     include_indexes_description:
                         'స్పష్టమైన టేబుల్ ఇండెక్స్ నిర్వచనాలను ఎగుమతి చేయండి.\nఫీల్డ్-స్థాయి యూనిక్ నిబంధనలు ఎల్లప్పుడూ చేరి ఉంటాయి.',

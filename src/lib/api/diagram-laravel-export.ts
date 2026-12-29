@@ -6,6 +6,25 @@ export const LARAVEL_VERSIONS: LaravelVersion[] = ['10', '11', '12', '13'];
 
 export const DEFAULT_LARAVEL_VERSION: LaravelVersion = '13';
 
+export type LaravelVersionBadge = 'recommended' | 'legacy';
+
+export const laravelVersionBadge = (
+    version: LaravelVersion
+): LaravelVersionBadge | null => {
+    if (version === DEFAULT_LARAVEL_VERSION) {
+        return 'recommended';
+    }
+
+    if (version === '10' || version === '11') {
+        return 'legacy';
+    }
+
+    return null;
+};
+
+export const isLegacyLaravelVersion = (version: LaravelVersion): boolean =>
+    version === '10' || version === '11';
+
 export interface LaravelMigrationExportRequest {
     laravelVersion: LaravelVersion;
     includeIndexes?: boolean;

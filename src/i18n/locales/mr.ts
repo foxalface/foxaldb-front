@@ -1972,6 +1972,11 @@ export const mr: LanguageTranslation = {
                         'सध्याच्या आकृतीतून Laravel मायग्रेशन फाइलांचा ZIP तयार करा.',
                     filename_label: 'फाईलनाव: {{filename}}',
                     laravel_version: 'Laravel आवृत्ती',
+                    version_recommended: 'शिफारस केलेली',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Legacy आवृत्ती',
+                    legacy_warning_description:
+                        'या Laravel आवृत्तीला आता सुरक्षा सुधारणा मिळत नाहीत. माइग्रेशनची रचना तपासली जाते, पण या आवृत्तीवरील अंमलबजावणी आता आपोआप तपासली जात नाही.',
                     include_indexes: 'टेबल इंडेक्स समाविष्ट करा',
                     include_indexes_description:
                         'स्पष्ट टेबल इंडेक्स व्याख्या निर्यात करा.\nफील्ड-स्तरीय युनिक बंधने नेहमी समाविष्ट असतात.',

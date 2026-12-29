@@ -1980,6 +1980,11 @@ export const hi: LanguageTranslation = {
                         'वर्तमान आरेख से Laravel माइग्रेशन फ़ाइलों का ZIP बनाएँ।',
                     filename_label: 'फ़ाइल नाम: {{filename}}',
                     laravel_version: 'Laravel संस्करण',
+                    version_recommended: 'अनुशंसित',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Legacy संस्करण',
+                    legacy_warning_description:
+                        'यह Laravel संस्करण अब सुरक्षा सुधार प्राप्त नहीं करता। माइग्रेशन संरचना जाँची जाती है, लेकिन इस संस्करण पर निष्पादन अब स्वचालित रूप से परीक्षण नहीं किया जाता।',
                     include_indexes: 'तालिका अनुक्रमणिका शामिल करें',
                     include_indexes_description:
                         'स्पष्ट तालिका अनुक्रमणिका परिभाषाएँ निर्यात करें।\nफ़ील्ड-स्तरीय यूनिक बाधाएँ हमेशा शामिल रहती हैं।',

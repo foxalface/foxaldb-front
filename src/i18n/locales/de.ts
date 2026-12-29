@@ -2053,6 +2053,11 @@ export const de: LanguageTranslation = {
                         'Erzeugen Sie ein ZIP mit Laravel-Migrationsdateien aus dem aktuellen Diagramm.',
                     filename_label: 'Dateiname: {{filename}}',
                     laravel_version: 'Laravel-Version',
+                    version_recommended: 'Empfohlen',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Legacy-Version',
+                    legacy_warning_description:
+                        'Diese Laravel-Version erhält keine Sicherheitsupdates mehr. Die Struktur der Migrationen wird geprüft, die Ausführung auf dieser Version wird jedoch nicht mehr automatisch getestet.',
                     include_indexes: 'Tabellenindizes einschließen',
                     include_indexes_description:
                         'Explizite Tabellenindex-Definitionen exportieren.\nEindeutige Einschränkungen auf Feldebene werden immer einbezogen.',

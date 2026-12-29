@@ -2025,6 +2025,11 @@ export const es: LanguageTranslation = {
                         'Genere un ZIP de archivos de migración de Laravel a partir del diagrama actual.',
                     filename_label: 'Nombre de archivo: {{filename}}',
                     laravel_version: 'Versión de Laravel',
+                    version_recommended: 'Recomendada',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Versión Legacy',
+                    legacy_warning_description:
+                        'Esta versión de Laravel ya no recibe correcciones de seguridad. Se comprueba la estructura de las migraciones, pero su ejecución en esta versión ya no se prueba automáticamente.',
                     include_indexes: 'Incluir índices de tabla',
                     include_indexes_description:
                         'Exportar las definiciones explícitas de índices.\nLas restricciones unique a nivel de campo siempre se incluyen.',

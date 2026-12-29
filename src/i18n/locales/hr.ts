@@ -2003,6 +2003,11 @@ export const hr: LanguageTranslation = {
                         'Generirajte ZIP datoteka Laravel migracija iz trenutačnog dijagrama.',
                     filename_label: 'Naziv datoteke: {{filename}}',
                     laravel_version: 'Laravel verzija',
+                    version_recommended: 'Preporučeno',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Legacy verzija',
+                    legacy_warning_description:
+                        'Ova Laravel verzija više ne prima sigurnosne ispravke. Struktura migracija se provjerava, ali njihovo izvršavanje na ovoj verziji više se ne testira automatski.',
                     include_indexes: 'Uključi indekse tablica',
                     include_indexes_description:
                         'Izvezi eksplicitne definicije indeksa.\nJedinstvena ograničenja na razini polja uvijek su uključena.',

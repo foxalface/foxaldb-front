@@ -1970,6 +1970,11 @@ export const tr: LanguageTranslation = {
                         'Geçerli diyagramdan Laravel migrasyon dosyalarını içeren bir ZIP oluşturun.',
                     filename_label: 'Dosya adı: {{filename}}',
                     laravel_version: 'Laravel sürümü',
+                    version_recommended: 'Önerilen',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Legacy sürüm',
+                    legacy_warning_description:
+                        'Bu Laravel sürümü artık güvenlik düzeltmesi almıyor. Migration yapısı denetlenir, ancak bu sürümdeki çalıştırma artık otomatik olarak test edilmez.',
                     include_indexes: 'Tablo dizinlerini dahil et',
                     include_indexes_description:
                         'Açık tablo dizin tanımlarını dışa aktarın.\nAlan düzeyindeki benzersiz kısıtlamalar her zaman dahildir.',

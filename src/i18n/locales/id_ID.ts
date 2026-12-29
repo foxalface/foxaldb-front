@@ -1993,6 +1993,11 @@ export const id_ID: LanguageTranslation = {
                         'Buat ZIP file migrasi Laravel dari diagram saat ini.',
                     filename_label: 'Nama file: {{filename}}',
                     laravel_version: 'Versi Laravel',
+                    version_recommended: 'Direkomendasikan',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Versi Legacy',
+                    legacy_warning_description:
+                        'Versi Laravel ini tidak lagi menerima perbaikan keamanan. Struktur migrasi diperiksa, tetapi eksekusi pada versi ini tidak lagi diuji secara otomatis.',
                     include_indexes: 'Sertakan indeks tabel',
                     include_indexes_description:
                         'Ekspor definisi indeks tabel eksplisit.\nBatasan unique tingkat field selalu disertakan.',

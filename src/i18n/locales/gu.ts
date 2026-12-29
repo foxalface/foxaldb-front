@@ -1961,6 +1961,11 @@ export const gu: LanguageTranslation = {
                         'વર્તમાન ડાયાગ્રામમાંથી Laravel માઇગ્રેશન ફાઇલોની ZIP બનાવો.',
                     filename_label: 'ફાઇલનું નામ: {{filename}}',
                     laravel_version: 'Laravel સંસ્કરણ',
+                    version_recommended: 'ભલામણ કરેલ',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Legacy સંસ્કરણ',
+                    legacy_warning_description:
+                        'આ Laravel સંસ્કરણ હવે સુરક્ષા સુધારા મેળવતું નથી. માઇગ્રેશનની રચના તપાસવામાં આવે છે, પરંતુ આ સંસ્કરણ પર તેનું અમલીકરણ હવે આપમેળે ચકાસવામાં આવતું નથી.',
                     include_indexes: 'ટેબલ ઇન્ડેક્સ શામેલ કરો',
                     include_indexes_description:
                         'સ્પષ્ટ ટેબલ ઇન્ડેક્સ વ્યાખ્યાઓ નિકાસ કરો.\nફીલ્ડ-સ્તરની યુનિક અવરોધો હંમેશાં શામેલ રહે છે.',

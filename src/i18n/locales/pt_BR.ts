@@ -2014,6 +2014,11 @@ export const pt_BR: LanguageTranslation = {
                         'Gere um ZIP de arquivos de migration Laravel a partir do diagrama atual.',
                     filename_label: 'Nome do arquivo: {{filename}}',
                     laravel_version: 'Versão do Laravel',
+                    version_recommended: 'Recomendada',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Versão Legacy',
+                    legacy_warning_description:
+                        'Esta versão do Laravel não recebe mais correções de segurança. A estrutura das migrations é verificada, mas a execução nesta versão não é mais testada automaticamente.',
                     include_indexes: 'Incluir índices da tabela',
                     include_indexes_description:
                         'Exportar as definições explícitas de índices.\nRestrições unique no nível do campo são sempre incluídas.',

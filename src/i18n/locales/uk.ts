@@ -2012,6 +2012,11 @@ export const uk: LanguageTranslation = {
                         'Створіть ZIP-архів файлів міграцій Laravel із поточної діаграми.',
                     filename_label: 'Ім’я файлу: {{filename}}',
                     laravel_version: 'Версія Laravel',
+                    version_recommended: 'Рекомендована',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Версія Legacy',
+                    legacy_warning_description:
+                        'Ця версія Laravel більше не отримує виправлень безпеки. Структура міграцій перевіряється, але їх виконання на цій версії більше не тестується автоматично.',
                     include_indexes: 'Включити індекси таблиць',
                     include_indexes_description:
                         'Експортувати явні визначення індексів.\nУнікальні обмеження на рівні полів завжди включаються.',

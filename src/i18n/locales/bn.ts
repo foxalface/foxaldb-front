@@ -1982,6 +1982,11 @@ export const bn: LanguageTranslation = {
                         'বর্তমান ডায়াগ্রাম থেকে Laravel মাইগ্রেশন ফাইলের একটি ZIP তৈরি করুন।',
                     filename_label: 'ফাইলের নাম: {{filename}}',
                     laravel_version: 'Laravel সংস্করণ',
+                    version_recommended: 'প্রস্তাবিত',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Legacy সংস্করণ',
+                    legacy_warning_description:
+                        'এই Laravel সংস্করণ আর নিরাপত্তা সংশোধন পায় না। মাইগ্রেশনের গঠন যাচাই করা হয়, কিন্তু এই সংস্করণে সেগুলোর সম্পাদন আর স্বয়ংক্রিয়ভাবে পরীক্ষা করা হয় না।',
                     include_indexes: 'টেবিল ইনডেক্স অন্তর্ভুক্ত করুন',
                     include_indexes_description:
                         'স্পষ্ট টেবিল ইনডেক্স সংজ্ঞা রপ্তানি করুন।\nফিল্ড-স্তরের ইউনিক সীমাবদ্ধতা সবসময় অন্তর্ভুক্ত থাকে।',

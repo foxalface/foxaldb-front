@@ -2028,6 +2028,11 @@ export const ja: LanguageTranslation = {
                         '現在のダイアグラムからLaravelマイグレーションファイルのZIPを生成します。',
                     filename_label: 'ファイル名: {{filename}}',
                     laravel_version: 'Laravelバージョン',
+                    version_recommended: '推奨',
+                    version_legacy: 'Legacy',
+                    legacy_warning_title: 'Legacyバージョン',
+                    legacy_warning_description:
+                        'このLaravelバージョンには、今後セキュリティ修正が提供されません。マイグレーションの構造は確認されますが、このバージョンでの実行は自動テストされなくなりました。',
                     include_indexes: 'テーブルインデックスを含める',
                     include_indexes_description:
                         '明示的なテーブルインデックス定義を書き出します。\nフィールドレベルのユニーク制約は常に含まれます。',
