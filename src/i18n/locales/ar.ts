@@ -1990,7 +1990,7 @@ export const ar: LanguageTranslation = {
                     version_legacy: 'Legacy',
                     legacy_warning_title: 'إصدار Legacy',
                     legacy_warning_description:
-                        'لم يعد إصدار Laravel هذا يتلقى إصلاحات أمنية. يتم التحقق من بنية الترحيلات، لكن تنفيذها على هذا الإصدار لم يعد يُختبر تلقائيًا.',
+                        'لم يعد إصدار Laravel هذا يتلقى إصلاحات أمنية. يتم التحقق تلقائيًا من بنية الترحيلات المُنشأة فقط.',
                     include_indexes: 'تضمين فهارس الجدول',
                     include_indexes_description:
                         'تصدير تعريفات الفهارس الصريحة.\nقيود التفرّد على مستوى الحقل تُضمَّن دائماً.',

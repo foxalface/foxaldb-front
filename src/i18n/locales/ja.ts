@@ -2032,7 +2032,7 @@ export const ja: LanguageTranslation = {
                     version_legacy: 'Legacy',
                     legacy_warning_title: 'Legacyバージョン',
                     legacy_warning_description:
-                        'このLaravelバージョンには、今後セキュリティ修正が提供されません。マイグレーションの構造は確認されますが、このバージョンでの実行は自動テストされなくなりました。',
+                        'このLaravelバージョンには、今後セキュリティ修正が提供されません。自動的に確認されるのは、生成されたマイグレーションの構造だけです。',
                     include_indexes: 'テーブルインデックスを含める',
                     include_indexes_description:
                         '明示的なテーブルインデックス定義を書き出します。\nフィールドレベルのユニーク制約は常に含まれます。',

@@ -1827,7 +1827,7 @@ export const zh_CN: LanguageTranslation = {
                     version_legacy: 'Legacy',
                     legacy_warning_title: 'Legacy 版本',
                     legacy_warning_description:
-                        '此 Laravel 版本不再接收安全修复。系统会检查迁移结构，但不再自动测试该版本上的执行。',
+                        '此 Laravel 版本不再接收安全修复。系统仅自动检查所生成迁移的结构。',
                     include_indexes: '包含表索引',
                     include_indexes_description:
                         '导出显式表索引定义。\n字段级唯一约束始终包含。',

@@ -2057,7 +2057,7 @@ export const de: LanguageTranslation = {
                     version_legacy: 'Legacy',
                     legacy_warning_title: 'Legacy-Version',
                     legacy_warning_description:
-                        'Diese Laravel-Version erhält keine Sicherheitsupdates mehr. Die Struktur der Migrationen wird geprüft, die Ausführung auf dieser Version wird jedoch nicht mehr automatisch getestet.',
+                        'Diese Laravel-Version erhält keine Sicherheitsupdates mehr. Automatisch wird nur die Struktur der erzeugten Migrationen geprüft.',
                     include_indexes: 'Tabellenindizes einschließen',
                     include_indexes_description:
                         'Explizite Tabellenindex-Definitionen exportieren.\nEindeutige Einschränkungen auf Feldebene werden immer einbezogen.',

@@ -1974,7 +1974,7 @@ export const tr: LanguageTranslation = {
                     version_legacy: 'Legacy',
                     legacy_warning_title: 'Legacy sürüm',
                     legacy_warning_description:
-                        'Bu Laravel sürümü artık güvenlik düzeltmesi almıyor. Migration yapısı denetlenir, ancak bu sürümdeki çalıştırma artık otomatik olarak test edilmez.',
+                        'Bu Laravel sürümü artık güvenlik düzeltmesi almıyor. Otomatik olarak yalnızca oluşturulan migration’ların yapısı denetlenir.',
                     include_indexes: 'Tablo dizinlerini dahil et',
                     include_indexes_description:
                         'Açık tablo dizin tanımlarını dışa aktarın.\nAlan düzeyindeki benzersiz kısıtlamalar her zaman dahildir.',

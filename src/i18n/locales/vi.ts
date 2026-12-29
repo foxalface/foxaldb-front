@@ -1972,7 +1972,7 @@ export const vi: LanguageTranslation = {
                     version_legacy: 'Legacy',
                     legacy_warning_title: 'Phiên bản Legacy',
                     legacy_warning_description:
-                        'Phiên bản Laravel này không còn nhận bản vá bảo mật. Cấu trúc migration được kiểm tra, nhưng việc thực thi trên phiên bản này không còn được kiểm thử tự động.',
+                        'Phiên bản Laravel này không còn nhận bản vá bảo mật. Chỉ cấu trúc của các migration được tạo mới được kiểm tra tự động.',
                     include_indexes: 'Bao gồm chỉ mục bảng',
                     include_indexes_description:
                         'Xuất các định nghĩa chỉ mục tường minh.\nRàng buộc unique cấp trường luôn được bao gồm.',

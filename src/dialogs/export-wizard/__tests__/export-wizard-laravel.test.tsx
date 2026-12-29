@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExportWizardDialog } from '../export-wizard-dialog';
@@ -215,6 +215,12 @@ describe('ExportWizardDialog Laravel branch', () => {
         expect(screen.getByTestId('laravel-version-select')).toHaveTextContent(
             '13'
         );
+        expect(screen.getByTestId('laravel-version-select')).toHaveTextContent(
+            'export_wizard.laravel.options_step.version_recommended'
+        );
+        expect(
+            screen.queryByTestId('laravel-legacy-warning-trigger')
+        ).not.toBeInTheDocument();
         expect(
             screen.queryByTestId('laravel-legacy-warning')
         ).not.toBeInTheDocument();
@@ -525,27 +531,182 @@ describe('ExportWizardDialog Laravel branch', () => {
             );
         };
 
+        expect(
+            screen.queryByTestId('laravel-legacy-warning-trigger')
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByTestId('laravel-legacy-warning')
+        ).not.toBeInTheDocument();
+
         await selectVersion('10');
-        expect(screen.getByTestId('laravel-legacy-warning')).toHaveTextContent(
-            'export_wizard.laravel.options_step.legacy_warning_title'
-        );
-        expect(screen.getAllByTestId('laravel-legacy-warning')).toHaveLength(1);
+        expect(
+            screen.getByTestId('laravel-legacy-warning-trigger')
+        ).toBeInTheDocument();
+        expect(
+            screen.getAllByTestId('laravel-legacy-warning-trigger')
+        ).toHaveLength(1);
+        expect(
+            screen.queryByTestId('laravel-legacy-warning')
+        ).not.toBeInTheDocument();
         expect(screen.getByTestId('export-laravel-submit')).not.toBeDisabled();
 
         await selectVersion('11');
         expect(
-            screen.getByTestId('laravel-legacy-warning')
+            screen.getByTestId('laravel-legacy-warning-trigger')
         ).toBeInTheDocument();
 
         await selectVersion('12');
         expect(
-            screen.queryByTestId('laravel-legacy-warning')
+            screen.queryByTestId('laravel-legacy-warning-trigger')
         ).not.toBeInTheDocument();
 
         await selectVersion('13');
         expect(
+            screen.queryByTestId('laravel-legacy-warning-trigger')
+        ).not.toBeInTheDocument();
+        expect(mockedExportLaravelMigrations).not.toHaveBeenCalled();
+    });
+
+    it('places one Legacy warning trigger beside the version selector and outside the dropdown', async () => {
+        await openLaravelBranch();
+        await userEvent.click(screen.getByTestId('laravel-version-select'));
+        await userEvent.click(screen.getByTestId('laravel-version-10'));
+
+        const selectTrigger = screen.getByTestId('laravel-version-select');
+        const warningTrigger = screen.getByTestId(
+            'laravel-legacy-warning-trigger'
+        );
+
+        expect(warningTrigger.tagName).toBe('BUTTON');
+        expect(warningTrigger).toHaveAttribute('type', 'button');
+        expect(selectTrigger.contains(warningTrigger)).toBe(false);
+        expect(warningTrigger.parentElement).toBe(selectTrigger.parentElement);
+        expect(
             screen.queryByTestId('laravel-legacy-warning')
         ).not.toBeInTheDocument();
+
+        await userEvent.click(selectTrigger);
+        expect(
+            screen
+                .getByTestId('laravel-version-10')
+                .querySelector('[data-testid="laravel-legacy-warning-trigger"]')
+        ).toBeNull();
+        expect(
+            screen.getAllByTestId('laravel-legacy-warning-trigger')
+        ).toHaveLength(1);
+    });
+
+    it('opens the Legacy explanation on hover, keyboard focus, and deliberate activation', async () => {
+        await openLaravelBranch();
+        await userEvent.click(screen.getByTestId('laravel-version-select'));
+        await userEvent.click(screen.getByTestId('laravel-version-11'));
+
+        const warningTrigger = screen.getByTestId(
+            'laravel-legacy-warning-trigger'
+        );
+        const openTooltips = () =>
+            document.querySelectorAll(
+                '[data-testid="laravel-legacy-warning-tooltip"][data-state="delayed-open"], [data-testid="laravel-legacy-warning-tooltip"][data-state="instant-open"]'
+            );
+
+        await userEvent.hover(warningTrigger);
+        await waitFor(() => {
+            expect(openTooltips()).toHaveLength(1);
+        });
+        expect(openTooltips()[0]).toHaveTextContent(
+            'export_wizard.laravel.options_step.legacy_warning_title'
+        );
+        expect(openTooltips()[0]).toHaveTextContent(
+            'export_wizard.laravel.options_step.legacy_warning_description'
+        );
+        expect(
+            screen.queryByTestId('laravel-legacy-warning-popover')
+        ).not.toBeInTheDocument();
+
+        fireEvent.pointerLeave(warningTrigger);
+        fireEvent.mouseLeave(warningTrigger);
+        await waitFor(() => {
+            expect(openTooltips()).toHaveLength(0);
+        });
+
+        screen.getByTestId('laravel-version-select').focus();
+        await userEvent.tab();
+        expect(warningTrigger).toHaveFocus();
+        await waitFor(() => {
+            expect(openTooltips()).toHaveLength(1);
+        });
+        expect(
+            screen.queryByTestId('laravel-legacy-warning-popover')
+        ).not.toBeInTheDocument();
+
+        await userEvent.click(warningTrigger);
+        expect(
+            screen.getByTestId('laravel-legacy-warning-popover')
+        ).toHaveTextContent(
+            'export_wizard.laravel.options_step.legacy_warning_description'
+        );
+        expect(openTooltips()).toHaveLength(0);
+        expect(
+            screen.queryByTestId('laravel-version-11')
+        ).not.toBeInTheDocument();
+        expect(mockedExportLaravelMigrations).not.toHaveBeenCalled();
+
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => {
+            expect(
+                screen.queryByTestId('laravel-legacy-warning-popover')
+            ).not.toBeInTheDocument();
+        });
+        expect(
+            screen.getByTestId('export-laravel-options-step')
+        ).toBeInTheDocument();
+        expect(openTooltips()).toHaveLength(0);
+
+        await userEvent.pointer({
+            keys: '[TouchA]',
+            target: warningTrigger,
+        });
+        expect(
+            screen.getByTestId('laravel-legacy-warning-popover')
+        ).toBeInTheDocument();
+        expect(openTooltips()).toHaveLength(0);
+        expect(mockedExportLaravelMigrations).not.toHaveBeenCalled();
+    });
+
+    it('removes an open Legacy explanation when switching to a maintained version', async () => {
+        await openLaravelBranch();
+        await userEvent.click(screen.getByTestId('laravel-version-select'));
+        await userEvent.click(screen.getByTestId('laravel-version-10'));
+        await userEvent.click(
+            screen.getByTestId('laravel-legacy-warning-trigger')
+        );
+        expect(
+            screen.getByTestId('laravel-legacy-warning-popover')
+        ).toBeInTheDocument();
+
+        await userEvent.click(screen.getByTestId('laravel-version-select'));
+        await userEvent.click(screen.getByTestId('laravel-version-12'));
+
+        expect(
+            screen.queryByTestId('laravel-legacy-warning-trigger')
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByTestId('laravel-legacy-warning-popover')
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByTestId('laravel-legacy-warning-tooltip')
+        ).not.toBeInTheDocument();
+        expect(
+            screen.getByLabelText(
+                'export_wizard.laravel.options_step.include_indexes'
+            )
+        ).toBeChecked();
+        expect(
+            screen.getByLabelText(
+                'export_wizard.laravel.options_step.include_foreign_keys'
+            )
+        ).toBeChecked();
+        expect(screen.getByTestId('export-laravel-submit')).not.toBeDisabled();
         expect(mockedExportLaravelMigrations).not.toHaveBeenCalled();
     });
 
@@ -622,7 +783,7 @@ describe('ExportWizardDialog Laravel branch', () => {
             '12'
         );
         expect(
-            screen.queryByTestId('laravel-legacy-warning')
+            screen.queryByTestId('laravel-legacy-warning-trigger')
         ).not.toBeInTheDocument();
     });
 });

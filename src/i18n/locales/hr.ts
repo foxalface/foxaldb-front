@@ -2007,7 +2007,7 @@ export const hr: LanguageTranslation = {
                     version_legacy: 'Legacy',
                     legacy_warning_title: 'Legacy verzija',
                     legacy_warning_description:
-                        'Ova Laravel verzija više ne prima sigurnosne ispravke. Struktura migracija se provjerava, ali njihovo izvršavanje na ovoj verziji više se ne testira automatski.',
+                        'Ova Laravel verzija više ne prima sigurnosne ispravke. Automatski se provjerava samo struktura generiranih migracija.',
                     include_indexes: 'Uključi indekse tablica',
                     include_indexes_description:
                         'Izvezi eksplicitne definicije indeksa.\nJedinstvena ograničenja na razini polja uvijek su uključena.',

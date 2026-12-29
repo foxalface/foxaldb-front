@@ -79,7 +79,7 @@ describe('Laravel export locale consistency', () => {
             en.translation.export_wizard.laravel.options_step
                 .legacy_warning_description
         ).toBe(
-            'This Laravel version no longer receives security fixes. Migration structure is checked, but execution on this version is no longer tested automatically.'
+            'This Laravel version no longer receives security fixes. Only the structure of generated migrations is checked automatically.'
         );
         expect(
             fr.translation.export_wizard.laravel.options_step
@@ -89,7 +89,7 @@ describe('Laravel export locale consistency', () => {
             fr.translation.export_wizard.laravel.options_step
                 .legacy_warning_description
         ).toBe(
-            'Cette version de Laravel ne reçoit plus de correctifs de sécurité. La structure des migrations est vérifiée, mais leur exécution sur cette version n’est plus testée automatiquement.'
+            'Cette version de Laravel ne reçoit plus de correctifs de sécurité. Seule la structure des migrations est vérifiée automatiquement.'
         );
     });
 

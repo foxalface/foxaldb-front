@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle } from 'lucide-react';
 import { badgeVariants } from '@/components/badge/badge-variants';
 import { Label } from '@/components/label/label';
 import {
@@ -22,6 +21,7 @@ import {
 import type { LaravelExportErrorCode } from '@/lib/laravel-export/resolve-laravel-export-error-code';
 import { ExportWizardCheckboxOption } from '../export-wizard-checkbox-option';
 import { cn } from '@/lib/utils';
+import { LaravelLegacyWarning } from './laravel-legacy-warning';
 
 interface ExportLaravelOptionsStepProps {
     laravelVersion: LaravelVersion;
@@ -106,13 +106,13 @@ export const ExportLaravelOptionsStep: React.FC<
                 className="flex flex-col gap-4 py-1"
                 data-testid="export-laravel-options-step"
             >
-                <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-3">
-                        <Label htmlFor="laravel-version" className="shrink-0">
-                            {t(
-                                'export_wizard.laravel.options_step.laravel_version'
-                            )}
-                        </Label>
+                <div className="flex min-w-0 items-center gap-3">
+                    <Label htmlFor="laravel-version" className="shrink-0">
+                        {t(
+                            'export_wizard.laravel.options_step.laravel_version'
+                        )}
+                    </Label>
+                    <div className="flex min-w-0 items-center gap-2">
                         <Select
                             value={laravelVersion}
                             onValueChange={(value) =>
@@ -154,33 +154,16 @@ export const ExportLaravelOptionsStep: React.FC<
                                 })}
                             </SelectContent>
                         </Select>
-                    </div>
-
-                    {showLegacyWarning ? (
-                        <div
-                            role="status"
-                            aria-live="polite"
-                            className="flex items-start gap-3 rounded-lg border border-amber-500 bg-amber-500/10 px-4 py-3 text-sm dark:border-amber-500/70 dark:bg-amber-500/15"
-                            data-testid="laravel-legacy-warning"
-                        >
-                            <AlertTriangle
-                                className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-500"
+                        {showLegacyWarning ? (
+                            <LaravelLegacyWarning />
+                        ) : (
+                            <span
+                                className="size-8 shrink-0"
                                 aria-hidden
+                                data-testid="laravel-legacy-warning-slot"
                             />
-                            <div className="min-w-0 flex-1">
-                                <p className="font-medium">
-                                    {t(
-                                        'export_wizard.laravel.options_step.legacy_warning_title'
-                                    )}
-                                </p>
-                                <p className="mt-1 text-muted-foreground">
-                                    {t(
-                                        'export_wizard.laravel.options_step.legacy_warning_description'
-                                    )}
-                                </p>
-                            </div>
-                        </div>
-                    ) : null}
+                        )}
+                    </div>
                 </div>
 
                 <ExportWizardCheckboxOption

@@ -1830,7 +1830,7 @@ export const zh_TW: LanguageTranslation = {
                     version_legacy: 'Legacy',
                     legacy_warning_title: 'Legacy 版本',
                     legacy_warning_description:
-                        '此 Laravel 版本不再接收安全性修正。系統會檢查遷移結構，但不再自動測試此版本上的執行。',
+                        '此 Laravel 版本不再接收安全性修正。系統僅自動檢查所產生遷移的結構。',
                     include_indexes: '包含資料表索引',
                     include_indexes_description:
                         '匯出明確的資料表索引定義。\n欄位層級的唯一約束一律會包含。',

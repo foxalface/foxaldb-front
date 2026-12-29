@@ -2018,7 +2018,7 @@ export const pt_BR: LanguageTranslation = {
                     version_legacy: 'Legacy',
                     legacy_warning_title: 'Versão Legacy',
                     legacy_warning_description:
-                        'Esta versão do Laravel não recebe mais correções de segurança. A estrutura das migrations é verificada, mas a execução nesta versão não é mais testada automaticamente.',
+                        'Esta versão do Laravel não recebe mais correções de segurança. Apenas a estrutura das migrations geradas é verificada automaticamente.',
                     include_indexes: 'Incluir índices da tabela',
                     include_indexes_description:
                         'Exportar as definições explícitas de índices.\nRestrições unique no nível do campo são sempre incluídas.',

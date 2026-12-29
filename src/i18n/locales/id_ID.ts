@@ -1997,7 +1997,7 @@ export const id_ID: LanguageTranslation = {
                     version_legacy: 'Legacy',
                     legacy_warning_title: 'Versi Legacy',
                     legacy_warning_description:
-                        'Versi Laravel ini tidak lagi menerima perbaikan keamanan. Struktur migrasi diperiksa, tetapi eksekusi pada versi ini tidak lagi diuji secara otomatis.',
+                        'Versi Laravel ini tidak lagi menerima perbaikan keamanan. Hanya struktur migration yang dihasilkan yang diperiksa secara otomatis.',
                     include_indexes: 'Sertakan indeks tabel',
                     include_indexes_description:
                         'Ekspor definisi indeks tabel eksplisit.\nBatasan unique tingkat field selalu disertakan.',

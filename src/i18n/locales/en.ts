@@ -1985,7 +1985,7 @@ export const en = {
                     version_legacy: 'Legacy',
                     legacy_warning_title: 'Legacy version',
                     legacy_warning_description:
-                        'This Laravel version no longer receives security fixes. Migration structure is checked, but execution on this version is no longer tested automatically.',
+                        'This Laravel version no longer receives security fixes. Only the structure of generated migrations is checked automatically.',
                     include_indexes: 'Include table indexes',
                     include_indexes_description:
                         'Export explicit table index definitions.\nField-level unique constraints are always included.',
