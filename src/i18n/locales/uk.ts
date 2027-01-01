@@ -1898,9 +1898,9 @@ export const uk: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'Про цей експорт Django',
                     export_info:
-                        'Цей експорт — застосунок Django для прямої інтеграції (`foxaldb_models`). 0001_initial.py — початкова міграція поточної схеми, а не відновлена історія міграцій Django. Перевірка під час виконання проти Django 6.1.3 охоплює SQLite, PostgreSQL, MySQL і MariaDB.',
+                        'Цей експорт — застосунок Django для прямої інтеграції (`foxaldb_models`). 0001_initial.py — початкова міграція поточної схеми, а не відновлена історія міграцій Django. Перевірка під час виконання проти Django 6.1 охоплює SQLite, PostgreSQL, MySQL і MariaDB.',
                     explanation:
-                        'Цей експорт — застосунок Django для прямої інтеграції (`foxaldb_models`). 0001_initial.py — початкова міграція поточної схеми, а не відновлена історія міграцій Django. Перевірка під час виконання проти Django 6.1.3 охоплює SQLite, PostgreSQL, MySQL і MariaDB.',
+                        'Цей експорт — застосунок Django для прямої інтеграції (`foxaldb_models`). 0001_initial.py — початкова міграція поточної схеми, а не відновлена історія міграцій Django. Перевірка під час виконання проти Django 6.1 охоплює SQLite, PostgreSQL, MySQL і MariaDB.',
                     django_version: 'Django {{version}}',
                     provider_label: 'Постачальник: {{provider}}',
                     package_type:

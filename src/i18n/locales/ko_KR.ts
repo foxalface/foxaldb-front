@@ -1867,9 +1867,9 @@ export const ko_KR: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: '이 Django보내기 정보',
                     export_info:
-                        '이 내보내기는 즉시 통합 가능한 Django 앱(`foxaldb_models`)입니다. 0001_initial.py는 현재 스키마의 초기 마이그레이션이며, 재구성된 Django 마이그레이션 기록이 아닙니다. Django 6.1.3에 대한 런타임 검증은 SQLite, PostgreSQL, MySQL, MariaDB를 대상으로 수행되었습니다.',
+                        '이 내보내기는 즉시 통합 가능한 Django 앱(`foxaldb_models`)입니다. 0001_initial.py는 현재 스키마의 초기 마이그레이션이며, 재구성된 Django 마이그레이션 기록이 아닙니다. Django 6.1에 대한 런타임 검증은 SQLite, PostgreSQL, MySQL, MariaDB를 대상으로 수행되었습니다.',
                     explanation:
-                        '이 내보내기는 즉시 통합 가능한 Django 앱(`foxaldb_models`)입니다. 0001_initial.py는 현재 스키마의 초기 마이그레이션이며, 재구성된 Django 마이그레이션 기록이 아닙니다. Django 6.1.3에 대한 런타임 검증은 SQLite, PostgreSQL, MySQL, MariaDB를 대상으로 수행되었습니다.',
+                        '이 내보내기는 즉시 통합 가능한 Django 앱(`foxaldb_models`)입니다. 0001_initial.py는 현재 스키마의 초기 마이그레이션이며, 재구성된 Django 마이그레이션 기록이 아닙니다. Django 6.1에 대한 런타임 검증은 SQLite, PostgreSQL, MySQL, MariaDB를 대상으로 수행되었습니다.',
                     django_version: 'Django {{version}}',
                     provider_label: '제공자: {{provider}}',
                     package_type:

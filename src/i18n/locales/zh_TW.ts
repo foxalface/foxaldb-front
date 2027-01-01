@@ -1730,9 +1730,9 @@ export const zh_TW: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: '關於此 Django 匯出',
                     export_info:
-                        '此匯出為可直接整合的 Django 應用程式（`foxaldb_models`）。0001_initial.py 是目前結構描述的初始移轉，而非重建的 Django 移轉歷史。針對 Django 6.1.3 的執行階段驗證涵蓋 SQLite、PostgreSQL、MySQL 與 MariaDB。',
+                        '此匯出為可直接整合的 Django 應用程式（`foxaldb_models`）。0001_initial.py 是目前結構描述的初始移轉，而非重建的 Django 移轉歷史。針對 Django 6.1 的執行階段驗證涵蓋 SQLite、PostgreSQL、MySQL 與 MariaDB。',
                     explanation:
-                        '此匯出為可直接整合的 Django 應用程式（`foxaldb_models`）。0001_initial.py 是目前結構描述的初始移轉，而非重建的 Django 移轉歷史。針對 Django 6.1.3 的執行階段驗證涵蓋 SQLite、PostgreSQL、MySQL 與 MariaDB。',
+                        '此匯出為可直接整合的 Django 應用程式（`foxaldb_models`）。0001_initial.py 是目前結構描述的初始移轉，而非重建的 Django 移轉歷史。針對 Django 6.1 的執行階段驗證涵蓋 SQLite、PostgreSQL、MySQL 與 MariaDB。',
                     django_version: 'Django {{version}}',
                     provider_label: '提供者：{{provider}}',
                     package_type:

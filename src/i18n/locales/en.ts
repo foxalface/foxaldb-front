@@ -1865,9 +1865,9 @@ export const en = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'About this Django export',
                     export_info:
-                        'This export is a drop-in Django app (`foxaldb_models`). 0001_initial.py is a current-schema baseline, not reconstructed Django migration history. Runtime validation against Django 6.1.3 covers SQLite, PostgreSQL, MySQL, and MariaDB.',
+                        'This export is a drop-in Django app (`foxaldb_models`). 0001_initial.py is a current-schema baseline, not reconstructed Django migration history. Runtime validation against Django 6.1 covers SQLite, PostgreSQL, MySQL, and MariaDB.',
                     explanation:
-                        'This export is a drop-in Django app (`foxaldb_models`). 0001_initial.py is a current-schema baseline, not reconstructed Django migration history. Runtime validation against Django 6.1.3 covers SQLite, PostgreSQL, MySQL, and MariaDB.',
+                        'This export is a drop-in Django app (`foxaldb_models`). 0001_initial.py is a current-schema baseline, not reconstructed Django migration history. Runtime validation against Django 6.1 covers SQLite, PostgreSQL, MySQL, and MariaDB.',
                     django_version: 'Django {{version}}',
                     provider_label: 'Provider: {{provider}}',
                     package_type:

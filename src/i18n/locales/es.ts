@@ -1906,9 +1906,9 @@ export const es: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'Acerca de esta exportación Django',
                     export_info:
-                        'Esta exportación es una app Django lista para integrar (`foxaldb_models`). 0001_initial.py es una migración inicial del esquema actual, no un historial de migraciones Django reconstruido. La validación en tiempo de ejecución contra Django 6.1.3 cubre SQLite, PostgreSQL, MySQL y MariaDB.',
+                        'Esta exportación es una app Django lista para integrar (`foxaldb_models`). 0001_initial.py es una migración inicial del esquema actual, no un historial de migraciones Django reconstruido. La validación en tiempo de ejecución contra Django 6.1 cubre SQLite, PostgreSQL, MySQL y MariaDB.',
                     explanation:
-                        'Esta exportación es una app Django lista para integrar (`foxaldb_models`). 0001_initial.py es una migración inicial del esquema actual, no un historial de migraciones Django reconstruido. La validación en tiempo de ejecución contra Django 6.1.3 cubre SQLite, PostgreSQL, MySQL y MariaDB.',
+                        'Esta exportación es una app Django lista para integrar (`foxaldb_models`). 0001_initial.py es una migración inicial del esquema actual, no un historial de migraciones Django reconstruido. La validación en tiempo de ejecución contra Django 6.1 cubre SQLite, PostgreSQL, MySQL y MariaDB.',
                     django_version: 'Django {{version}}',
                     provider_label: 'Proveedor: {{provider}}',
                     package_type:

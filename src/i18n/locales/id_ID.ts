@@ -1879,9 +1879,9 @@ export const id_ID: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'Tentang ekspor Django ini',
                     export_info:
-                        'Ekspor ini adalah aplikasi Django siap integrasi (`foxaldb_models`). 0001_initial.py adalah migrasi awal skema saat ini, bukan riwayat migrasi Django yang direkonstruksi. Validasi runtime terhadap Django 6.1.3 mencakup SQLite, PostgreSQL, MySQL, dan MariaDB.',
+                        'Ekspor ini adalah aplikasi Django siap integrasi (`foxaldb_models`). 0001_initial.py adalah migrasi awal skema saat ini, bukan riwayat migrasi Django yang direkonstruksi. Validasi runtime terhadap Django 6.1 mencakup SQLite, PostgreSQL, MySQL, dan MariaDB.',
                     explanation:
-                        'Ekspor ini adalah aplikasi Django siap integrasi (`foxaldb_models`). 0001_initial.py adalah migrasi awal skema saat ini, bukan riwayat migrasi Django yang direkonstruksi. Validasi runtime terhadap Django 6.1.3 mencakup SQLite, PostgreSQL, MySQL, dan MariaDB.',
+                        'Ekspor ini adalah aplikasi Django siap integrasi (`foxaldb_models`). 0001_initial.py adalah migrasi awal skema saat ini, bukan riwayat migrasi Django yang direkonstruksi. Validasi runtime terhadap Django 6.1 mencakup SQLite, PostgreSQL, MySQL, dan MariaDB.',
                     django_version: 'Django {{version}}',
                     provider_label: 'Penyedia: {{provider}}',
                     package_type:

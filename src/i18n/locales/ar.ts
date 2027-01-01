@@ -1873,9 +1873,9 @@ export const ar: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'حول تصدير Django هذا',
                     export_info:
-                        'هذا التصدير تطبيق Django جاهز للدمج (`foxaldb_models`). 0001_initial.py هو ترحيل أولي للمخطط الحالي، وليس تاريخ ترحيل Django مُعاد بناؤه. يغطي التحقق أثناء التشغيل مقابل Django 6.1.3 كلاً من SQLite وPostgreSQL وMySQL وMariaDB.',
+                        'هذا التصدير تطبيق Django جاهز للدمج (`foxaldb_models`). 0001_initial.py هو ترحيل أولي للمخطط الحالي، وليس تاريخ ترحيل Django مُعاد بناؤه. يغطي التحقق أثناء التشغيل مقابل Django 6.1 كلاً من SQLite وPostgreSQL وMySQL وMariaDB.',
                     explanation:
-                        'هذا التصدير تطبيق Django جاهز للدمج (`foxaldb_models`). 0001_initial.py هو ترحيل أولي للمخطط الحالي، وليس تاريخ ترحيل Django مُعاد بناؤه. يغطي التحقق أثناء التشغيل مقابل Django 6.1.3 كلاً من SQLite وPostgreSQL وMySQL وMariaDB.',
+                        'هذا التصدير تطبيق Django جاهز للدمج (`foxaldb_models`). 0001_initial.py هو ترحيل أولي للمخطط الحالي، وليس تاريخ ترحيل Django مُعاد بناؤه. يغطي التحقق أثناء التشغيل مقابل Django 6.1 كلاً من SQLite وPostgreSQL وMySQL وMariaDB.',
                     django_version: 'Django {{version}}',
                     provider_label: 'المزوّد: {{provider}}',
                     package_type:

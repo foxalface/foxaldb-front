@@ -1916,9 +1916,9 @@ export const fr: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'À propos de cet export Django',
                     export_info:
-                        'Cet export produit une application Django prête à intégrer à un projet existant (`foxaldb_models`). Le fichier 0001_initial.py est une migration initiale représentant l’état actuel du schéma ; il ne reconstitue pas l’historique des migrations Django. La validation à l’exécution contre Django 6.1.3 couvre SQLite, PostgreSQL, MySQL et MariaDB.',
+                        'Cet export produit une application Django prête à intégrer à un projet existant (`foxaldb_models`). Le fichier 0001_initial.py est une migration initiale représentant l’état actuel du schéma ; il ne reconstitue pas l’historique des migrations Django. La validation à l’exécution contre Django 6.1 couvre SQLite, PostgreSQL, MySQL et MariaDB.',
                     explanation:
-                        'Cet export produit une application Django prête à intégrer à un projet existant (`foxaldb_models`). Le fichier 0001_initial.py est une migration initiale représentant l’état actuel du schéma ; il ne reconstitue pas l’historique des migrations Django. La validation à l’exécution contre Django 6.1.3 couvre SQLite, PostgreSQL, MySQL et MariaDB.',
+                        'Cet export produit une application Django prête à intégrer à un projet existant (`foxaldb_models`). Le fichier 0001_initial.py est une migration initiale représentant l’état actuel du schéma ; il ne reconstitue pas l’historique des migrations Django. La validation à l’exécution contre Django 6.1 couvre SQLite, PostgreSQL, MySQL et MariaDB.',
                     django_version: 'Django {{version}}',
                     provider_label: 'Fournisseur : {{provider}}',
                     package_type:

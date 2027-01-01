@@ -1862,9 +1862,9 @@ export const ne: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'यो Django निर्यातको बारेमा',
                     export_info:
-                        'यो निर्यात सिधै एकीकरण गर्न मिल्ने Django एप (`foxaldb_models`) हो। 0001_initial.py हालको schema को प्रारम्भिक migration हो, पुनर्निर्मित Django migration history होइन। Django 6.1.3 विरुद्ध runtime validation ले SQLite, PostgreSQL, MySQL र MariaDB समेट गर्छ।',
+                        'यो निर्यात सिधै एकीकरण गर्न मिल्ने Django एप (`foxaldb_models`) हो। 0001_initial.py हालको schema को प्रारम्भिक migration हो, पुनर्निर्मित Django migration history होइन। Django 6.1 विरुद्ध runtime validation ले SQLite, PostgreSQL, MySQL र MariaDB समेट गर्छ।',
                     explanation:
-                        'यो निर्यात सिधै एकीकरण गर्न मिल्ने Django एप (`foxaldb_models`) हो। 0001_initial.py हालको schema को प्रारम्भिक migration हो, पुनर्निर्मित Django migration history होइन। Django 6.1.3 विरुद्ध runtime validation ले SQLite, PostgreSQL, MySQL र MariaDB समेट गर्छ।',
+                        'यो निर्यात सिधै एकीकरण गर्न मिल्ने Django एप (`foxaldb_models`) हो। 0001_initial.py हालको schema को प्रारम्भिक migration हो, पुनर्निर्मित Django migration history होइन। Django 6.1 विरुद्ध runtime validation ले SQLite, PostgreSQL, MySQL र MariaDB समेट गर्छ।',
                     django_version: 'Django {{version}}',
                     provider_label: 'प्रदायक: {{provider}}',
                     package_type:

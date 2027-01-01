@@ -1726,9 +1726,9 @@ export const zh_CN: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: '关于此 Django 导出',
                     export_info:
-                        '此导出为可直接集成的 Django 应用（`foxaldb_models`）。0001_initial.py 是当前模式的初始迁移，而非重建的 Django 迁移历史。针对 Django 6.1.3 的运行时验证覆盖 SQLite、PostgreSQL、MySQL 和 MariaDB。',
+                        '此导出为可直接集成的 Django 应用（`foxaldb_models`）。0001_initial.py 是当前模式的初始迁移，而非重建的 Django 迁移历史。针对 Django 6.1 的运行时验证覆盖 SQLite、PostgreSQL、MySQL 和 MariaDB。',
                     explanation:
-                        '此导出为可直接集成的 Django 应用（`foxaldb_models`）。0001_initial.py 是当前模式的初始迁移，而非重建的 Django 迁移历史。针对 Django 6.1.3 的运行时验证覆盖 SQLite、PostgreSQL、MySQL 和 MariaDB。',
+                        '此导出为可直接集成的 Django 应用（`foxaldb_models`）。0001_initial.py 是当前模式的初始迁移，而非重建的 Django 迁移历史。针对 Django 6.1 的运行时验证覆盖 SQLite、PostgreSQL、MySQL 和 MariaDB。',
                     django_version: 'Django {{version}}',
                     provider_label: '提供程序：{{provider}}',
                     package_type:

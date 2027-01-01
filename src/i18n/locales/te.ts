@@ -1878,9 +1878,9 @@ export const te: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'ఈ Django ఎగుమతి గురించి',
                     export_info:
-                        'ఈ ఎగుమతి నేరుగా ఇంటిగ్రేట్ అయ్యే Django యాప్ (`foxaldb_models`). 0001_initial.py ప్రస్తుత schema యొక్క ప్రారంభ migration, పునర్నిర్మించిన Django migration history కాదు. Django 6.1.3 వ్యతిరేకంగా runtime validation SQLite, PostgreSQL, MySQL మరియు MariaDB లను కవర్ చేస్తుంది.',
+                        'ఈ ఎగుమతి నేరుగా ఇంటిగ్రేట్ అయ్యే Django యాప్ (`foxaldb_models`). 0001_initial.py ప్రస్తుత schema యొక్క ప్రారంభ migration, పునర్నిర్మించిన Django migration history కాదు. Django 6.1 వ్యతిరేకంగా runtime validation SQLite, PostgreSQL, MySQL మరియు MariaDB లను కవర్ చేస్తుంది.',
                     explanation:
-                        'ఈ ఎగుమతి నేరుగా ఇంటిగ్రేట్ అయ్యే Django యాప్ (`foxaldb_models`). 0001_initial.py ప్రస్తుత schema యొక్క ప్రారంభ migration, పునర్నిర్మించిన Django migration history కాదు. Django 6.1.3 వ్యతిరేకంగా runtime validation SQLite, PostgreSQL, MySQL మరియు MariaDB లను కవర్ చేస్తుంది.',
+                        'ఈ ఎగుమతి నేరుగా ఇంటిగ్రేట్ అయ్యే Django యాప్ (`foxaldb_models`). 0001_initial.py ప్రస్తుత schema యొక్క ప్రారంభ migration, పునర్నిర్మించిన Django migration history కాదు. Django 6.1 వ్యతిరేకంగా runtime validation SQLite, PostgreSQL, MySQL మరియు MariaDB లను కవర్ చేస్తుంది.',
                     django_version: 'Django {{version}}',
                     provider_label: 'ప్రొవైడర్: {{provider}}',
                     package_type:

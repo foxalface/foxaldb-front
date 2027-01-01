@@ -1854,9 +1854,9 @@ export const tr: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'Bu Django dışa aktarımı hakkında',
                     export_info:
-                        'Bu dışa aktarım doğrudan entegre edilebilir bir Django uygulamasıdır (`foxaldb_models`). 0001_initial.py, mevcut şemanın başlangıç migrasyonudur; yeniden oluşturulmuş Django migrasyon geçmişi değildir. Django 6.1.3 karşısında çalışma zamanı doğrulaması SQLite, PostgreSQL, MySQL ve MariaDB için yapılmıştır.',
+                        'Bu dışa aktarım doğrudan entegre edilebilir bir Django uygulamasıdır (`foxaldb_models`). 0001_initial.py, mevcut şemanın başlangıç migrasyonudur; yeniden oluşturulmuş Django migrasyon geçmişi değildir. Django 6.1 karşısında çalışma zamanı doğrulaması SQLite, PostgreSQL, MySQL ve MariaDB için yapılmıştır.',
                     explanation:
-                        'Bu dışa aktarım doğrudan entegre edilebilir bir Django uygulamasıdır (`foxaldb_models`). 0001_initial.py, mevcut şemanın başlangıç migrasyonudur; yeniden oluşturulmuş Django migrasyon geçmişi değildir. Django 6.1.3 karşısında çalışma zamanı doğrulaması SQLite, PostgreSQL, MySQL ve MariaDB için yapılmıştır.',
+                        'Bu dışa aktarım doğrudan entegre edilebilir bir Django uygulamasıdır (`foxaldb_models`). 0001_initial.py, mevcut şemanın başlangıç migrasyonudur; yeniden oluşturulmuş Django migrasyon geçmişi değildir. Django 6.1 karşısında çalışma zamanı doğrulaması SQLite, PostgreSQL, MySQL ve MariaDB için yapılmıştır.',
                     django_version: 'Django {{version}}',
                     provider_label: 'Sağlayıcı: {{provider}}',
                     package_type:

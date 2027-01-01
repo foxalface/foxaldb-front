@@ -1910,9 +1910,9 @@ export const ja: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'この Django エクスポートについて',
                     export_info:
-                        'このエクスポートはそのまま組み込める Django アプリ（`foxaldb_models`）です。0001_initial.py は現在のスキーマの初期マイグレーションであり、Django マイグレーション履歴の再構築ではありません。Django 6.1.3 に対する実行時検証は SQLite、PostgreSQL、MySQL、MariaDB を対象に実施済みです。',
+                        'このエクスポートはそのまま組み込める Django アプリ（`foxaldb_models`）です。0001_initial.py は現在のスキーマの初期マイグレーションであり、Django マイグレーション履歴の再構築ではありません。Django 6.1 に対する実行時検証は SQLite、PostgreSQL、MySQL、MariaDB を対象に実施済みです。',
                     explanation:
-                        'このエクスポートはそのまま組み込める Django アプリ（`foxaldb_models`）です。0001_initial.py は現在のスキーマの初期マイグレーションであり、Django マイグレーション履歴の再構築ではありません。Django 6.1.3 に対する実行時検証は SQLite、PostgreSQL、MySQL、MariaDB を対象に実施済みです。',
+                        'このエクスポートはそのまま組み込める Django アプリ（`foxaldb_models`）です。0001_initial.py は現在のスキーマの初期マイグレーションであり、Django マイグレーション履歴の再構築ではありません。Django 6.1 に対する実行時検証は SQLite、PostgreSQL、MySQL、MariaDB を対象に実施済みです。',
                     django_version: 'Django {{version}}',
                     provider_label: 'プロバイダー: {{provider}}',
                     package_type:

@@ -139,6 +139,12 @@ describe('Django export locale consistency', () => {
             }
 
             expect(section.result_step.django_version).toContain('{{version}}');
+            expect(section.result_step.export_info).toContain('Django 6.1');
+            expect(section.result_step.explanation).toContain('Django 6.1');
+            expect(section.result_step.export_info).not.toContain('6.1.3');
+            expect(section.result_step.explanation).not.toContain('6.1.3');
+            expect(section.result_step.export_info).not.toContain('6.1.4');
+            expect(section.result_step.explanation).not.toContain('6.1.4');
             expect(section.result_step.provider_label).toContain(
                 '{{provider}}'
             );

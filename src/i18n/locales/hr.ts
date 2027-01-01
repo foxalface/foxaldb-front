@@ -1889,9 +1889,9 @@ export const hr: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'O ovom Django izvozu',
                     export_info:
-                        'Ovaj izvoz je Django aplikacija spremna za ugradnju (`foxaldb_models`). 0001_initial.py je početna migracija trenutačne sheme, a ne rekonstruirana Django povijest migracija. Provjera u izvođenju protiv Django 6.1.3 pokriva SQLite, PostgreSQL, MySQL i MariaDB.',
+                        'Ovaj izvoz je Django aplikacija spremna za ugradnju (`foxaldb_models`). 0001_initial.py je početna migracija trenutačne sheme, a ne rekonstruirana Django povijest migracija. Provjera u izvođenju protiv Django 6.1 pokriva SQLite, PostgreSQL, MySQL i MariaDB.',
                     explanation:
-                        'Ovaj izvoz je Django aplikacija spremna za ugradnju (`foxaldb_models`). 0001_initial.py je početna migracija trenutačne sheme, a ne rekonstruirana Django povijest migracija. Provjera u izvođenju protiv Django 6.1.3 pokriva SQLite, PostgreSQL, MySQL i MariaDB.',
+                        'Ovaj izvoz je Django aplikacija spremna za ugradnju (`foxaldb_models`). 0001_initial.py je početna migracija trenutačne sheme, a ne rekonstruirana Django povijest migracija. Provjera u izvođenju protiv Django 6.1 pokriva SQLite, PostgreSQL, MySQL i MariaDB.',
                     django_version: 'Django {{version}}',
                     provider_label: 'Pružatelj: {{provider}}',
                     package_type:

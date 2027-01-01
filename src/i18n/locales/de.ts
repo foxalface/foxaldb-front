@@ -1934,9 +1934,9 @@ export const de: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'Über diesen Django-Export',
                     export_info:
-                        'Dieser Export ist eine Django-App zum direkten Einbinden (`foxaldb_models`). 0001_initial.py ist eine Ausgangsmigration des aktuellen Schemas, keine rekonstruierte Django-Migrationshistorie. Die Laufzeitvalidierung gegen Django 6.1.3 deckt SQLite, PostgreSQL, MySQL und MariaDB ab.',
+                        'Dieser Export ist eine Django-App zum direkten Einbinden (`foxaldb_models`). 0001_initial.py ist eine Ausgangsmigration des aktuellen Schemas, keine rekonstruierte Django-Migrationshistorie. Die Laufzeitvalidierung gegen Django 6.1 deckt SQLite, PostgreSQL, MySQL und MariaDB ab.',
                     explanation:
-                        'Dieser Export ist eine Django-App zum direkten Einbinden (`foxaldb_models`). 0001_initial.py ist eine Ausgangsmigration des aktuellen Schemas, keine rekonstruierte Django-Migrationshistorie. Die Laufzeitvalidierung gegen Django 6.1.3 deckt SQLite, PostgreSQL, MySQL und MariaDB ab.',
+                        'Dieser Export ist eine Django-App zum direkten Einbinden (`foxaldb_models`). 0001_initial.py ist eine Ausgangsmigration des aktuellen Schemas, keine rekonstruierte Django-Migrationshistorie. Die Laufzeitvalidierung gegen Django 6.1 deckt SQLite, PostgreSQL, MySQL und MariaDB ab.',
                     django_version: 'Django {{version}}',
                     provider_label: 'Anbieter: {{provider}}',
                     package_type:

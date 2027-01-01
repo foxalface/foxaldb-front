@@ -1848,9 +1848,9 @@ export const gu: LanguageTranslation = {
                     description: '{{provider}} · Django {{version}}',
                     export_info_aria: 'આ Django એક્સપોર્ટ વિશે',
                     export_info:
-                        'આ નિકાસ તરત એકીકૃત થઈ શકે તેવી Django એપ (`foxaldb_models`) છે. 0001_initial.py વર્તમાન schemaની પ્રારંભિક migration છે, પુનર્નિર્મિત Django migration history નથી. Django 6.1.3 સામે runtime validation SQLite, PostgreSQL, MySQL અને MariaDB આવરી લે છે.',
+                        'આ નિકાસ તરત એકીકૃત થઈ શકે તેવી Django એપ (`foxaldb_models`) છે. 0001_initial.py વર્તમાન schemaની પ્રારંભિક migration છે, પુનર્નિર્મિત Django migration history નથી. Django 6.1 સામે runtime validation SQLite, PostgreSQL, MySQL અને MariaDB આવરી લે છે.',
                     explanation:
-                        'આ નિકાસ તરત એકીકૃત થઈ શકે તેવી Django એપ (`foxaldb_models`) છે. 0001_initial.py વર્તમાન schemaની પ્રારંભિક migration છે, પુનર્નિર્મિત Django migration history નથી. Django 6.1.3 સામે runtime validation SQLite, PostgreSQL, MySQL અને MariaDB આવરી લે છે.',
+                        'આ નિકાસ તરત એકીકૃત થઈ શકે તેવી Django એપ (`foxaldb_models`) છે. 0001_initial.py વર્તમાન schemaની પ્રારંભિક migration છે, પુનર્નિર્મિત Django migration history નથી. Django 6.1 સામે runtime validation SQLite, PostgreSQL, MySQL અને MariaDB આવરી લે છે.',
                     django_version: 'Django {{version}}',
                     provider_label: 'પ્રદાતા: {{provider}}',
                     package_type:
