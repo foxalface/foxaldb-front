@@ -128,7 +128,7 @@
     },
     "overrides": {
         "cross-spawn": "7.1.2",
-        "dompurify": "3.5.2",
-        "ws": "8.23.1"
+        "dompurify": "3.5.3",
+        "ws": "8.23.4"
     }
 }
